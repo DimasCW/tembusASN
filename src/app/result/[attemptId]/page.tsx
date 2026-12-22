@@ -1,0 +1,305 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import {
+  ArrowLeft,
+  BarChart3,
+  CheckCircle2,
+  RotateCcw,
+  Trophy,
+  XCircle,
+} from "lucide-react";
+import { BrandLogo } from "@/components/ui/brand-logo";
+import { getAuthenticatedSession } from "@/lib/auth/session";
+import { getAttemptById, getQuestionsForPackageId } from "@/lib/exam/attempt-store";
+import { calculateSkdScore } from "@/lib/exam/scoring";
+import type { OptionKey } from "@/lib/types/database";
+import {
+  ResultReviewSection,
+  type ReviewQuestionItem,
+} from "@/components/result/result-review-section";
+
+interface ResultPageProps {
+  params: Promise<{ attemptId: string }>;
+}
+
+export default async function ResultPage({ params }: ResultPageProps) {
+  const { attemptId } = await params;
+
+  const session = await getAuthenticatedSession();
+  if (!session) {
+    redirect(`/login?next=${encodeURIComponent(`/result/${attemptId}`)}`);
+  }
+
+  const attempt = await getAttemptById(attemptId, session.userId);
+  if (!attempt) {
+    notFound();
+  }
+
+  if (attempt.status !== "submitted") {
+    redirect(`/exam/${attempt.id}`);
+  }
+
+  const questions = await getQuestionsForPackageId(attempt.packageId);
+  const flatAnswers: Record<string, OptionKey | null> = {};
+  for (const [qId, entry] of Object.entries(attempt.draftAnswers)) {
+    flatAnswers[qId] = entry?.selectedKey ?? null;
+  }
+
+  const breakdown = calculateSkdScore(questions, flatAnswers, {
+    pg_twk: attempt.pgTwk,
+    pg_tiu: attempt.pgTiu,
+    pg_tkp: attempt.pgTkp,
+  });
+
+  const maxTwk = questions.filter((q) => q.subtest === "TWK").length * 5;
+  const maxTiu = questions.filter((q) => q.subtest === "TIU").length * 5;
+  const maxTkp = questions.filter((q) => q.subtest === "TKP").length * 5;
+  const maxTotal = maxTwk + maxTiu + maxTkp;
+
+  // KEAMANAN 100%: Hanya kirim data kunci & pembahasan ke browser jika akun Premium aktif
+  const reviewQuestions: ReviewQuestionItem[] | null = session.isPremium
+    ? questions.map((q) => ({
+        id: q.id,
+        order_number: q.order_number,
+        subtest: q.subtest,
+        topic: q.topic,
+        question_text: q.question_text,
+        image_url: q.image_url ?? null,
+        options: q.options,
+        selectedKey: flatAnswers[q.id] ?? null,
+        earnedPoints: breakdown.perQuestionPoints[q.id] ?? 0,
+        answerKey: q.answer_key,
+        explanation: q.explanation,
+      }))
+    : null;
+
+  const subtestCards = [
+    {
+      code: "TWK",
+      name: "Tes Wawasan Kebangsaan",
+      score: attempt.scoreTwk,
+      pg: attempt.pgTwk,
+      max: maxTwk || 150,
+      passed: breakdown.passedTwk,
+      bar: "from-[#00D2FF] to-sky-400",
+    },
+    {
+      code: "TIU",
+      name: "Tes Intelegensia Umum",
+      score: attempt.scoreTiu,
+      pg: attempt.pgTiu,
+      max: maxTiu || 175,
+      passed: breakdown.passedTiu,
+      bar: "from-[#8B5CF6] to-fuchsia-400",
+    },
+    {
+      code: "TKP",
+      name: "Tes Karakteristik Pribadi",
+      score: attempt.scoreTkp,
+      pg: attempt.pgTkp,
+      max: maxTkp || 225,
+      passed: breakdown.passedTkp,
+      bar: "from-emerald-400 to-teal-300",
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#0A0A0C]">
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0A0A0C]/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+          <BrandLogo href="/dashboard" />
+          <div className="flex items-center gap-3">
+            <Link
+              href={`/dashboard/leaderboard?pkg=${encodeURIComponent(attempt.packageSlug)}`}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#D4D4E0] hover:border-white/[0.2] hover:text-white"
+            >
+              <Trophy className="h-3.5 w-3.5 text-amber-300" />
+              Peringkat
+            </Link>
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9A9AA6] hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Dashboard
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
+        {/* Hero Score Summary Card */}
+        <section className="relative overflow-hidden rounded-3xl border border-white/[0.1] bg-[#121215] p-6 sm:p-8">
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute -top-24 right-0 h-64 w-96 rounded-full blur-3xl ${
+              attempt.passedPg ? "bg-emerald-500/15" : "bg-rose-500/15"
+            }`}
+          />
+
+          <div className="relative flex flex-col justify-between gap-6 md:flex-row md:items-center">
+            <div>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${
+                  attempt.passedPg
+                    ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                    : "border-rose-500/40 bg-rose-500/15 text-rose-300"
+                }`}
+              >
+                {attempt.passedPg ? (
+                  <>
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    LULUS PASSING GRADE SKD
+                  </>
+                ) : (
+                  <>
+                    <XCircle className="h-3.5 w-3.5" />
+                    BELUM MEMENUHI PASSING GRADE
+                  </>
+                )}
+              </span>
+
+              <h1 className="mt-3 text-xl font-bold text-white sm:text-2xl">
+                {attempt.packageTitle}
+              </h1>
+              <p className="mt-1 text-xs text-[#9A9AA6]">
+                Diselesaikan pada{" "}
+                {new Date(attempt.submittedAt ?? attempt.startedAt).toLocaleString("id-ID", {
+                  dateStyle: "long",
+                  timeStyle: "short",
+                })}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-5">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#0B0B0E] px-5 py-3.5 text-center">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-[#8C8C9A]">
+                  Total Skor
+                </div>
+                <div className="mt-1 font-mono text-3xl font-extrabold text-white">
+                  {attempt.totalScore}
+                  <span className="text-sm font-medium text-[#6C6C7A]">/{maxTotal}</span>
+                </div>
+              </div>
+
+              <Link
+                href={`/tryout/${attempt.packageSlug}`}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.12] bg-white/[0.04] px-4 py-3 text-xs font-semibold text-white transition-colors hover:bg-white/[0.08]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Ulangi
+              </Link>
+            </div>
+          </div>
+
+          {/* 3 Subtest Passing Grade Breakdown Cards */}
+          <div className="relative mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {subtestCards.map((card) => {
+              const pct = Math.min(100, Math.round((card.score / card.max) * 100));
+              const pgPct = Math.min(100, Math.round((card.pg / card.max) * 100));
+              return (
+                <div
+                  key={card.code}
+                  className="rounded-2xl border border-white/[0.08] bg-[#0C0C0F] p-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-white">{card.code}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        card.passed
+                          ? "bg-emerald-500/15 text-emerald-300"
+                          : "bg-rose-500/15 text-rose-300"
+                      }`}
+                    >
+                      {card.passed ? "Lulus PG" : "Di Bawah PG"}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-[#7A7A88]">{card.name}</p>
+
+                  <div className="mt-3 flex items-baseline justify-between">
+                    <span className="font-mono text-2xl font-bold text-white">{card.score}</span>
+                    <span className="text-xs text-[#8C8C9A]">
+                      PG: <strong className="text-white">{card.pg}</strong> / {card.max}
+                    </span>
+                  </div>
+
+                  <div className="relative mt-3 h-2 overflow-hidden rounded-full bg-white/[0.07]">
+                    <div
+                      className={`h-full rounded-full bg-gradient-to-r ${card.bar}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                    <div
+                      title={`Ambang batas PG ${card.pg}`}
+                      className="absolute inset-y-0 w-0.5 bg-white/80"
+                      style={{ left: `${pgPct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Topic Mastery Breakdown */}
+        <section className="rounded-2xl border border-white/[0.08] bg-[#121215] p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="flex items-center gap-2 text-base font-bold text-white">
+                <BarChart3 className="h-4 w-4 text-[#00D2FF]" />
+                Analisis Penguasaan per Sub-Materi
+              </h2>
+              <p className="mt-0.5 text-xs text-[#8C8C9A]">
+                Ketahui topik mana yang sudah kuat dan mana yang masih perlu diperdalam.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {breakdown.topicStats.map((stat) => {
+              const ratio =
+                stat.maxPossible > 0
+                  ? Math.round((stat.earned / stat.maxPossible) * 100)
+                  : 0;
+              return (
+                <div
+                  key={`${stat.subtest}-${stat.topic}`}
+                  className="rounded-xl border border-white/[0.07] bg-[#0B0B0E] p-3.5"
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="truncate font-medium text-[#E0E0EA]">
+                      <span className="mr-1.5 font-mono text-[10px] font-bold text-[#00D2FF]">
+                        {stat.subtest}
+                      </span>
+                      {stat.topic}
+                    </span>
+                    <span className="shrink-0 font-mono text-xs font-semibold text-white">
+                      {stat.earned}/{stat.maxPossible} ({ratio}%)
+                    </span>
+                  </div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+                    <div
+                      className={`h-full rounded-full ${
+                        ratio >= 80
+                          ? "bg-emerald-400"
+                          : ratio >= 50
+                            ? "bg-[#00D2FF]"
+                            : "bg-rose-400"
+                      }`}
+                      style={{ width: `${ratio}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Kunci Jawaban & Pembahasan (Server-Side Paywall 100% untuk Gratis) */}
+        <ResultReviewSection
+          totalQuestions={questions.length}
+          reviewQuestions={reviewQuestions}
+        />
+      </main>
+    </div>
+  );
+}

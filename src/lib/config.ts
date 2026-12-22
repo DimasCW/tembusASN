@@ -1,0 +1,78 @@
+/**
+ * Konfigurasi terpusat TembusASN.
+ * Ubah nama brand, harga, atau aturan Passing Grade cukup dari file ini.
+ */
+export const siteConfig = {
+  name: "TembusASN",
+  tagline: "Simulasi CAT SKD CPNS Berstandar BKN",
+  description:
+    "Platform tryout CAT SKD CPNS modern (TWK, TIU, TKP) dengan penilaian Passing Grade otomatis, analisis kelemahan materi, dan pembahasan lengkap.",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  supportEmail: "halo@tembusasn.id",
+
+  /** Aturan akses pembahasan akun gratis: 0 = 100% terkunci */
+  freeTeaserQuestionCount: 0,
+
+  /** Harga & periode paket berlangganan */
+  plans: {
+    free: {
+      id: "free" as const,
+      name: "Gratis",
+      price: 0,
+      periodLabel: "Selamanya",
+      durationDays: null,
+      description: "Coba simulasi CAT SKD penuh sebelum memutuskan upgrade.",
+    },
+    yearly: {
+      id: "yearly" as const,
+      name: "Premium 1 Tahun",
+      price: 10_000,
+      periodLabel: "/ tahun",
+      durationDays: 365,
+      description: "Akses penuh seluruh paket tryout, kunci jawaban & pembahasan selama 1 tahun.",
+    },
+    lifetime: {
+      id: "lifetime" as const,
+      name: "Premium Selamanya",
+      price: 25_000,
+      periodLabel: "sekali bayar",
+      durationDays: null,
+      badge: "Paling Hemat",
+      description: "Fitur 100% sama dengan paket 1 tahun, aktif selamanya tanpa biaya perpanjangan.",
+    },
+  },
+
+  /** Standar default SKD CPNS BKN */
+  skdDefaults: {
+    totalQuestions: 110,
+    durationMinutes: 100,
+    composition: {
+      TWK: { count: 30, passingGrade: 65, maxScore: 150 },
+      TIU: { count: 35, passingGrade: 80, maxScore: 175 },
+      TKP: { count: 45, passingGrade: 166, maxScore: 225 },
+    },
+    maxTotalScore: 550,
+  },
+} as const;
+
+export type PlanType = "free" | "yearly" | "lifetime";
+
+export function formatRupiah(amount: number): string {
+  if (amount === 0) return "Rp 0";
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+export function isPremiumActive(
+  planType: PlanType | null | undefined,
+  premiumUntil: string | null | undefined
+): boolean {
+  if (planType === "lifetime") return true;
+  if (planType === "yearly" && premiumUntil) {
+    return new Date(premiumUntil).getTime() > Date.now();
+  }
+  return false;
+}

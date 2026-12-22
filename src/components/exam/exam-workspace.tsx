@@ -1,0 +1,822 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  CloudCheck,
+  Flag,
+  Grid2x2,
+  Loader2,
+  Moon,
+  Send,
+  Sun,
+  Trash2,
+  X,
+} from "lucide-react";
+import type { DraftAnswersMap } from "@/lib/exam/attempt-store";
+import type { OptionKey, PublicQuestion, SubtestType } from "@/lib/types/database";
+
+interface ExamWorkspaceProps {
+  attemptId: string;
+  packageTitle: string;
+  expiresAt: string;
+  questions: PublicQuestion[];
+  initialDraft: DraftAnswersMap;
+  participantName: string;
+}
+
+function formatCountdown(secondsLeft: number): string {
+  const safe = Math.max(0, Math.floor(secondsLeft));
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  return [hrs, mins, secs].map((n) => String(n).padStart(2, "0")).join(":");
+}
+
+export function ExamWorkspace({
+  attemptId,
+  packageTitle,
+  expiresAt,
+  questions,
+  initialDraft,
+  participantName,
+}: ExamWorkspaceProps) {
+  const router = useRouter();
+  const storageKey = `tembusasn_draft_${attemptId}`;
+
+  // Load merged answers from initialDraft + localStorage (zero data loss on refresh)
+  const [answers, setAnswers] = useState<DraftAnswersMap>(() => {
+    if (typeof window === "undefined") return initialDraft;
+    try {
+      const saved = window.localStorage.getItem(storageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved) as DraftAnswersMap;
+        return { ...initialDraft, ...parsed };
+      }
+    } catch {
+      // ignore corrupted localStorage
+    }
+    return initialDraft;
+  });
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [subtestFilter, setSubtestFilter] = useState<"ALL" | SubtestType>("ALL");
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    if (typeof window === "undefined") return "dark";
+    const saved = window.localStorage.getItem("tembusasn_exam_theme");
+    return saved === "light" ? "light" : "dark";
+  });
+  const [fontSize, setFontSize] = useState<"sm" | "base" | "lg">("base");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<"local" | "syncing" | "synced">("local");
+  const [secondsLeft, setSecondsLeft] = useState<number>(() =>
+    Math.max(0, Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000))
+  );
+
+  const answersRef = useRef<DraftAnswersMap>(answers);
+  const dirtyRef = useRef(false);
+  const autoSubmittedRef = useRef(false);
+
+  useEffect(() => {
+    answersRef.current = answers;
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(answers));
+    } catch {
+      // ignore storage quota error
+    }
+  }, [answers, storageKey]);
+
+  const isLight = theme === "light";
+
+  function toggleTheme() {
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      try {
+        window.localStorage.setItem("tembusasn_exam_theme", next);
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }
+
+  // Periodic background draft sync (hemat query untuk 1.000+ peserta serentak)
+  const syncDraftToServer = useCallback(async () => {
+    if (!dirtyRef.current || submitting) return;
+    dirtyRef.current = false;
+    setSyncStatus("syncing");
+    try {
+      const res = await fetch(`/api/attempts/${attemptId}/draft`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ draftAnswers: answersRef.current }),
+      });
+      if (res.ok) {
+        setSyncStatus("synced");
+      }
+    } catch {
+      dirtyRef.current = true;
+      setSyncStatus("local");
+    }
+  }, [attemptId, submitting]);
+
+  useEffect(() => {
+    // Jitter acak 35-55 detik agar 1.000 peserta tidak hit server di detik yang persis sama
+    const intervalMs = 35_000 + Math.floor(Math.random() * 20_000);
+    const id = window.setInterval(() => {
+      void syncDraftToServer();
+    }, intervalMs);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        void syncDraftToServer();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [syncDraftToServer]);
+
+  const handleSubmitExam = useCallback(async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch(`/api/attempts/${attemptId}/submit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answers: answersRef.current }),
+      });
+      const data = (await res.json()) as { resultUrl?: string };
+      try {
+        window.localStorage.removeItem(storageKey);
+      } catch {
+        // ignore
+      }
+      router.replace(data.resultUrl ?? `/result/${attemptId}`);
+    } catch {
+      setSubmitting(false);
+    }
+  }, [attemptId, router, storageKey, submitting]);
+
+  // Live countdown timer from server expiresAt + auto-submit at 00:00:00
+  useEffect(() => {
+    const tick = () => {
+      const remaining = Math.max(
+        0,
+        Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000)
+      );
+      setSecondsLeft(remaining);
+      if (remaining === 0 && !autoSubmittedRef.current) {
+        autoSubmittedRef.current = true;
+        void handleSubmitExam();
+      }
+    };
+
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [expiresAt, handleSubmitExam]);
+
+  const currentQuestion = questions[currentIndex];
+  const currentEntry = answers[currentQuestion.id] ?? {
+    selectedKey: null,
+    isFlagged: false,
+  };
+
+  const selectOption = useCallback(
+    (key: OptionKey) => {
+      dirtyRef.current = true;
+      setSyncStatus("local");
+      setAnswers((prev) => ({
+        ...prev,
+        [currentQuestion.id]: {
+          selectedKey: key,
+          isFlagged: prev[currentQuestion.id]?.isFlagged ?? false,
+        },
+      }));
+    },
+    [currentQuestion.id]
+  );
+
+  const clearOption = useCallback(() => {
+    dirtyRef.current = true;
+    setSyncStatus("local");
+    setAnswers((prev) => ({
+      ...prev,
+      [currentQuestion.id]: {
+        selectedKey: null,
+        isFlagged: prev[currentQuestion.id]?.isFlagged ?? false,
+      },
+    }));
+  }, [currentQuestion.id]);
+
+  const toggleFlag = useCallback(() => {
+    dirtyRef.current = true;
+    setSyncStatus("local");
+    setAnswers((prev) => ({
+      ...prev,
+      [currentQuestion.id]: {
+        selectedKey: prev[currentQuestion.id]?.selectedKey ?? null,
+        isFlagged: !(prev[currentQuestion.id]?.isFlagged ?? false),
+      },
+    }));
+  }, [currentQuestion.id]);
+
+  // Keyboard shortcuts (A-E, ArrowLeft/Right, R)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (confirmOpen || mobileNavOpen || submitting) return;
+      const target = e.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+
+      const upper = e.key.toUpperCase();
+      if (["A", "B", "C", "D", "E"].includes(upper)) {
+        selectOption(upper as OptionKey);
+      } else if (e.key === "ArrowRight") {
+        setCurrentIndex((idx) => Math.min(questions.length - 1, idx + 1));
+      } else if (e.key === "ArrowLeft") {
+        setCurrentIndex((idx) => Math.max(0, idx - 1));
+      } else if (upper === "R") {
+        toggleFlag();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [confirmOpen, mobileNavOpen, submitting, questions.length, selectOption, toggleFlag]);
+
+  const stats = useMemo(() => {
+    let answered = 0;
+    let flagged = 0;
+    for (const q of questions) {
+      const entry = answers[q.id];
+      if (entry?.selectedKey) answered += 1;
+      if (entry?.isFlagged) flagged += 1;
+    }
+    return {
+      answered,
+      flagged,
+      unanswered: questions.length - answered,
+    };
+  }, [questions, answers]);
+
+  const filteredNavQuestions = useMemo(() => {
+    return questions
+      .map((q, index) => ({ q, index }))
+      .filter(({ q }) => subtestFilter === "ALL" || q.subtest === subtestFilter);
+  }, [questions, subtestFilter]);
+
+  const timerTone =
+    secondsLeft <= 120
+      ? "border-rose-500/50 bg-rose-500/15 text-rose-400 animate-pulse"
+      : secondsLeft <= 300
+        ? "border-amber-500/50 bg-amber-500/15 text-amber-400"
+        : isLight
+          ? "border-sky-300 bg-sky-50 text-sky-800"
+          : "border-[#00D2FF]/30 bg-[#00D2FF]/10 text-[#7DE2FF]";
+
+  const textSizeClass =
+    fontSize === "lg"
+      ? "text-base sm:text-lg leading-relaxed"
+      : fontSize === "sm"
+        ? "text-xs sm:text-sm leading-relaxed"
+        : "text-sm sm:text-[15px] leading-relaxed";
+
+  const surfaceClass = isLight
+    ? "bg-white border-slate-200 text-slate-900"
+    : "bg-[#121215] border-white/[0.08] text-[#F4F4F6]";
+
+  const mutedTextClass = isLight ? "text-slate-500" : "text-[#8E8E9E]";
+
+  function renderNavPanel(onSelectQuestion?: () => void) {
+    return (
+      <div className="flex h-full flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between">
+            <span className={`text-xs font-semibold uppercase tracking-wider ${mutedTextClass}`}>
+              Navigasi Soal
+            </span>
+            <span className="text-xs font-semibold text-emerald-500">
+              {stats.answered}/{questions.length} Terjawab
+            </span>
+          </div>
+
+          {/* Progress Bar */}
+          <div
+            className={`mt-2.5 h-1.5 overflow-hidden rounded-full ${
+              isLight ? "bg-slate-200" : "bg-white/[0.07]"
+            }`}
+          >
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#00D2FF] to-emerald-400 transition-all duration-300"
+              style={{ width: `${(stats.answered / questions.length) * 100}%` }}
+            />
+          </div>
+
+          {/* Subtest Quick Filter */}
+          <div
+            className={`mt-4 grid grid-cols-4 gap-1 rounded-xl border p-1 text-[11px] font-semibold ${
+              isLight
+                ? "border-slate-200 bg-slate-100"
+                : "border-white/[0.08] bg-[#0B0B0E]"
+            }`}
+          >
+            {(["ALL", "TWK", "TIU", "TKP"] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setSubtestFilter(tab)}
+                className={`rounded-lg py-1.5 transition-colors ${
+                  subtestFilter === tab
+                    ? isLight
+                      ? "bg-white text-slate-900 shadow-sm"
+                      : "bg-[#00D2FF]/15 text-[#7DE2FF]"
+                    : isLight
+                      ? "text-slate-500 hover:text-slate-900"
+                      : "text-[#8C8C9A] hover:text-white"
+                }`}
+              >
+                {tab === "ALL" ? "Semua" : tab}
+              </button>
+            ))}
+          </div>
+
+          {/* Number Grid */}
+          <div className="mt-4 grid max-h-[340px] grid-cols-5 gap-1.5 overflow-y-auto pr-0.5 sm:grid-cols-6">
+            {filteredNavQuestions.map(({ q, index }) => {
+              const entry = answers[q.id];
+              const isActive = index === currentIndex;
+              const isFlagged = Boolean(entry?.isFlagged);
+              const isAnswered = Boolean(entry?.selectedKey);
+
+              let cellStyle = isLight
+                ? "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300"
+                : "border-white/[0.08] bg-white/[0.02] text-[#7E7E8E] hover:border-white/[0.18]";
+
+              if (isFlagged) {
+                cellStyle = isLight
+                  ? "border-amber-400 bg-amber-100 text-amber-800"
+                  : "border-amber-500/45 bg-amber-500/15 text-amber-300";
+              } else if (isAnswered) {
+                cellStyle = isLight
+                  ? "border-emerald-400 bg-emerald-100 text-emerald-800"
+                  : "border-emerald-500/35 bg-emerald-500/15 text-emerald-300";
+              }
+
+              if (isActive) {
+                cellStyle += isLight
+                  ? " ring-2 ring-sky-500 border-sky-500"
+                  : " ring-2 ring-[#00D2FF] border-[#00D2FF]";
+              }
+
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  onClick={() => {
+                    setCurrentIndex(index);
+                    onSelectQuestion?.();
+                  }}
+                  className={`flex h-9 items-center justify-center rounded-lg border font-mono text-xs font-bold transition-all ${cellStyle}`}
+                >
+                  {q.order_number}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Legend & Summary */}
+        <div
+          className={`mt-5 space-y-2 border-t pt-4 text-[11px] ${
+            isLight ? "border-slate-200 text-slate-600" : "border-white/[0.08] text-[#8E8E9E]"
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400" />
+              Terjawab
+            </span>
+            <strong className={isLight ? "text-slate-900" : "text-white"}>{stats.answered}</strong>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-sm bg-amber-400" />
+              Ragu-ragu
+            </span>
+            <strong className={isLight ? "text-slate-900" : "text-white"}>{stats.flagged}</strong>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className={`h-2.5 w-2.5 rounded-sm ${
+                  isLight ? "bg-slate-300" : "bg-white/20"
+                }`}
+              />
+              Belum dijawab
+            </span>
+            <strong className={isLight ? "text-slate-900" : "text-white"}>
+              {stats.unanswered}
+            </strong>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`min-h-screen transition-colors duration-200 ${
+        isLight ? "bg-[#F4F6FA] text-slate-900" : "bg-[#0A0A0C] text-[#F4F4F6]"
+      }`}
+    >
+      {/* Sticky CAT Exam Top Header */}
+      <header
+        className={`sticky top-0 z-30 border-b backdrop-blur-md ${
+          isLight
+            ? "border-slate-200 bg-white/90"
+            : "border-white/[0.08] bg-[#0D0D11]/90"
+        }`}
+      >
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold">{packageTitle}</p>
+            <p className={`truncate text-[11px] ${mutedTextClass}`}>
+              Peserta: {participantName}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            {/* Server Countdown Timer */}
+            <div
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-xs font-bold sm:text-sm ${timerTone}`}
+            >
+              <Clock className="h-3.5 w-3.5" />
+              <span>{formatCountdown(secondsLeft)}</span>
+            </div>
+
+            {/* Font Size Control */}
+            <div
+              className={`hidden items-center rounded-xl border p-0.5 text-xs sm:inline-flex ${
+                isLight ? "border-slate-200 bg-slate-100" : "border-white/[0.08] bg-white/[0.03]"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() =>
+                  setFontSize((s) => (s === "lg" ? "base" : s === "base" ? "sm" : "sm"))
+                }
+                title="Perkecil teks"
+                className="rounded-lg px-2 py-1 font-semibold hover:bg-black/5"
+              >
+                A-
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setFontSize((s) => (s === "sm" ? "base" : s === "base" ? "lg" : "lg"))
+                }
+                title="Perbesar teks"
+                className="rounded-lg px-2 py-1 font-semibold hover:bg-black/5"
+              >
+                A+
+              </button>
+            </div>
+
+            {/* Dark / Light CAT BKN Mode Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={isLight ? "Ganti ke Mode Gelap" : "Ganti ke Mode Terang CAT BKN"}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-medium transition-colors ${
+                isLight
+                  ? "border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  : "border-white/[0.1] bg-white/[0.04] text-[#D0D0DC] hover:bg-white/[0.08]"
+              }`}
+            >
+              {isLight ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5 text-amber-300" />}
+              <span className="hidden md:inline">
+                {isLight ? "Mode Gelap" : "CAT Terang"}
+              </span>
+            </button>
+
+            {/* Mobile Nav Grid Button */}
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-semibold lg:hidden ${
+                isLight
+                  ? "border-slate-200 bg-slate-100 text-slate-800"
+                  : "border-white/[0.1] bg-white/[0.04] text-white"
+              }`}
+            >
+              <Grid2x2 className="h-4 w-4" />
+              <span>
+                {currentIndex + 1}/{questions.length}
+              </span>
+            </button>
+
+            {/* Finish Exam Button */}
+            <button
+              type="button"
+              onClick={() => setConfirmOpen(true)}
+              className="btn-glow inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-3.5 py-2 text-xs font-semibold text-[#06090F] transition-all hover:brightness-110 sm:px-4"
+            >
+              <Send className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Selesai Ujian</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main CAT Split Layout */}
+      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12">
+        {/* Left: Question Panel */}
+        <section className={`rounded-2xl border p-5 sm:p-7 lg:col-span-8 ${surfaceClass}`}>
+          {/* Question Meta Header */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-current/10 pb-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`rounded-lg px-2.5 py-1 font-mono text-xs font-bold ${
+                  isLight
+                    ? "bg-sky-100 text-sky-800"
+                    : "border border-[#00D2FF]/35 bg-[#00D2FF]/15 text-[#7DE2FF]"
+                }`}
+              >
+                Soal No. {currentQuestion.order_number} / {questions.length}
+              </span>
+              <span
+                className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
+                  currentQuestion.subtest === "TWK"
+                    ? isLight
+                      ? "bg-blue-100 text-blue-800"
+                      : "bg-blue-500/15 text-blue-300"
+                    : currentQuestion.subtest === "TIU"
+                      ? isLight
+                        ? "bg-purple-100 text-purple-800"
+                        : "bg-purple-500/15 text-purple-300"
+                      : isLight
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-emerald-500/15 text-emerald-300"
+                }`}
+              >
+                {currentQuestion.subtest}
+              </span>
+              <span className={`text-xs ${mutedTextClass}`}>{currentQuestion.topic}</span>
+            </div>
+
+            <span className={`inline-flex items-center gap-1.5 text-[11px] ${mutedTextClass}`}>
+              <CloudCheck className="h-3.5 w-3.5 text-emerald-500" />
+              {syncStatus === "syncing"
+                ? "Menyinkronkan..."
+                : syncStatus === "synced"
+                  ? "Tersimpan di server"
+                  : "Tersimpan otomatis"}
+            </span>
+          </div>
+
+          {/* Optional Question Image / Figural Diagram */}
+          {currentQuestion.image_url && (
+            <div
+              className={`mt-5 overflow-hidden rounded-xl border p-3 ${
+                isLight ? "border-slate-200 bg-slate-50" : "border-white/[0.08] bg-[#0A0A0D]"
+              }`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={currentQuestion.image_url}
+                alt={`Ilustrasi Soal Nomor ${currentQuestion.order_number}`}
+                className="mx-auto max-h-64 w-auto rounded-lg object-contain"
+              />
+            </div>
+          )}
+
+          {/* Question Stem */}
+          <p className={`mt-5 font-medium ${textSizeClass}`}>
+            {currentQuestion.question_text}
+          </p>
+
+          {/* Answer Options A-E */}
+          <div className="mt-6 space-y-2.5">
+            {currentQuestion.options.map((opt) => {
+              const isSelected = currentEntry.selectedKey === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => selectOption(opt.key)}
+                  className={`flex w-full items-start gap-3.5 rounded-xl border px-4 py-3.5 text-left transition-all ${textSizeClass} ${
+                    isSelected
+                      ? isLight
+                        ? "border-sky-500 bg-sky-50 text-slate-950 shadow-sm"
+                        : "border-[#00D2FF]/60 bg-[#00D2FF]/10 text-white shadow-[0_0_24px_-10px_rgba(0,210,255,0.55)]"
+                      : isLight
+                        ? "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                        : "border-white/[0.08] bg-white/[0.02] text-[#C8C8D4] hover:border-white/[0.18] hover:bg-white/[0.04]"
+                  }`}
+                >
+                  <span
+                    className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
+                      isSelected
+                        ? isLight
+                          ? "bg-sky-600 text-white"
+                          : "bg-[#00D2FF] text-[#06090F]"
+                        : isLight
+                          ? "border border-slate-300 bg-slate-100 text-slate-700"
+                          : "border border-white/15 bg-white/[0.05] text-[#9A9AA6]"
+                    }`}
+                  >
+                    {opt.key}
+                  </span>
+                  <span className="flex-1">{opt.text}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Bottom Controls */}
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-current/10 pt-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={currentIndex === 0}
+                onClick={() => setCurrentIndex((idx) => Math.max(0, idx - 1))}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors disabled:opacity-40 ${
+                  isLight
+                    ? "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                    : "border-white/[0.1] bg-white/[0.04] text-white hover:bg-white/[0.08]"
+                }`}
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Sebelumnya
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleFlag}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors ${
+                  currentEntry.isFlagged
+                    ? "border-amber-500/60 bg-amber-500/20 text-amber-400"
+                    : isLight
+                      ? "border-slate-300 bg-white text-slate-700 hover:bg-amber-50"
+                      : "border-white/[0.1] bg-white/[0.04] text-[#C8C8D4] hover:border-amber-500/40 hover:text-amber-300"
+                }`}
+              >
+                <Flag className="h-3.5 w-3.5" />
+                {currentEntry.isFlagged ? "Ditandai Ragu-ragu" : "Ragu-ragu"}
+              </button>
+
+              {currentEntry.selectedKey && (
+                <button
+                  type="button"
+                  onClick={clearOption}
+                  className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2.5 text-xs font-medium ${
+                    isLight
+                      ? "border-slate-200 text-slate-500 hover:text-rose-600"
+                      : "border-white/[0.08] text-[#8C8C9A] hover:text-rose-300"
+                  }`}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Hapus
+                </button>
+              )}
+            </div>
+
+            {currentIndex < questions.length - 1 ? (
+              <button
+                type="button"
+                onClick={() =>
+                  setCurrentIndex((idx) => Math.min(questions.length - 1, idx + 1))
+                }
+                className="btn-glow inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-5 py-2.5 text-xs font-semibold text-[#06090F] transition-all hover:brightness-110"
+              >
+                Simpan &amp; Lanjutkan
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmOpen(true)}
+                className="btn-glow inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-[#00D2FF] px-5 py-2.5 text-xs font-semibold text-[#06090F] transition-all hover:brightness-110"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                Selesai &amp; Kumpulkan
+              </button>
+            )}
+          </div>
+        </section>
+
+        {/* Right: Desktop Navigation Panel */}
+        <aside className={`hidden rounded-2xl border p-5 lg:col-span-4 lg:block ${surfaceClass}`}>
+          {renderNavPanel()}
+        </aside>
+      </main>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileNavOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div
+            onClick={() => setMobileNavOpen(false)}
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+          />
+          <div
+            className={`fixed inset-y-0 right-0 z-50 w-80 max-w-[90vw] border-l p-5 shadow-2xl ${surfaceClass}`}
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <span className="text-sm font-bold">Daftar Nomor Soal</span>
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(false)}
+                className="rounded-lg p-1.5 hover:bg-black/10"
+                aria-label="Tutup navigasi soal"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {renderNavPanel(() => setMobileNavOpen(false))}
+          </div>
+        </div>
+      )}
+
+      {/* Submit Confirmation Modal */}
+      {confirmOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            onClick={() => !submitting && setConfirmOpen(false)}
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+          />
+          <div className="relative z-10 w-full max-w-md rounded-2xl border border-white/[0.12] bg-[#141419] p-6 text-white shadow-2xl">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-white">Kumpulkan Jawaban Sekarang?</h2>
+                <p className="mt-1 text-xs leading-relaxed text-[#9A9AA6]">
+                  Setelah dikumpulkan, jawaban tidak dapat diubah lagi dan skor TWK, TIU, TKP
+                  beserta status Passing Grade akan langsung dihitung.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 grid grid-cols-3 gap-2 rounded-xl border border-white/[0.08] bg-[#0B0B0E] p-3 text-center text-xs">
+              <div>
+                <div className="font-mono text-lg font-bold text-emerald-400">
+                  {stats.answered}
+                </div>
+                <div className="text-[11px] text-[#8E8E9E]">Terjawab</div>
+              </div>
+              <div>
+                <div className="font-mono text-lg font-bold text-amber-300">
+                  {stats.flagged}
+                </div>
+                <div className="text-[11px] text-[#8E8E9E]">Ragu-ragu</div>
+              </div>
+              <div>
+                <div className="font-mono text-lg font-bold text-[#C8C8D4]">
+                  {stats.unanswered}
+                </div>
+                <div className="text-[11px] text-[#8E8E9E]">Kosong</div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => setConfirmOpen(false)}
+                className="rounded-xl border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/[0.08] disabled:opacity-50"
+              >
+                Periksa Lagi
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => void handleSubmitExam()}
+                className="btn-glow inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-5 py-2.5 text-xs font-semibold text-[#06090F] disabled:opacity-60"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Menghitung Skor...
+                  </>
+                ) : (
+                  "Ya, Kumpulkan"
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

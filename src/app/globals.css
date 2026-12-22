@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: #0A0A0C;
+  --color-surface: #121215;
+  --color-surface-elevated: #18181D;
+  --color-foreground: #F4F4F6;
+  --color-muted: #9A9AA6;
+  --color-accent-cyan: #00D2FF;
+  --color-accent-purple: #8B5CF6;
+
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #0A0A0C;
+    color: #F4F4F6;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: rgba(0, 210, 255, 0.25);
+    color: #ffffff;
+  }
+}
+
+/* Subtle architectural grid overlay for hero */
+.bg-grid-subtle {
+  background-size: 64px 64px;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+}
+
+/* Linear-style glowing primary button */
+.btn-glow {
+  box-shadow:
+    0 0 0 1px rgba(0, 210, 255, 0.35),
+    0 8px 30px -6px rgba(0, 210, 255, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.btn-glow:hover {
+  box-shadow:
+    0 0 0 1px rgba(0, 210, 255, 0.55),
+    0 12px 36px -4px rgba(0, 210, 255, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* Glass card surface */
+.glass-card {
+  background-color: #121215;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 20px 50px -24px rgba(0, 210, 255, 0.18);
+}

@@ -1,0 +1,67 @@
+import { Navbar } from "@/components/landing/navbar";
+import { PricingSection } from "@/components/landing/pricing-section";
+import { FinalCtaAndFooter } from "@/components/landing/footer-cta";
+import { getAuthenticatedSession } from "@/lib/auth/session";
+import { HelpCircle } from "lucide-react";
+
+const faqs = [
+  {
+    q: "Apa bedanya paket Rp 10.000/tahun dan Rp 25.000 selamanya?",
+    a: "Fiturnya 100% sama: akses penuh seluruh paket Tryout SKD lintas edisi CPNS (TWK, TIU, TKP), kunci jawaban, pembahasan lengkap, rincian bobot poin 1–5 TKP, analisis topik, dan ranking nasional. Bedanya hanya di masa berlaku: Rp 10.000 aktif 365 hari, sedangkan Rp 25.000 aktif selamanya tanpa perpanjangan.",
+  },
+  {
+    q: "Apa saja yang didapat di akun Gratis (Rp 0)?",
+    a: "Akun gratis bisa langsung mengerjakan paket Tryout SKD bertanda Gratis serta melihat skor akhir TWK, TIU, TKP dan status kelulusan Passing Grade. Kunci jawaban dan pembahasan terkunci penuh hingga akun diaktifkan ke Akses Penuh.",
+  },
+  {
+    q: "Kalau saya beli paket 1 Tahun dulu, bisakah nanti upgrade ke Selamanya?",
+    a: "Bisa. Kapan pun kamu membeli paket Rp 25.000 Selamanya, akunmu langsung berubah permanen tanpa masa kedaluwarsa. Jika kamu memperpanjang paket 1 Tahun sebelum habis, masa aktif akan ditambah +365 hari dari tanggal berakhir sebelumnya.",
+  },
+  {
+    q: "Bagaimana cara pembayarannya dan berapa lama aktifnya?",
+    a: "Pembayaran dilakukan lewat QRIS (mendukung DANA, OVO, GoPay, ShopeePay, BCA Mobile, Livin', BRImo, dll.). Setelah scan berhasil, status Akses Penuh aktif secara otomatis dalam hitungan detik.",
+  },
+];
+
+export default async function PricingPage() {
+  const session = await getAuthenticatedSession();
+
+  return (
+    <div className="min-h-screen bg-[#0A0A0C]">
+      <Navbar />
+      <main>
+        <PricingSection
+          isLoggedIn={Boolean(session)}
+          currentPlan={session?.planType ?? "free"}
+        />
+
+        <section className="border-t border-white/[0.06] py-20">
+          <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-10 text-center">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-xs font-medium text-[#C8C8D4]">
+                <HelpCircle className="h-3.5 w-3.5 text-[#00D2FF]" />
+                Pertanyaan Umum
+              </span>
+              <h2 className="mt-4 text-2xl font-bold text-white sm:text-3xl">
+                Hal yang sering ditanyakan
+              </h2>
+            </div>
+
+            <div className="space-y-3.5">
+              {faqs.map((item) => (
+                <div
+                  key={item.q}
+                  className="rounded-2xl border border-white/[0.08] bg-[#121215] p-5 sm:p-6"
+                >
+                  <h3 className="text-sm font-semibold text-white sm:text-base">{item.q}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#9A9AA6]">{item.a}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+      <FinalCtaAndFooter />
+    </div>
+  );
+}
