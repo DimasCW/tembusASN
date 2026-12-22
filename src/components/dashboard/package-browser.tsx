@@ -220,8 +220,18 @@ export function PackageBrowser({
         </div>
       </div>
 
-      {/* Empty Filter Result */}
-      {visiblePackages.length === 0 ? (
+      {/* Empty Result: bedakan antara database masih 0 paket vs hasil filter kosong */}
+      {packages.length === 0 ? (
+        <div className="rounded-2xl border border-white/[0.08] bg-[#121215] px-6 py-14 text-center">
+          <p className="text-sm font-semibold text-white">
+            Belum ada paket tryout yang dipublikasikan
+          </p>
+          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#8C8C9A]">
+            Paket Tryout SKD akan segera tampil di sini setelah dipublikasikan oleh pengelola
+            melalui Admin Studio.
+          </p>
+        </div>
+      ) : visiblePackages.length === 0 ? (
         <div className="rounded-2xl border border-white/[0.08] bg-[#121215] px-6 py-14 text-center">
           <p className="text-sm font-semibold text-white">Tidak ada paket yang cocok</p>
           <p className="mt-1 text-xs text-[#8C8C9A]">

@@ -89,7 +89,12 @@ export async function proxy(request: NextRequest) {
   }
 
   // Enforcing Single Active Session (anti-patungan akun) pada rute terproteksi
-  if (user && protectedPath) {
+  // Lewati pengecekan DB tambahan saat Next.js hanya melakukan background link prefetch
+  const isPrefetch =
+    request.headers.get("next-router-prefetch") === "1" ||
+    request.headers.get("purpose") === "prefetch";
+
+  if (user && protectedPath && !isPrefetch) {
     const localSessionId = request.cookies.get("tembusasn_session_id")?.value;
     if (localSessionId) {
       const { data: profile } = await supabase

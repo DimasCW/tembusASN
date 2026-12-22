@@ -1,7 +1,8 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { type PlanType } from "@/lib/config";
 import { getAuthenticatedSession } from "@/lib/auth/session";
-import { listAllManagedPackages } from "@/lib/admin/package-store";
+import { listPublishedPackageSummaries } from "@/lib/admin/package-store";
 import { listUserAttemptsLocal } from "@/lib/exam/attempt-store";
 import {
   createServerSupabaseClient,
@@ -52,17 +53,73 @@ export interface DashboardContextData {
   bestScore: number | null;
 }
 
-export async function getDashboardContext(
-  currentPath = "/dashboard"
-): Promise<DashboardContextData> {
-  const session = await getAuthenticatedSession();
-  if (!session) {
-    redirect(`/login?next=${encodeURIComponent(currentPath)}`);
+async function fetchAttemptsForUser(
+  userId: string,
+  supabaseReady: boolean
+): Promise<DashboardAttemptItem[]> {
+  if (supabaseReady) {
+    const supabase = await createServerSupabaseClient();
+    const { data: dbAttempts } = await supabase
+      .from("exam_attempts")
+      .select(
+        "id, score_twk, score_tiu, score_tkp, total_score, passed_pg, submitted_at, tryout_packages(slug, title, edition_year)"
+      )
+      .eq("user_id", userId)
+      .eq("status", "submitted")
+      .order("submitted_at", { ascending: false })
+      .limit(30);
+
+    if (!dbAttempts || dbAttempts.length === 0) return [];
+
+    return dbAttempts.map((row) => {
+      const pkgRel = Array.isArray(row.tryout_packages)
+        ? row.tryout_packages[0]
+        : row.tryout_packages;
+      return {
+        id: row.id,
+        package_slug: pkgRel?.slug ?? "",
+        package_title: pkgRel?.title ?? "Paket Tryout SKD",
+        edition_year: pkgRel?.edition_year ?? 2026,
+        score_twk: row.score_twk,
+        score_tiu: row.score_tiu,
+        score_tkp: row.score_tkp,
+        total_score: row.total_score,
+        passed_pg: row.passed_pg,
+        submitted_at: row.submitted_at ?? new Date().toISOString(),
+      };
+    });
   }
 
+  const localAttempts = await listUserAttemptsLocal(userId);
+  return localAttempts.map((a) => ({
+    id: a.id,
+    package_slug: a.packageSlug,
+    package_title: a.packageTitle,
+    edition_year: a.editionYear,
+    score_twk: a.scoreTwk,
+    score_tiu: a.scoreTiu,
+    score_tkp: a.scoreTkp,
+    total_score: a.totalScore,
+    passed_pg: a.passedPg,
+    submitted_at: a.submittedAt ?? a.startedAt,
+  }));
+}
+
+/**
+ * Di-deduplikasi via React.cache() dan menjalankan fetch packages + attempts secara paralel.
+ */
+const loadDashboardContextCached = cache(async (): Promise<DashboardContextData | null> => {
+  const session = await getAuthenticatedSession();
+  if (!session) return null;
+
   const supabaseReady = isSupabaseServerConfigured();
-  const managedPublished = await listAllManagedPackages({ onlyPublished: true });
-  const packages: DashboardPackageItem[] = managedPublished.map((p) => ({
+
+  const [publishedSummaries, attempts] = await Promise.all([
+    listPublishedPackageSummaries(),
+    fetchAttemptsForUser(session.userId, supabaseReady),
+  ]);
+
+  const packages: DashboardPackageItem[] = publishedSummaries.map((p) => ({
     id: p.id,
     slug: p.slug,
     title: p.title,
@@ -71,62 +128,11 @@ export async function getDashboardContext(
     category: p.category,
     is_free: p.is_free,
     duration_minutes: p.duration_minutes,
-    total_questions: p.questions.length || p.total_questions,
+    total_questions: p.total_questions,
     pg_twk: p.pg_twk,
     pg_tiu: p.pg_tiu,
     pg_tkp: p.pg_tkp,
   }));
-
-  const attempts: DashboardAttemptItem[] = [];
-
-  if (supabaseReady) {
-    const supabase = await createServerSupabaseClient();
-    const { data: dbAttempts } = await supabase
-      .from("exam_attempts")
-      .select(
-        "id, score_twk, score_tiu, score_tkp, total_score, passed_pg, submitted_at, tryout_packages(slug, title, edition_year)"
-      )
-      .eq("user_id", session.userId)
-      .eq("status", "submitted")
-      .order("submitted_at", { ascending: false })
-      .limit(30);
-
-    if (dbAttempts && dbAttempts.length > 0) {
-      for (const row of dbAttempts) {
-        const pkgRel = Array.isArray(row.tryout_packages)
-          ? row.tryout_packages[0]
-          : row.tryout_packages;
-        attempts.push({
-          id: row.id,
-          package_slug: pkgRel?.slug ?? "",
-          package_title: pkgRel?.title ?? "Paket Tryout SKD",
-          edition_year: pkgRel?.edition_year ?? 2026,
-          score_twk: row.score_twk,
-          score_tiu: row.score_tiu,
-          score_tkp: row.score_tkp,
-          total_score: row.total_score,
-          passed_pg: row.passed_pg,
-          submitted_at: row.submitted_at ?? new Date().toISOString(),
-        });
-      }
-    }
-  } else {
-    const localAttempts = await listUserAttemptsLocal(session.userId);
-    for (const a of localAttempts) {
-      attempts.push({
-        id: a.id,
-        package_slug: a.packageSlug,
-        package_title: a.packageTitle,
-        edition_year: a.editionYear,
-        score_twk: a.scoreTwk,
-        score_tiu: a.scoreTiu,
-        score_tkp: a.scoreTkp,
-        total_score: a.totalScore,
-        passed_pg: a.passedPg,
-        submitted_at: a.submittedAt ?? a.startedAt,
-      });
-    }
-  }
 
   const completedCount = attempts.length;
   const bestScore =
@@ -147,4 +153,14 @@ export async function getDashboardContext(
     completedCount,
     bestScore,
   };
+});
+
+export async function getDashboardContext(
+  currentPath = "/dashboard"
+): Promise<DashboardContextData> {
+  const ctx = await loadDashboardContextCached();
+  if (!ctx) {
+    redirect(`/login?next=${encodeURIComponent(currentPath)}`);
+  }
+  return ctx;
 }

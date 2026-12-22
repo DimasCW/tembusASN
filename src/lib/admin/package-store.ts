@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { revalidateTag, unstable_cache } from "next/cache";
 import type { FullQuestion } from "@/lib/types/database";
 import {
   SEED_PACKAGES,
@@ -11,6 +12,23 @@ import {
   createServiceRoleClient,
   isSupabaseServerConfigured,
 } from "@/lib/supabase/server";
+
+export interface PackageSummaryItem {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  edition_year: number;
+  category: string;
+  is_free: boolean;
+  is_published: boolean;
+  duration_minutes: number;
+  total_questions: number;
+  pg_twk: number;
+  pg_tiu: number;
+  pg_tkp: number;
+  created_at: string;
+}
 
 export interface ManagedPackage extends SeedPackageDefinition {
   is_published: boolean;
@@ -70,6 +88,87 @@ export function slugifyTitle(title: string): string {
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-")
     .slice(0, 72);
+}
+
+function invalidatePackagesCache() {
+  try {
+    revalidateTag("published-packages", "max");
+  } catch {
+    // aman jika dipanggil di luar request Next.js
+  }
+}
+
+const fetchCachedPublishedPackagesSupabase = unstable_cache(
+  async (): Promise<PackageSummaryItem[]> => {
+    const supabase = createServiceRoleClient();
+    const { data, error } = await supabase
+      .from("tryout_packages")
+      .select(
+        "id, slug, title, description, edition_year, category, is_free, is_published, duration_minutes, total_questions, pg_twk, pg_tiu, pg_tkp, created_at"
+      )
+      .eq("is_published", true)
+      .order("edition_year", { ascending: false })
+      .order("is_free", { ascending: false })
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return (data ?? []).map((row) => ({
+      id: row.id,
+      slug: row.slug,
+      title: row.title,
+      description: row.description ?? "Paket Tryout SKD CPNS.",
+      edition_year: row.edition_year ?? 2026,
+      category: row.category ?? "SKD Reguler",
+      is_free: row.is_free,
+      is_published: row.is_published,
+      duration_minutes: row.duration_minutes,
+      total_questions: row.total_questions ?? 0,
+      pg_twk: row.pg_twk,
+      pg_tiu: row.pg_tiu,
+      pg_tkp: row.pg_tkp,
+      created_at: row.created_at,
+    }));
+  },
+  ["published-packages-summary-v1"],
+  { revalidate: 60, tags: ["published-packages"] }
+);
+
+/**
+ * Daftar ringan paket terpublikasi TANPA join tabel questions(*) + di-cache 60 detik
+ * sehingga dashboard & sidebar terbuka instan bahkan dengan ratusan paket.
+ */
+export async function listPublishedPackageSummaries(): Promise<PackageSummaryItem[]> {
+  if (hasServiceRole()) {
+    return fetchCachedPublishedPackagesSupabase();
+  }
+
+  const all = await readLocalManagedPackages();
+  return all
+    .filter((p) => p.is_published)
+    .sort((a, b) => {
+      if (b.edition_year !== a.edition_year) return b.edition_year - a.edition_year;
+      if (a.is_free !== b.is_free) return a.is_free ? -1 : 1;
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    })
+    .map((p) => ({
+      id: p.id,
+      slug: p.slug,
+      title: p.title,
+      description: p.description,
+      edition_year: p.edition_year,
+      category: p.category,
+      is_free: p.is_free,
+      is_published: p.is_published,
+      duration_minutes: p.duration_minutes,
+      total_questions: p.questions.length || p.total_questions,
+      pg_twk: p.pg_twk,
+      pg_tiu: p.pg_tiu,
+      pg_tkp: p.pg_tkp,
+      created_at: p.created_at,
+    }));
 }
 
 export async function listAllManagedPackages(options?: {
@@ -182,6 +281,8 @@ export async function createManagedPackage(
       throw new Error(error?.message ?? "Gagal membuat paket tryout baru.");
     }
 
+    invalidatePackagesCache();
+
     return {
       id: data.id,
       slug: data.slug,
@@ -258,6 +359,7 @@ export async function updateManagedPackage(
       .update({ ...patch, updated_at: new Date().toISOString() })
       .eq("id", id);
     if (error) throw new Error(error.message);
+    invalidatePackagesCache();
     return getManagedPackageById(id);
   }
 
@@ -274,6 +376,7 @@ export async function deleteManagedPackage(id: string): Promise<boolean> {
   if (hasServiceRole()) {
     const supabase = createServiceRoleClient();
     const { error } = await supabase.from("tryout_packages").delete().eq("id", id);
+    if (!error) invalidatePackagesCache();
     return !error;
   }
 
@@ -325,6 +428,7 @@ export async function addOrImportQuestions(params: {
       .update({ total_questions: total, updated_at: new Date().toISOString() })
       .eq("id", params.packageId);
 
+    invalidatePackagesCache();
     return { totalQuestions: total, addedCount: rows.length };
   }
 
@@ -373,6 +477,7 @@ export async function deleteQuestionFromPackage(
       .from("tryout_packages")
       .update({ total_questions: count })
       .eq("id", packageId);
+    invalidatePackagesCache();
     return true;
   }
 
@@ -424,6 +529,7 @@ export async function publishPackageWithBundle(id: string): Promise<{
         updated_at: new Date().toISOString(),
       })
       .eq("id", id);
+    invalidatePackagesCache();
   } else {
     const all = await readLocalManagedPackages();
     const idx = all.findIndex((p) => p.id === id);
