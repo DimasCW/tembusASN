@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { revalidateTag, unstable_cache } from "next/cache";
+import { hasFreeExplanationAccess } from "@/lib/config";
 import type { FullQuestion } from "@/lib/types/database";
 import {
   SEED_PACKAGES,
@@ -98,6 +99,20 @@ function invalidatePackagesCache() {
   }
 }
 
+function comparePackagesForDisplay(
+  a: { edition_year: number; is_free: boolean; slug: string; title: string },
+  b: { edition_year: number; is_free: boolean; slug: string; title: string }
+): number {
+  if (b.edition_year !== a.edition_year) return b.edition_year - a.edition_year;
+  const aFreeExplain = hasFreeExplanationAccess(a.slug);
+  const bFreeExplain = hasFreeExplanationAccess(b.slug);
+  if (aFreeExplain !== bFreeExplain) return aFreeExplain ? -1 : 1;
+  if (a.is_free !== b.is_free) return a.is_free ? -1 : 1;
+  const bySlug = a.slug.localeCompare(b.slug, "id", { numeric: true });
+  if (bySlug !== 0) return bySlug;
+  return a.title.localeCompare(b.title, "id", { numeric: true });
+}
+
 const fetchCachedPublishedPackagesSupabase = unstable_cache(
   async (): Promise<PackageSummaryItem[]> => {
     const supabase = createServiceRoleClient();
@@ -108,31 +123,32 @@ const fetchCachedPublishedPackagesSupabase = unstable_cache(
       )
       .eq("is_published", true)
       .order("edition_year", { ascending: false })
-      .order("is_free", { ascending: false })
-      .order("created_at", { ascending: false });
+      .order("slug", { ascending: true });
 
     if (error) {
       throw new Error(error.message);
     }
 
-    return (data ?? []).map((row) => ({
-      id: row.id,
-      slug: row.slug,
-      title: row.title,
-      description: row.description ?? "Paket Tryout SKD CPNS.",
-      edition_year: row.edition_year ?? 2026,
-      category: row.category ?? "SKD Reguler",
-      is_free: row.is_free,
-      is_published: row.is_published,
-      duration_minutes: row.duration_minutes,
-      total_questions: row.total_questions ?? 0,
-      pg_twk: row.pg_twk,
-      pg_tiu: row.pg_tiu,
-      pg_tkp: row.pg_tkp,
-      created_at: row.created_at,
-    }));
+    return (data ?? [])
+      .map((row) => ({
+        id: row.id,
+        slug: row.slug,
+        title: row.title,
+        description: row.description ?? "Paket Tryout SKD CPNS.",
+        edition_year: row.edition_year ?? 2026,
+        category: row.category ?? "SKD Reguler",
+        is_free: row.is_free,
+        is_published: row.is_published,
+        duration_minutes: row.duration_minutes,
+        total_questions: row.total_questions ?? 0,
+        pg_twk: row.pg_twk,
+        pg_tiu: row.pg_tiu,
+        pg_tkp: row.pg_tkp,
+        created_at: row.created_at,
+      }))
+      .sort(comparePackagesForDisplay);
   },
-  ["published-packages-summary-v1"],
+  ["published-packages-summary-v2"],
   { revalidate: 60, tags: ["published-packages"] }
 );
 
@@ -148,11 +164,7 @@ export async function listPublishedPackageSummaries(): Promise<PackageSummaryIte
   const all = await readLocalManagedPackages();
   return all
     .filter((p) => p.is_published)
-    .sort((a, b) => {
-      if (b.edition_year !== a.edition_year) return b.edition_year - a.edition_year;
-      if (a.is_free !== b.is_free) return a.is_free ? -1 : 1;
-      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-    })
+    .sort(comparePackagesForDisplay)
     .map((p) => ({
       id: p.id,
       slug: p.slug,
@@ -180,7 +192,7 @@ export async function listAllManagedPackages(options?: {
       .from("tryout_packages")
       .select("*, questions(*)")
       .order("edition_year", { ascending: false })
-      .order("created_at", { ascending: false });
+      .order("slug", { ascending: true });
 
     if (options?.onlyPublished) {
       query = query.eq("is_published", true);
@@ -191,41 +203,39 @@ export async function listAllManagedPackages(options?: {
       throw new Error(error.message);
     }
 
-    return (data ?? []).map((row) => {
-      const qs = Array.isArray(row.questions)
-        ? ([...row.questions] as FullQuestion[]).sort(
-            (a, b) => a.order_number - b.order_number
-          )
-        : [];
-      return {
-        id: row.id,
-        slug: row.slug,
-        title: row.title,
-        description: row.description ?? "Paket Tryout SKD CPNS.",
-        edition_year: row.edition_year ?? 2026,
-        category: row.category ?? "SKD Reguler",
-        is_free: row.is_free,
-        is_published: row.is_published,
-        duration_minutes: row.duration_minutes,
-        total_questions: qs.length || row.total_questions,
-        pg_twk: row.pg_twk,
-        pg_tiu: row.pg_tiu,
-        pg_tkp: row.pg_tkp,
-        r2_bundle_url: row.r2_bundle_url,
-        bundle_version: row.bundle_version ?? 1,
-        created_at: row.created_at,
-        questions: qs,
-      };
-    });
+    return (data ?? [])
+      .map((row) => {
+        const qs = Array.isArray(row.questions)
+          ? ([...row.questions] as FullQuestion[]).sort(
+              (a, b) => a.order_number - b.order_number
+            )
+          : [];
+        return {
+          id: row.id,
+          slug: row.slug,
+          title: row.title,
+          description: row.description ?? "Paket Tryout SKD CPNS.",
+          edition_year: row.edition_year ?? 2026,
+          category: row.category ?? "SKD Reguler",
+          is_free: row.is_free,
+          is_published: row.is_published,
+          duration_minutes: row.duration_minutes,
+          total_questions: qs.length || row.total_questions,
+          pg_twk: row.pg_twk,
+          pg_tiu: row.pg_tiu,
+          pg_tkp: row.pg_tkp,
+          r2_bundle_url: row.r2_bundle_url,
+          bundle_version: row.bundle_version ?? 1,
+          created_at: row.created_at,
+          questions: qs,
+        };
+      })
+      .sort(comparePackagesForDisplay);
   }
 
   const all = await readLocalManagedPackages();
   const filtered = options?.onlyPublished ? all.filter((p) => p.is_published) : all;
-  return filtered.sort((a, b) => {
-    if (b.edition_year !== a.edition_year) return b.edition_year - a.edition_year;
-    if (a.is_free !== b.is_free) return a.is_free ? -1 : 1;
-    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-  });
+  return filtered.sort(comparePackagesForDisplay);
 }
 
 export async function getManagedPackageById(id: string): Promise<ManagedPackage | null> {
