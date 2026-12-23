@@ -73,26 +73,32 @@ export async function POST(request: NextRequest) {
     }
 
     // STRICT SECURITY: Select ONLY public question columns (NEVER answer_key / explanation!)
-    let qQuery = supabase
-      .from("questions")
-      .select("id, package_id, order_number, subtest, topic, question_text, image_url, options")
-      .in("package_id", packageIds);
+    // Paginate in 1,000-row chunks so Supabase PostgREST's default 1,000-row cap never cuts off packages
+    const allRows: Array<Record<string, unknown>> = [];
+    for (let offset = 0; offset < 5000; offset += 1000) {
+      let qQuery = supabase
+        .from("questions")
+        .select("id, package_id, order_number, subtest, topic, question_text, image_url, options")
+        .in("package_id", packageIds);
 
-    if (subtest !== "ALL") {
-      qQuery = qQuery.eq("subtest", subtest);
+      if (subtest !== "ALL") {
+        qQuery = qQuery.eq("subtest", subtest);
+      }
+
+      const { data: chunk, error: qErr } = await qQuery.range(offset, offset + 999);
+      if (qErr) {
+        return NextResponse.json(
+          { error: "Gagal mengambil daftar soal drilling." },
+          { status: 500 }
+        );
+      }
+      if (!chunk || chunk.length === 0) break;
+      allRows.push(...(chunk as Array<Record<string, unknown>>));
+      if (chunk.length < 1000) break;
     }
 
-    // Supabase PostgREST defaults to 1,000 rows; request up to 1,500 so all 1,100 questions are included!
-    const { data: rows, error: qErr } = await qQuery.range(0, 1499);
-    if (qErr) {
-      return NextResponse.json(
-        { error: "Gagal mengambil daftar soal drilling." },
-        { status: 500 }
-      );
-    }
-
-    candidateQuestions = (rows ?? [])
-      .filter((row) => matchesDrillTopic(subtest, topicId, row.topic ?? ""))
+    candidateQuestions = allRows
+      .filter((row) => matchesDrillTopic(subtest, topicId, String(row.topic ?? "")))
       .map((row) => ({
         id: row.id as string,
         package_id: row.package_id as string,
