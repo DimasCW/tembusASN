@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   Activity,
+  AlertTriangle,
   Download,
   Eye,
   Globe,
@@ -271,6 +272,28 @@ export function AnalyticsDashboard({ initialData }: AnalyticsDashboardProps) {
         </div>
       </div>
 
+      {/* Migration Warning Banner if analytics tables aren't created in Supabase yet */}
+      {data.migrationRequired && (
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-200">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+          <div className="space-y-1">
+            <p className="font-semibold text-amber-100">
+              Tabel analytics belum dijalankan di Supabase
+            </p>
+            <p className="leading-relaxed text-amber-200/85">
+              Daftar akun yang sudah login tetap ditarik otomatis dari{" "}
+              <span className="font-mono text-amber-100">Supabase Auth</span>. Untuk mengaktifkan
+              tracking kunjungan halaman (pageviews), sumber traffic, serta detail perangkat &amp;
+              IP, jalankan SQL di{" "}
+              <span className="font-mono text-amber-100">
+                supabase/migrations/202612230001_analytics_tracking.sql
+              </span>{" "}
+              melalui Supabase SQL Editor.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* 4 KPI Summary Cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
@@ -536,7 +559,7 @@ export function AnalyticsDashboard({ initialData }: AnalyticsDashboardProps) {
             {[
               {
                 id: "users" as const,
-                label: `Peserta Sudah Login (${data.loggedInUsers.length})`,
+                label: `Semua yang Pernah Login (${data.loggedInUsers.length})`,
               },
               {
                 id: "logins" as const,
@@ -601,13 +624,14 @@ export function AnalyticsDashboard({ initialData }: AnalyticsDashboardProps) {
                   <th className="px-4 py-3 font-medium">Metode</th>
                   <th className="px-4 py-3 font-medium">Jumlah Login</th>
                   <th className="px-4 py-3 font-medium">Perangkat Terakhir</th>
+                  <th className="px-4 py-3 font-medium">Pertama Masuk</th>
                   <th className="px-4 py-3 font-medium">Login Terakhir</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.06]">
                 {filteredUsers.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-10 text-center text-[#787886]">
+                    <td colSpan={7} className="px-4 py-10 text-center text-[#787886]">
                       Belum ada data peserta login yang cocok.
                     </td>
                   </tr>
@@ -636,7 +660,10 @@ export function AnalyticsDashboard({ initialData }: AnalyticsDashboardProps) {
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 whitespace-nowrap text-[#A8A8B6]">
+                        {formatDateTime(u.firstLoginAt)}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap">
                         <div className="text-white">{formatTimeAgo(u.lastLoginAt)}</div>
                         <div className="text-[10px] text-[#787886]">
                           {formatDateTime(u.lastLoginAt)}

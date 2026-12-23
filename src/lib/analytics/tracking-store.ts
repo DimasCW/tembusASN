@@ -72,6 +72,7 @@ export interface LoggedInUserRecord {
 
 export interface AdminAnalyticsSummary {
   rangeDays: number;
+  migrationRequired: boolean;
   totalPageviews: number;
   todayPageviews: number;
   uniqueVisitors: number;
@@ -372,18 +373,37 @@ export async function recordLoginEvent(input: {
   }
 }
 
-function toLocalDateKey(iso: string): string {
-  const d = new Date(iso);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+const WIB_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Jakarta",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+function toWibDateKey(iso: string): string {
+  return WIB_DATE_FORMATTER.format(new Date(iso));
 }
 
 function formatShortDateLabel(dateKey: string): string {
   const [y, m, d] = dateKey.split("-").map(Number);
-  const dt = new Date(y, (m || 1) - 1, d || 1);
-  return dt.toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
+  const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1, 12, 0, 0));
+  return dt.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    timeZone: "Asia/Jakarta",
+  });
+}
+
+function isMissingTableError(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  const code = error.code ?? "";
+  const msg = (error.message ?? "").toLowerCase();
+  return (
+    code === "42P01" ||
+    code === "PGRST205" ||
+    msg.includes("does not exist") ||
+    msg.includes("could not find the table")
+  );
 }
 
 export async function getAdminAnalyticsSummary(
@@ -391,19 +411,25 @@ export async function getAdminAnalyticsSummary(
 ): Promise<AdminAnalyticsSummary> {
   const rangeDays = rangeDaysInput === 7 || rangeDaysInput === 30 ? rangeDaysInput : 14;
   const now = new Date();
-  const cutoff = new Date(now);
-  cutoff.setHours(0, 0, 0, 0);
-  cutoff.setDate(cutoff.getDate() - (rangeDays - 1));
-  const cutoffIso = cutoff.toISOString();
-  const todayKey = toLocalDateKey(now.toISOString());
+  const todayKey = toWibDateKey(now.toISOString());
+
+  // Build daily date buckets in WIB (Asia/Jakarta)
+  const dateKeys: string[] = [];
+  for (let i = rangeDays - 1; i >= 0; i--) {
+    const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+    dateKeys.push(toWibDateKey(d.toISOString()));
+  }
+  const oldestDateKey = dateKeys[0] ?? todayKey;
+  const cutoffIso = `${oldestDateKey}T00:00:00+07:00`;
 
   let allVisits: StoredPageVisit[] = [];
   let allLogins: StoredLoginEvent[] = [];
+  let migrationRequired = false;
 
   if (hasServiceRole()) {
     try {
       const supabase = createServiceRoleClient();
-      const [visitsRes, loginsRes] = await Promise.all([
+      const [visitsRes, loginsRes, profilesRes, authUsersRes] = await Promise.all([
         supabase
           .from("page_visits")
           .select("*")
@@ -415,7 +441,20 @@ export async function getAdminAnalyticsSummary(
           .select("*")
           .order("created_at", { ascending: false })
           .limit(1500),
+        supabase
+          .from("profiles")
+          .select("id, email, full_name, role, plan_type, created_at")
+          .order("created_at", { ascending: false })
+          .limit(1000),
+        supabase.auth.admin.listUsers({ page: 1, perPage: 1000 }).catch(() => ({
+          data: { users: [] },
+          error: null,
+        })),
       ]);
+
+      if (isMissingTableError(visitsRes.error) || isMissingTableError(loginsRes.error)) {
+        migrationRequired = true;
+      }
 
       if (visitsRes.data) {
         allVisits = visitsRes.data.map((row) => ({
@@ -437,24 +476,143 @@ export async function getAdminAnalyticsSummary(
         }));
       }
 
-      if (loginsRes.data) {
-        allLogins = loginsRes.data.map((row) => ({
-          id: row.id,
-          userId: row.user_id,
-          email: row.email,
-          fullName: row.full_name ?? row.email.split("@")[0] ?? "Peserta",
-          role: row.role === "admin" ? "admin" : "user",
-          planType: (row.plan_type as PlanType) ?? "free",
-          authMethod: (row.auth_method as AuthMethod) ?? "email",
-          deviceType: (row.device_type as DeviceType) ?? "desktop",
-          browser: row.browser ?? "Lainnya",
-          os: row.os ?? "Lainnya",
-          country: row.country,
-          ipAddress: row.ip_address,
-          userAgent: row.user_agent,
-          createdAt: row.created_at,
-        }));
+      const profileById = new Map<
+        string,
+        {
+          id: string;
+          email: string;
+          full_name: string | null;
+          role: string;
+          plan_type: string;
+          created_at: string;
+        }
+      >();
+      const profileByEmail = new Map<
+        string,
+        {
+          id: string;
+          email: string;
+          full_name: string | null;
+          role: string;
+          plan_type: string;
+          created_at: string;
+        }
+      >();
+
+      for (const p of profilesRes.data ?? []) {
+        profileById.set(p.id, p);
+        if (p.email) {
+          profileByEmail.set(p.email.toLowerCase(), p);
+        }
       }
+
+      if (loginsRes.data) {
+        allLogins = loginsRes.data.map((row) => {
+          const prof =
+            (row.user_id ? profileById.get(row.user_id) : undefined) ??
+            profileByEmail.get(String(row.email ?? "").toLowerCase());
+          return {
+            id: row.id,
+            userId: row.user_id,
+            email: row.email,
+            fullName:
+              prof?.full_name ?? row.full_name ?? row.email.split("@")[0] ?? "Peserta",
+            role: (prof?.role ?? row.role) === "admin" ? "admin" : "user",
+            planType: ((prof?.plan_type ?? row.plan_type) as PlanType) ?? "free",
+            authMethod: (row.auth_method as AuthMethod) ?? "email",
+            deviceType: (row.device_type as DeviceType) ?? "desktop",
+            browser: row.browser ?? "Lainnya",
+            os: row.os ?? "Lainnya",
+            country: row.country,
+            ipAddress: row.ip_address,
+            userAgent: row.user_agent,
+            createdAt: row.created_at,
+          };
+        });
+      }
+
+      // Sinkronkan dengan Supabase Auth (auth.users) agar user yang login sebelum
+      // deploy/migrasi tetap terdeteksi otomatis di dashboard admin.
+      const latestEventTimeByEmail = new Map<string, number>();
+      for (const ev of allLogins) {
+        const key = ev.email.toLowerCase();
+        const ts = new Date(ev.createdAt).getTime();
+        const prev = latestEventTimeByEmail.get(key) ?? 0;
+        if (ts > prev) latestEventTimeByEmail.set(key, ts);
+      }
+
+      const authUsers = authUsersRes.data?.users ?? [];
+      for (const au of authUsers) {
+        const email = (au.email ?? "").trim().toLowerCase();
+        if (!email) continue;
+        const lastSignIn = au.last_sign_in_at ?? au.created_at;
+        if (!lastSignIn) continue;
+
+        const signInMs = new Date(lastSignIn).getTime();
+        const latestTrackedMs = latestEventTimeByEmail.get(email) ?? 0;
+
+        // Tambahkan jika akun belum pernah tercatat di login_events atau punya
+        // last_sign_in_at lebih baru (> 2 menit) dari event terakhir yang tercatat.
+        if (latestTrackedMs === 0 || signInMs - latestTrackedMs > 120_000) {
+          const prof = profileById.get(au.id) ?? profileByEmail.get(email);
+          const provider = String(au.app_metadata?.provider ?? "email");
+          const fullName =
+            prof?.full_name ??
+            (typeof au.user_metadata?.full_name === "string"
+              ? au.user_metadata.full_name
+              : undefined) ??
+            (typeof au.user_metadata?.name === "string"
+              ? au.user_metadata.name
+              : undefined) ??
+            email.split("@")[0] ??
+            "Peserta";
+
+          allLogins.push({
+            id: `auth-${au.id}-${signInMs}`,
+            userId: au.id,
+            email,
+            fullName,
+            role: prof?.role === "admin" ? "admin" : "user",
+            planType: (prof?.plan_type as PlanType) ?? "free",
+            authMethod: provider === "google" ? "google" : "email",
+            deviceType: "desktop",
+            browser: "Supabase Auth",
+            os: "Riwayat Akun",
+            country: null,
+            ipAddress: null,
+            userAgent: null,
+            createdAt: lastSignIn,
+          });
+        }
+      }
+
+      const seenEmails = new Set(allLogins.map((ev) => ev.email.toLowerCase()));
+
+      // Fallback tambahan dari tabel profiles agar 100% akun terdaftar yang pernah
+      // masuk tetap tampil meskipun auth.admin.listUsers tidak mengembalikannya.
+      for (const prof of profilesRes.data ?? []) {
+        const email = (prof.email ?? "").trim().toLowerCase();
+        if (!email || seenEmails.has(email)) continue;
+        seenEmails.add(email);
+        allLogins.push({
+          id: `profile-${prof.id}`,
+          userId: prof.id,
+          email,
+          fullName: prof.full_name ?? email.split("@")[0] ?? "Peserta",
+          role: prof.role === "admin" ? "admin" : "user",
+          planType: (prof.plan_type as PlanType) ?? "free",
+          authMethod: "email",
+          deviceType: "desktop",
+          browser: "Riwayat Akun",
+          os: "Terdaftar",
+          country: null,
+          ipAddress: null,
+          userAgent: null,
+          createdAt: prof.created_at,
+        });
+      }
+
+      allLogins.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     } catch {
       allVisits = [];
       allLogins = [];
@@ -469,14 +627,6 @@ export async function getAdminAnalyticsSummary(
   }
 
   const loginsInRange = allLogins.filter((l) => l.createdAt >= cutoffIso);
-
-  // Build daily date buckets
-  const dateKeys: string[] = [];
-  for (let i = rangeDays - 1; i >= 0; i--) {
-    const d = new Date(now);
-    d.setDate(d.getDate() - i);
-    dateKeys.push(toLocalDateKey(d.toISOString()));
-  }
 
   const dailyMap = new Map<
     string,
@@ -499,7 +649,7 @@ export async function getAdminAnalyticsSummary(
   };
 
   for (const visit of allVisits) {
-    const dayKey = toLocalDateKey(visit.createdAt);
+    const dayKey = toWibDateKey(visit.createdAt);
     totalUniqueSet.add(visit.visitorId);
 
     if (dayKey === todayKey) {
@@ -533,7 +683,7 @@ export async function getAdminAnalyticsSummary(
 
   let todayLoginEvents = 0;
   for (const login of loginsInRange) {
-    const dayKey = toLocalDateKey(login.createdAt);
+    const dayKey = toWibDateKey(login.createdAt);
     if (dayKey === todayKey) {
       todayLoginEvents++;
     }
@@ -646,6 +796,7 @@ export async function getAdminAnalyticsSummary(
 
   return {
     rangeDays,
+    migrationRequired,
     totalPageviews,
     todayPageviews,
     uniqueVisitors,

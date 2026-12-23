@@ -98,7 +98,7 @@ export function LoginForm({
     const supabase = createClient();
 
     if (mode === "register") {
-      const { error } = await supabase.auth.signUp({
+      const { data: signUpData, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -109,6 +109,15 @@ export function LoginForm({
       setLoading(false);
       if (error) {
         setMessage({ type: "error", text: error.message });
+      } else if (signUpData.session) {
+        await fetch("/api/auth/track-login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ method: "email" }),
+          keepalive: true,
+        }).catch(() => {});
+        router.push(redirectTarget);
+        router.refresh();
       } else {
         setMessage({
           type: "success",
