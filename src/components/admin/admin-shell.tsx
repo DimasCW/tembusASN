@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Activity,
   ArrowLeft,
   LayoutDashboard,
   FolderKanban,
@@ -22,6 +23,7 @@ interface AdminShellProps {
 
 const adminNav = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard },
+  { label: "Traffic & Login", href: "/admin/analytics", icon: Activity },
   { label: "Paket & Bank Soal", href: "/admin/packages", icon: FolderKanban },
   { label: "Transaksi QRIS", href: "/admin/transactions", icon: Receipt },
 ];

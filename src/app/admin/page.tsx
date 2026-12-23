@@ -1,13 +1,16 @@
 import Link from "next/link";
 import {
+  Activity,
   ArrowRight,
   BookOpen,
   CalendarRange,
   CheckCircle2,
   ClipboardCheck,
   Database,
+  Eye,
   FolderPlus,
   Receipt,
+  Users,
   Wallet,
 } from "lucide-react";
 import { formatRupiah } from "@/lib/config";
@@ -42,8 +45,29 @@ export default async function AdminOverviewPage() {
       </div>
 
       {/* KPI Metrics */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
         {[
+          {
+            label: "Kunjungan Hari Ini",
+            value: `${stats.todayPageviews}`,
+            sub: `${stats.todayUniqueVisitors} pengunjung unik hari ini`,
+            icon: Eye,
+            accent: "text-[#00D2FF]",
+          },
+          {
+            label: "Peserta Sudah Login",
+            value: `${stats.uniqueLoggedInUsers}`,
+            sub: `${stats.todayLoginEvents} aktivitas login hari ini`,
+            icon: Users,
+            accent: "text-[#A78BFA]",
+          },
+          {
+            label: "Omzet QRIS Lunas",
+            value: formatRupiah(stats.totalRevenue),
+            sub: `${stats.paidTransactionsCount} lunas • ${stats.pendingTransactionsCount} menunggu`,
+            icon: Wallet,
+            accent: "text-emerald-400",
+          },
           {
             label: "Paket Tryout",
             value: `${stats.totalPackages}`,
@@ -57,13 +81,6 @@ export default async function AdminOverviewPage() {
             sub: `Lintas ${stats.editions.length} edisi CPNS`,
             icon: Database,
             accent: "text-[#A78BFA]",
-          },
-          {
-            label: "Omzet QRIS Lunas",
-            value: formatRupiah(stats.totalRevenue),
-            sub: `${stats.paidTransactionsCount} lunas • ${stats.pendingTransactionsCount} menunggu`,
-            icon: Wallet,
-            accent: "text-emerald-400",
           },
           {
             label: "Tryout Diselesaikan",
@@ -91,7 +108,29 @@ export default async function AdminOverviewPage() {
       </div>
 
       {/* Quick Action Cards */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <Link
+          href="/admin/analytics"
+          className="glass-card group flex flex-col justify-between rounded-2xl p-6"
+        >
+          <div>
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#8B5CF6]/30 bg-[#8B5CF6]/10 text-[#C4B5FD]">
+              <Activity className="h-5 w-5" />
+            </div>
+            <h2 className="mt-4 text-base font-bold text-white">
+              Traffic Pengunjung &amp; Data Login
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#9A9AA6]">
+              Pantau jumlah kunjungan harian, halaman paling ramai, sumber traffic, serta daftar
+              lengkap peserta yang sudah login beserta perangkat dan riwayatnya.
+            </p>
+          </div>
+          <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#C4B5FD] transition-transform group-hover:translate-x-0.5">
+            Buka Analytics Traffic
+            <ArrowRight className="h-3.5 w-3.5" />
+          </div>
+        </Link>
+
         <Link
           href="/admin/packages"
           className="glass-card group flex flex-col justify-between rounded-2xl p-6"

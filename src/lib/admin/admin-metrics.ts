@@ -3,6 +3,7 @@ import path from "node:path";
 import type { StoredAttempt } from "@/lib/exam/attempt-store";
 import type { StoredTransaction } from "@/lib/payment/transaction-store";
 import { listAllManagedPackages } from "@/lib/admin/package-store";
+import { getAdminAnalyticsSummary } from "@/lib/analytics/tracking-store";
 import {
   createServiceRoleClient,
   isSupabaseServerConfigured,
@@ -17,6 +18,10 @@ export interface AdminOverviewStats {
   pendingTransactionsCount: number;
   totalRevenue: number;
   editions: number[];
+  todayPageviews: number;
+  todayUniqueVisitors: number;
+  uniqueLoggedInUsers: number;
+  todayLoginEvents: number;
 }
 
 function hasServiceRole(): boolean {
@@ -76,8 +81,11 @@ export async function listAllAdminTransactions(): Promise<StoredTransaction[]> {
 }
 
 export async function getAdminOverviewStats(): Promise<AdminOverviewStats> {
-  const packages = await listAllManagedPackages();
-  const transactions = await listAllAdminTransactions();
+  const [packages, transactions, analytics] = await Promise.all([
+    listAllManagedPackages(),
+    listAllAdminTransactions(),
+    getAdminAnalyticsSummary(7),
+  ]);
 
   let totalAttempts = 0;
   if (hasServiceRole()) {
@@ -116,5 +124,9 @@ export async function getAdminOverviewStats(): Promise<AdminOverviewStats> {
     editions: Array.from(new Set(packages.map((p) => p.edition_year))).sort(
       (a, b) => b - a
     ),
+    todayPageviews: analytics.todayPageviews,
+    todayUniqueVisitors: analytics.todayUniqueVisitors,
+    uniqueLoggedInUsers: analytics.uniqueLoggedInUsers,
+    todayLoginEvents: analytics.todayLoginEvents,
   };
 }

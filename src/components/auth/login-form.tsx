@@ -43,11 +43,15 @@ export function LoginForm({
       ? `/pricing?checkout=${selectedPlan}`
       : safeNext;
 
-  async function completeLocalDemoLogin(demoEmail: string, demoName?: string) {
+  async function completeLocalDemoLogin(
+    demoEmail: string,
+    demoName?: string,
+    method: "google" | "email" | "demo" = "demo"
+  ) {
     const res = await fetch("/api/auth/demo-login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: demoEmail, fullName: demoName }),
+      body: JSON.stringify({ email: demoEmail, fullName: demoName, method }),
     });
     if (!res.ok) {
       setMessage({ type: "error", text: "Gagal masuk pada sesi lokal." });
@@ -63,7 +67,7 @@ export function LoginForm({
     setMessage(null);
 
     if (!supabaseReady) {
-      await completeLocalDemoLogin("peserta.google@tembusasn.id", "Peserta TembusASN");
+      await completeLocalDemoLogin("peserta.google@tembusasn.id", "Peserta TembusASN", "google");
       return;
     }
 
@@ -87,7 +91,7 @@ export function LoginForm({
     setMessage(null);
 
     if (!supabaseReady) {
-      await completeLocalDemoLogin(email, fullName);
+      await completeLocalDemoLogin(email, fullName, "email");
       return;
     }
 
@@ -120,6 +124,13 @@ export function LoginForm({
       setMessage({ type: "error", text: "Email atau kata sandi tidak sesuai." });
       return;
     }
+
+    await fetch("/api/auth/track-login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ method: "email" }),
+      keepalive: true,
+    }).catch(() => {});
 
     router.push(redirectTarget);
     router.refresh();

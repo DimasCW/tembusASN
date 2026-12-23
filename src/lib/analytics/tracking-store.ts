@@ -1,0 +1,665 @@
+import { createHash } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import type { PlanType } from "@/lib/config";
+import {
+  createServiceRoleClient,
+  isSupabaseServerConfigured,
+} from "@/lib/supabase/server";
+
+export type DeviceType = "mobile" | "tablet" | "desktop";
+export type AuthMethod = "google" | "email" | "demo";
+
+export interface StoredPageVisit {
+  id: string;
+  visitorId: string;
+  sessionId: string | null;
+  userId: string | null;
+  pathname: string;
+  referrer: string | null;
+  utmSource: string | null;
+  utmMedium: string | null;
+  utmCampaign: string | null;
+  deviceType: DeviceType;
+  browser: string;
+  os: string;
+  country: string | null;
+  ipHash: string | null;
+  createdAt: string;
+}
+
+export interface StoredLoginEvent {
+  id: string;
+  userId: string | null;
+  email: string;
+  fullName: string;
+  role: "user" | "admin";
+  planType: PlanType;
+  authMethod: AuthMethod;
+  deviceType: DeviceType;
+  browser: string;
+  os: string;
+  country: string | null;
+  ipAddress: string | null;
+  userAgent: string | null;
+  createdAt: string;
+}
+
+export interface DailyTrafficPoint {
+  date: string;
+  label: string;
+  pageviews: number;
+  uniqueVisitors: number;
+  logins: number;
+}
+
+export interface LoggedInUserRecord {
+  userId: string;
+  email: string;
+  fullName: string;
+  role: "user" | "admin";
+  planType: PlanType;
+  authMethod: AuthMethod;
+  loginCount: number;
+  firstLoginAt: string;
+  lastLoginAt: string;
+  lastDevice: DeviceType;
+  lastBrowser: string;
+  lastOs: string;
+  lastIp: string | null;
+  lastCountry: string | null;
+}
+
+export interface AdminAnalyticsSummary {
+  rangeDays: number;
+  totalPageviews: number;
+  todayPageviews: number;
+  uniqueVisitors: number;
+  todayUniqueVisitors: number;
+  totalLoginEvents: number;
+  todayLoginEvents: number;
+  uniqueLoggedInUsers: number;
+  visitorToLoginRate: number;
+  dailySeries: DailyTrafficPoint[];
+  topPages: Array<{
+    pathname: string;
+    views: number;
+    uniqueVisitors: number;
+    sharePercent: number;
+  }>;
+  trafficSources: Array<{
+    source: string;
+    visits: number;
+    sharePercent: number;
+  }>;
+  deviceBreakdown: Array<{
+    device: DeviceType;
+    count: number;
+    percent: number;
+  }>;
+  loggedInUsers: LoggedInUserRecord[];
+  recentLogins: StoredLoginEvent[];
+  recentVisits: StoredPageVisit[];
+}
+
+const LOCAL_DATA_DIR = path.join(process.cwd(), ".local-data");
+const LOCAL_VISITS_FILE = path.join(LOCAL_DATA_DIR, "page-visits.json");
+const LOCAL_LOGINS_FILE = path.join(LOCAL_DATA_DIR, "login-events.json");
+const MAX_LOCAL_VISITS = 5000;
+const MAX_LOCAL_LOGINS = 2000;
+
+function hasServiceRole(): boolean {
+  return Boolean(
+    isSupabaseServerConfigured() &&
+      process.env.SUPABASE_SERVICE_ROLE_KEY &&
+      !process.env.SUPABASE_SERVICE_ROLE_KEY.includes("your-supabase")
+  );
+}
+
+export function parseUserAgent(uaRaw: string | null | undefined): {
+  deviceType: DeviceType;
+  browser: string;
+  os: string;
+} {
+  const ua = uaRaw ?? "";
+
+  let deviceType: DeviceType = "desktop";
+  if (/iPad|Tablet|PlayBook|Silk|(android(?!.*mobile))/i.test(ua)) {
+    deviceType = "tablet";
+  } else if (/Mobile|iPhone|iPod|Android.*Mobile|Windows Phone|BlackBerry/i.test(ua)) {
+    deviceType = "mobile";
+  }
+
+  let browser = "Lainnya";
+  if (/Edg\//i.test(ua)) browser = "Edge";
+  else if (/OPR\/|Opera/i.test(ua)) browser = "Opera";
+  else if (/Chrome\/|CriOS\//i.test(ua)) browser = "Chrome";
+  else if (/Firefox\/|FxiOS\//i.test(ua)) browser = "Firefox";
+  else if (/Safari\//i.test(ua)) browser = "Safari";
+
+  let os = "Lainnya";
+  if (/Android/i.test(ua)) os = "Android";
+  else if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS";
+  else if (/Windows/i.test(ua)) os = "Windows";
+  else if (/Mac OS X|Macintosh/i.test(ua)) os = "macOS";
+  else if (/Linux/i.test(ua)) os = "Linux";
+
+  return { deviceType, browser, os };
+}
+
+export function extractRequestMeta(headers: Headers): {
+  ipAddress: string | null;
+  ipHash: string | null;
+  country: string | null;
+  userAgent: string;
+  deviceType: DeviceType;
+  browser: string;
+  os: string;
+} {
+  const rawIp =
+    headers.get("cf-connecting-ip") ??
+    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    headers.get("x-real-ip") ??
+    null;
+
+  const ipAddress = rawIp ? rawIp.slice(0, 64) : null;
+  const ipHash = ipAddress
+    ? createHash("sha256")
+        .update(`${ipAddress}:${process.env.SUPABASE_SERVICE_ROLE_KEY ?? "tembusasn-local"}`)
+        .digest("hex")
+        .slice(0, 24)
+    : null;
+
+  const country =
+    headers.get("cf-ipcountry") ?? headers.get("x-vercel-ip-country") ?? null;
+  const userAgent = (headers.get("user-agent") ?? "").slice(0, 300);
+  const { deviceType, browser, os } = parseUserAgent(userAgent);
+
+  return { ipAddress, ipHash, country, userAgent, deviceType, browser, os };
+}
+
+export function normalizeReferrerSource(
+  referrer: string | null,
+  utmSource: string | null
+): string {
+  if (utmSource && utmSource.trim()) {
+    return utmSource.trim().toLowerCase();
+  }
+  if (!referrer || !referrer.trim()) {
+    return "Langsung (Direct)";
+  }
+  try {
+    const parsed = new URL(referrer);
+    const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+    if (!host || host === "localhost" || host === "127.0.0.1") {
+      return "Langsung (Direct)";
+    }
+    return host;
+  } catch {
+    return referrer.slice(0, 60);
+  }
+}
+
+async function readLocalJson<T>(filePath: string): Promise<T[]> {
+  try {
+    const raw = await readFile(filePath, "utf8");
+    const parsed = JSON.parse(raw) as T[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeLocalJson<T>(filePath: string, data: T[]): Promise<void> {
+  await mkdir(LOCAL_DATA_DIR, { recursive: true });
+  await writeFile(filePath, JSON.stringify(data, null, 2), "utf8");
+}
+
+export async function recordPageVisit(input: {
+  visitorId: string;
+  sessionId?: string | null;
+  userId?: string | null;
+  pathname: string;
+  referrer?: string | null;
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
+  headers: Headers;
+}): Promise<void> {
+  const cleanPath = (input.pathname || "/").slice(0, 200);
+  if (cleanPath.startsWith("/admin") || cleanPath.startsWith("/api")) {
+    return;
+  }
+
+  const meta = extractRequestMeta(input.headers);
+  const referrer = input.referrer ? input.referrer.slice(0, 300) : null;
+  const utmSource = input.utmSource ? input.utmSource.slice(0, 80) : null;
+  const utmMedium = input.utmMedium ? input.utmMedium.slice(0, 80) : null;
+  const utmCampaign = input.utmCampaign ? input.utmCampaign.slice(0, 80) : null;
+
+  if (hasServiceRole()) {
+    try {
+      const supabase = createServiceRoleClient();
+      await supabase.from("page_visits").insert({
+        visitor_id: input.visitorId,
+        session_id: input.sessionId ?? null,
+        user_id: input.userId ?? null,
+        pathname: cleanPath,
+        referrer,
+        utm_source: utmSource,
+        utm_medium: utmMedium,
+        utm_campaign: utmCampaign,
+        device_type: meta.deviceType,
+        browser: meta.browser,
+        os: meta.os,
+        country: meta.country,
+        ip_hash: meta.ipHash,
+      });
+    } catch {
+      // Jangan sampai kegagalan analytics mengganggu pengalaman user
+    }
+    return;
+  }
+
+  try {
+    const visits = await readLocalJson<StoredPageVisit>(LOCAL_VISITS_FILE);
+    visits.unshift({
+      id: crypto.randomUUID(),
+      visitorId: input.visitorId,
+      sessionId: input.sessionId ?? null,
+      userId: input.userId ?? null,
+      pathname: cleanPath,
+      referrer,
+      utmSource,
+      utmMedium,
+      utmCampaign,
+      deviceType: meta.deviceType,
+      browser: meta.browser,
+      os: meta.os,
+      country: meta.country,
+      ipHash: meta.ipHash,
+      createdAt: new Date().toISOString(),
+    });
+    if (visits.length > MAX_LOCAL_VISITS) {
+      visits.length = MAX_LOCAL_VISITS;
+    }
+    await writeLocalJson(LOCAL_VISITS_FILE, visits);
+  } catch {
+    // Abaikan kegagalan tulis lokal
+  }
+}
+
+export async function recordLoginEvent(input: {
+  userId?: string | null;
+  email: string;
+  fullName?: string | null;
+  role?: "user" | "admin";
+  planType?: PlanType;
+  authMethod: AuthMethod;
+  headers: Headers;
+}): Promise<void> {
+  const email = input.email.trim().toLowerCase();
+  const fullName = (input.fullName ?? "").trim() || email.split("@")[0] || "Peserta";
+  const role = input.role === "admin" ? "admin" : "user";
+  const planType: PlanType = input.planType ?? "free";
+  const meta = extractRequestMeta(input.headers);
+  const nowIso = new Date().toISOString();
+
+  if (hasServiceRole()) {
+    try {
+      const supabase = createServiceRoleClient();
+      await supabase.from("login_events").insert({
+        user_id: input.userId ?? null,
+        email,
+        full_name: fullName,
+        role,
+        plan_type: planType,
+        auth_method: input.authMethod,
+        device_type: meta.deviceType,
+        browser: meta.browser,
+        os: meta.os,
+        country: meta.country,
+        ip_address: meta.ipAddress,
+        user_agent: meta.userAgent,
+      });
+
+      if (input.userId) {
+        const { data: existing } = await supabase
+          .from("profiles")
+          .select("login_count")
+          .eq("id", input.userId)
+          .maybeSingle();
+
+        const nextCount = (typeof existing?.login_count === "number" ? existing.login_count : 0) + 1;
+        await supabase
+          .from("profiles")
+          .update({
+            last_login_at: nowIso,
+            login_count: nextCount,
+          })
+          .eq("id", input.userId);
+      }
+    } catch {
+      // Jangan gagalkan proses login bila tabel analytics belum dimigrasi
+    }
+    return;
+  }
+
+  try {
+    const logins = await readLocalJson<StoredLoginEvent>(LOCAL_LOGINS_FILE);
+    logins.unshift({
+      id: crypto.randomUUID(),
+      userId: input.userId ?? null,
+      email,
+      fullName,
+      role,
+      planType,
+      authMethod: input.authMethod,
+      deviceType: meta.deviceType,
+      browser: meta.browser,
+      os: meta.os,
+      country: meta.country,
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+      createdAt: nowIso,
+    });
+    if (logins.length > MAX_LOCAL_LOGINS) {
+      logins.length = MAX_LOCAL_LOGINS;
+    }
+    await writeLocalJson(LOCAL_LOGINS_FILE, logins);
+  } catch {
+    // Abaikan kegagalan tulis lokal
+  }
+}
+
+function toLocalDateKey(iso: string): string {
+  const d = new Date(iso);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function formatShortDateLabel(dateKey: string): string {
+  const [y, m, d] = dateKey.split("-").map(Number);
+  const dt = new Date(y, (m || 1) - 1, d || 1);
+  return dt.toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
+}
+
+export async function getAdminAnalyticsSummary(
+  rangeDaysInput: number = 14
+): Promise<AdminAnalyticsSummary> {
+  const rangeDays = rangeDaysInput === 7 || rangeDaysInput === 30 ? rangeDaysInput : 14;
+  const now = new Date();
+  const cutoff = new Date(now);
+  cutoff.setHours(0, 0, 0, 0);
+  cutoff.setDate(cutoff.getDate() - (rangeDays - 1));
+  const cutoffIso = cutoff.toISOString();
+  const todayKey = toLocalDateKey(now.toISOString());
+
+  let allVisits: StoredPageVisit[] = [];
+  let allLogins: StoredLoginEvent[] = [];
+
+  if (hasServiceRole()) {
+    try {
+      const supabase = createServiceRoleClient();
+      const [visitsRes, loginsRes] = await Promise.all([
+        supabase
+          .from("page_visits")
+          .select("*")
+          .gte("created_at", cutoffIso)
+          .order("created_at", { ascending: false })
+          .limit(5000),
+        supabase
+          .from("login_events")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(1500),
+      ]);
+
+      if (visitsRes.data) {
+        allVisits = visitsRes.data.map((row) => ({
+          id: row.id,
+          visitorId: row.visitor_id,
+          sessionId: row.session_id,
+          userId: row.user_id,
+          pathname: row.pathname,
+          referrer: row.referrer,
+          utmSource: row.utm_source,
+          utmMedium: row.utm_medium,
+          utmCampaign: row.utm_campaign,
+          deviceType: (row.device_type as DeviceType) ?? "desktop",
+          browser: row.browser ?? "Lainnya",
+          os: row.os ?? "Lainnya",
+          country: row.country,
+          ipHash: row.ip_hash,
+          createdAt: row.created_at,
+        }));
+      }
+
+      if (loginsRes.data) {
+        allLogins = loginsRes.data.map((row) => ({
+          id: row.id,
+          userId: row.user_id,
+          email: row.email,
+          fullName: row.full_name ?? row.email.split("@")[0] ?? "Peserta",
+          role: row.role === "admin" ? "admin" : "user",
+          planType: (row.plan_type as PlanType) ?? "free",
+          authMethod: (row.auth_method as AuthMethod) ?? "email",
+          deviceType: (row.device_type as DeviceType) ?? "desktop",
+          browser: row.browser ?? "Lainnya",
+          os: row.os ?? "Lainnya",
+          country: row.country,
+          ipAddress: row.ip_address,
+          userAgent: row.user_agent,
+          createdAt: row.created_at,
+        }));
+      }
+    } catch {
+      allVisits = [];
+      allLogins = [];
+    }
+  } else {
+    const [localVisits, localLogins] = await Promise.all([
+      readLocalJson<StoredPageVisit>(LOCAL_VISITS_FILE),
+      readLocalJson<StoredLoginEvent>(LOCAL_LOGINS_FILE),
+    ]);
+    allVisits = localVisits.filter((v) => v.createdAt >= cutoffIso);
+    allLogins = localLogins;
+  }
+
+  const loginsInRange = allLogins.filter((l) => l.createdAt >= cutoffIso);
+
+  // Build daily date buckets
+  const dateKeys: string[] = [];
+  for (let i = rangeDays - 1; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    dateKeys.push(toLocalDateKey(d.toISOString()));
+  }
+
+  const dailyMap = new Map<
+    string,
+    { pageviews: number; visitors: Set<string>; logins: number }
+  >();
+  for (const key of dateKeys) {
+    dailyMap.set(key, { pageviews: 0, visitors: new Set(), logins: 0 });
+  }
+
+  const totalUniqueSet = new Set<string>();
+  const todayUniqueSet = new Set<string>();
+  let todayPageviews = 0;
+
+  const pageMap = new Map<string, { views: number; visitors: Set<string> }>();
+  const sourceMap = new Map<string, number>();
+  const deviceCounts: Record<DeviceType, number> = {
+    mobile: 0,
+    desktop: 0,
+    tablet: 0,
+  };
+
+  for (const visit of allVisits) {
+    const dayKey = toLocalDateKey(visit.createdAt);
+    totalUniqueSet.add(visit.visitorId);
+
+    if (dayKey === todayKey) {
+      todayPageviews++;
+      todayUniqueSet.add(visit.visitorId);
+    }
+
+    const bucket = dailyMap.get(dayKey);
+    if (bucket) {
+      bucket.pageviews++;
+      bucket.visitors.add(visit.visitorId);
+    }
+
+    const pageEntry = pageMap.get(visit.pathname) ?? {
+      views: 0,
+      visitors: new Set<string>(),
+    };
+    pageEntry.views++;
+    pageEntry.visitors.add(visit.visitorId);
+    pageMap.set(visit.pathname, pageEntry);
+
+    const src = normalizeReferrerSource(visit.referrer, visit.utmSource);
+    sourceMap.set(src, (sourceMap.get(src) ?? 0) + 1);
+
+    const dev: DeviceType =
+      visit.deviceType === "mobile" || visit.deviceType === "tablet"
+        ? visit.deviceType
+        : "desktop";
+    deviceCounts[dev]++;
+  }
+
+  let todayLoginEvents = 0;
+  for (const login of loginsInRange) {
+    const dayKey = toLocalDateKey(login.createdAt);
+    if (dayKey === todayKey) {
+      todayLoginEvents++;
+    }
+    const bucket = dailyMap.get(dayKey);
+    if (bucket) {
+      bucket.logins++;
+    }
+  }
+
+  // Aggregate unique logged-in users across all tracked login events
+  const userMap = new Map<string, LoggedInUserRecord>();
+  for (const ev of allLogins) {
+    const key = ev.email.toLowerCase();
+    const existing = userMap.get(key);
+    if (!existing) {
+      userMap.set(key, {
+        userId: ev.userId ?? key,
+        email: ev.email,
+        fullName: ev.fullName,
+        role: ev.role,
+        planType: ev.planType,
+        authMethod: ev.authMethod,
+        loginCount: 1,
+        firstLoginAt: ev.createdAt,
+        lastLoginAt: ev.createdAt,
+        lastDevice: ev.deviceType,
+        lastBrowser: ev.browser,
+        lastOs: ev.os,
+        lastIp: ev.ipAddress,
+        lastCountry: ev.country,
+      });
+    } else {
+      existing.loginCount += 1;
+      if (ev.createdAt < existing.firstLoginAt) {
+        existing.firstLoginAt = ev.createdAt;
+      }
+      if (ev.createdAt > existing.lastLoginAt) {
+        existing.lastLoginAt = ev.createdAt;
+        existing.fullName = ev.fullName;
+        existing.role = ev.role;
+        existing.planType = ev.planType;
+        existing.authMethod = ev.authMethod;
+        existing.lastDevice = ev.deviceType;
+        existing.lastBrowser = ev.browser;
+        existing.lastOs = ev.os;
+        existing.lastIp = ev.ipAddress;
+        existing.lastCountry = ev.country;
+      }
+    }
+  }
+
+  const loggedInUsers = Array.from(userMap.values()).sort((a, b) =>
+    b.lastLoginAt.localeCompare(a.lastLoginAt)
+  );
+
+  const totalPageviews = allVisits.length;
+  const uniqueVisitors = totalUniqueSet.size;
+  const uniqueLoggedInInRange = new Set(
+    loginsInRange.map((l) => l.email.toLowerCase())
+  ).size;
+  const visitorToLoginRate =
+    uniqueVisitors > 0
+      ? Math.min(100, Math.round((uniqueLoggedInInRange / uniqueVisitors) * 1000) / 10)
+      : 0;
+
+  const dailySeries: DailyTrafficPoint[] = dateKeys.map((date) => {
+    const b = dailyMap.get(date)!;
+    return {
+      date,
+      label: formatShortDateLabel(date),
+      pageviews: b.pageviews,
+      uniqueVisitors: b.visitors.size,
+      logins: b.logins,
+    };
+  });
+
+  const topPages = Array.from(pageMap.entries())
+    .map(([pathname, info]) => ({
+      pathname,
+      views: info.views,
+      uniqueVisitors: info.visitors.size,
+      sharePercent:
+        totalPageviews > 0 ? Math.round((info.views / totalPageviews) * 100) : 0,
+    }))
+    .sort((a, b) => b.views - a.views)
+    .slice(0, 8);
+
+  const trafficSources = Array.from(sourceMap.entries())
+    .map(([source, visits]) => ({
+      source,
+      visits,
+      sharePercent:
+        totalPageviews > 0 ? Math.round((visits / totalPageviews) * 100) : 0,
+    }))
+    .sort((a, b) => b.visits - a.visits)
+    .slice(0, 6);
+
+  const deviceBreakdown: Array<{
+    device: DeviceType;
+    count: number;
+    percent: number;
+  }> = (["mobile", "desktop", "tablet"] as DeviceType[]).map((device) => ({
+    device,
+    count: deviceCounts[device],
+    percent:
+      totalPageviews > 0
+        ? Math.round((deviceCounts[device] / totalPageviews) * 100)
+        : 0,
+  }));
+
+  return {
+    rangeDays,
+    totalPageviews,
+    todayPageviews,
+    uniqueVisitors,
+    todayUniqueVisitors: todayUniqueSet.size,
+    totalLoginEvents: allLogins.length,
+    todayLoginEvents,
+    uniqueLoggedInUsers: loggedInUsers.length,
+    visitorToLoginRate,
+    dailySeries,
+    topPages,
+    trafficSources,
+    deviceBreakdown,
+    loggedInUsers,
+    recentLogins: allLogins.slice(0, 50),
+    recentVisits: allVisits.slice(0, 30),
+  };
+}
