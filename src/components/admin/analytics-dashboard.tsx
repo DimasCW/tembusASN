@@ -4,10 +4,12 @@ import { useMemo, useState } from "react";
 import {
   Activity,
   AlertTriangle,
+  CheckCircle2,
   Download,
   Eye,
   Globe,
   Laptop,
+  Loader2,
   LogIn,
   Monitor,
   RefreshCw,
@@ -116,6 +118,72 @@ export function AnalyticsDashboard({ initialData }: AnalyticsDashboardProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [planFilter, setPlanFilter] = useState<"all" | PlanType>("all");
   const [hoveredDay, setHoveredDay] = useState<string | null>(null);
+  const [updatingEmail, setUpdatingEmail] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  async function handlePlanChange(
+    user: { userId: string; email: string; fullName: string },
+    nextPlan: PlanType
+  ) {
+    setUpdatingEmail(user.email);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/admin/users/plan", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: user.userId,
+          email: user.email,
+          fullName: user.fullName,
+          planType: nextPlan,
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setFeedback({
+          type: "error",
+          text: json.error ?? "Gagal mengubah paket peserta.",
+        });
+        return;
+      }
+
+      setData((prev) => ({
+        ...prev,
+        loggedInUsers: prev.loggedInUsers.map((item) =>
+          item.email.toLowerCase() === user.email.toLowerCase()
+            ? { ...item, planType: nextPlan }
+            : item
+        ),
+        recentLogins: prev.recentLogins.map((item) =>
+          item.email.toLowerCase() === user.email.toLowerCase()
+            ? { ...item, planType: nextPlan }
+            : item
+        ),
+      }));
+
+      const label =
+        nextPlan === "lifetime"
+          ? "Premium Selamanya (Rp 25rb)"
+          : nextPlan === "yearly"
+            ? "Premium 1 Tahun (Rp 10rb)"
+            : "Gratis (Rp 0)";
+
+      setFeedback({
+        type: "success",
+        text: `Paket ${user.email} berhasil diubah menjadi ${label}.`,
+      });
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Terjadi gangguan jaringan saat mengubah paket.",
+      });
+    } finally {
+      setUpdatingEmail(null);
+    }
+  }
 
   async function fetchSummary(days: 7 | 14 | 30) {
     setLoading(true);
@@ -615,66 +683,120 @@ export function AnalyticsDashboard({ initialData }: AnalyticsDashboardProps) {
 
         {/* Tab 1: Unique Logged-in Users */}
         {activeTab === "users" && (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-xs">
-              <thead>
-                <tr className="border-b border-white/[0.07] text-[11px] uppercase tracking-wider text-[#7A7A88]">
-                  <th className="px-4 py-3 font-medium">Peserta</th>
-                  <th className="px-4 py-3 font-medium">Paket</th>
-                  <th className="px-4 py-3 font-medium">Metode</th>
-                  <th className="px-4 py-3 font-medium">Jumlah Login</th>
-                  <th className="px-4 py-3 font-medium">Perangkat Terakhir</th>
-                  <th className="px-4 py-3 font-medium">Pertama Masuk</th>
-                  <th className="px-4 py-3 font-medium">Login Terakhir</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.06]">
-                {filteredUsers.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="px-4 py-10 text-center text-[#787886]">
-                      Belum ada data peserta login yang cocok.
-                    </td>
-                  </tr>
+          <>
+            {feedback && (
+              <div
+                className={`mx-4 mt-4 flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
+                  feedback.type === "success"
+                    ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-200"
+                    : "border-rose-500/35 bg-rose-500/10 text-rose-200"
+                }`}
+              >
+                {feedback.type === "success" ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
                 ) : (
-                  filteredUsers.map((u) => (
-                    <tr key={u.email} className="hover:bg-white/[0.02]">
-                      <td className="px-4 py-3">
-                        <div className="font-semibold text-white">{u.fullName}</div>
-                        <div className="text-[11px] text-[#8C8C9A]">{u.email}</div>
-                      </td>
-                      <td className="px-4 py-3">{planBadge(u.planType)}</td>
-                      <td className="px-4 py-3">{methodBadge(u.authMethod)}</td>
-                      <td className="px-4 py-3 font-mono font-semibold text-white">
-                        {u.loginCount}x
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="inline-flex items-center gap-1.5 text-[#D4D4E0]">
-                          <DeviceIcon device={u.lastDevice} />
-                          <span>
-                            {u.lastBrowser} • {u.lastOs}
-                          </span>
-                        </div>
-                        {(u.lastIp || u.lastCountry) && (
-                          <div className="mt-0.5 font-mono text-[10px] text-[#6E6E7C]">
-                            {u.lastIp ?? "-"} {u.lastCountry ? `(${u.lastCountry})` : ""}
-                          </div>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-[#A8A8B6]">
-                        {formatDateTime(u.firstLoginAt)}
-                      </td>
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        <div className="text-white">{formatTimeAgo(u.lastLoginAt)}</div>
-                        <div className="text-[10px] text-[#787886]">
-                          {formatDateTime(u.lastLoginAt)}
-                        </div>
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+                )}
+                <span>{feedback.text}</span>
+              </div>
+            )}
+
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[880px] text-left text-xs">
+                <thead>
+                  <tr className="border-b border-white/[0.07] text-[11px] uppercase tracking-wider text-[#7A7A88]">
+                    <th className="px-4 py-3 font-medium">Peserta</th>
+                    <th className="px-4 py-3 font-medium">Atur Paket</th>
+                    <th className="px-4 py-3 font-medium">Metode</th>
+                    <th className="px-4 py-3 font-medium">Jumlah Login</th>
+                    <th className="px-4 py-3 font-medium">Perangkat Terakhir</th>
+                    <th className="px-4 py-3 font-medium">Pertama Masuk</th>
+                    <th className="px-4 py-3 font-medium">Login Terakhir</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.06]">
+                  {filteredUsers.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="px-4 py-10 text-center text-[#787886]">
+                        Belum ada data peserta login yang cocok.
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                  ) : (
+                    filteredUsers.map((u) => {
+                      const isSaving = updatingEmail === u.email;
+                      const selectStyle =
+                        u.planType === "lifetime"
+                          ? "border-[#00D2FF]/45 bg-[#00D2FF]/12 text-[#7DE2FF]"
+                          : u.planType === "yearly"
+                            ? "border-emerald-500/45 bg-emerald-500/12 text-emerald-300"
+                            : "border-white/[0.12] bg-[#0A0A0C] text-[#C8C8D4]";
+
+                      return (
+                        <tr key={u.email} className="hover:bg-white/[0.02]">
+                          <td className="px-4 py-3">
+                            <div className="font-semibold text-white">{u.fullName}</div>
+                            <div className="text-[11px] text-[#8C8C9A]">{u.email}</div>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="inline-flex items-center gap-1.5">
+                              <select
+                                aria-label={`Atur paket ${u.email}`}
+                                value={u.planType}
+                                disabled={isSaving}
+                                onChange={(e) =>
+                                  handlePlanChange(u, e.target.value as PlanType)
+                                }
+                                className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold outline-none transition-colors focus:border-[#00D2FF] disabled:opacity-60 ${selectStyle}`}
+                              >
+                                <option value="free" className="bg-[#121215] text-white">
+                                  Gratis (Rp 0)
+                                </option>
+                                <option value="yearly" className="bg-[#121215] text-white">
+                                  1 Tahun (Rp 10rb)
+                                </option>
+                                <option value="lifetime" className="bg-[#121215] text-white">
+                                  Selamanya (Rp 25rb)
+                                </option>
+                              </select>
+                              {isSaving && (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#00D2FF]" />
+                              )}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3">{methodBadge(u.authMethod)}</td>
+                          <td className="px-4 py-3 font-mono font-semibold text-white">
+                            {u.loginCount}x
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="inline-flex items-center gap-1.5 text-[#D4D4E0]">
+                              <DeviceIcon device={u.lastDevice} />
+                              <span>
+                                {u.lastBrowser} • {u.lastOs}
+                              </span>
+                            </div>
+                            {(u.lastIp || u.lastCountry) && (
+                              <div className="mt-0.5 font-mono text-[10px] text-[#6E6E7C]">
+                                {u.lastIp ?? "-"} {u.lastCountry ? `(${u.lastCountry})` : ""}
+                              </div>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap text-[#A8A8B6]">
+                            {formatDateTime(u.firstLoginAt)}
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <div className="text-white">{formatTimeAgo(u.lastLoginAt)}</div>
+                            <div className="text-[10px] text-[#787886]">
+                              {formatDateTime(u.lastLoginAt)}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         {/* Tab 2: Chronological Login Audit Log */}
