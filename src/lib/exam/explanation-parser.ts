@@ -10,6 +10,7 @@ export interface ParsedExplanationMedia {
 export interface ParsedExplanation {
   isStructured: boolean;
   concept: string | null;
+  quickMethod: string | null;
   steps: string[];
   traps: string[];
   tip: string | null;
@@ -47,6 +48,7 @@ export function parseExplanation(raw: string | null | undefined): ParsedExplanat
     return {
       isStructured: false,
       concept: null,
+      quickMethod: null,
       steps: [],
       traps: [],
       tip: null,
@@ -55,12 +57,12 @@ export function parseExplanation(raw: string | null | undefined): ParsedExplanat
     };
   }
 
-  // Detect structured tags: [KONSEP], [LANGKAH], [JEBAKAN], [TIPS], [MEDIA]
-  const hasTags = /\[(KONSEP|LANGKAH|JEBAKAN|TIPS|MEDIA)\]/.test(safe);
+  const hasTags = /\[(KONSEP|CEPAT|LANGKAH|JEBAKAN|TIPS|MEDIA)\]/.test(safe);
   if (!hasTags) {
     return {
       isStructured: false,
       concept: null,
+      quickMethod: null,
       steps: [],
       traps: [],
       tip: null,
@@ -69,7 +71,8 @@ export function parseExplanation(raw: string | null | undefined): ParsedExplanat
     };
   }
 
-  const sectionRegex = /\[(KONSEP|LANGKAH|JEBAKAN|TIPS|MEDIA)\]\s*([\s\S]*?)(?=\n?\[(?:KONSEP|LANGKAH|JEBAKAN|TIPS|MEDIA)\]|$)/g;
+  const sectionRegex =
+    /\[(KONSEP|CEPAT|LANGKAH|JEBAKAN|TIPS|MEDIA)\]\s*([\s\S]*?)(?=\n?\[(?:KONSEP|CEPAT|LANGKAH|JEBAKAN|TIPS|MEDIA)\]|$)/g;
   const sections: Record<string, string> = {};
   let match: RegExpExecArray | null;
   while ((match = sectionRegex.exec(safe)) !== null) {
@@ -77,6 +80,7 @@ export function parseExplanation(raw: string | null | undefined): ParsedExplanat
   }
 
   const concept = sections.KONSEP ? sections.KONSEP.trim() : null;
+  const quickMethod = sections.CEPAT ? sections.CEPAT.trim() : null;
 
   const steps = sections.LANGKAH
     ? sections.LANGKAH.split(/\r?\n/)
@@ -118,11 +122,12 @@ export function parseExplanation(raw: string | null | undefined): ParsedExplanat
     }
   }
 
-  const plainParts = [concept, ...steps, ...traps, tip].filter(Boolean);
+  const plainParts = [concept, quickMethod, ...steps, ...traps, tip].filter(Boolean);
 
   return {
     isStructured: true,
     concept,
+    quickMethod,
     steps,
     traps,
     tip,

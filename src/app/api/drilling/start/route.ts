@@ -1,0 +1,143 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { getAuthenticatedSession } from "@/lib/auth/session";
+import {
+  matchesDrillTopic,
+  type DrillMode,
+  type DrillSubtestFilter,
+} from "@/lib/drilling/catalog";
+import { SEED_PACKAGES, stripSensitiveQuestionFields } from "@/lib/exam/seed-packages";
+import { createServiceRoleClient, isSupabaseServerConfigured } from "@/lib/supabase/server";
+import type { PublicQuestion, QuestionOption, SubtestType } from "@/lib/types/database";
+
+function shuffleArray<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+export async function POST(request: NextRequest) {
+  const session = await getAuthenticatedSession();
+  if (!session) {
+    return NextResponse.json(
+      { error: "Silakan login terlebih dahulu untuk mulai Mode Drilling." },
+      { status: 401 }
+    );
+  }
+
+  const body = (await request.json().catch(() => ({}))) as {
+    subtest?: DrillSubtestFilter;
+    topicId?: string;
+    count?: number;
+    mode?: DrillMode;
+  };
+
+  const subtest: DrillSubtestFilter =
+    body.subtest === "TWK" || body.subtest === "TIU" || body.subtest === "TKP"
+      ? body.subtest
+      : "ALL";
+  const topicId = (body.topicId ?? "ALL").trim();
+  const requestedCount = Math.min(30, Math.max(5, Number(body.count) || 10));
+  const mode: DrillMode = body.mode === "sprint" ? "sprint" : "instant";
+
+  const canAccessAllPackages = session.isPremium || session.role === "admin";
+  let candidateQuestions: PublicQuestion[] = [];
+
+  if (isSupabaseServerConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const supabase = createServiceRoleClient();
+
+    // Fetch allowed package IDs (Free users: strictly is_free=true; Premium/Admin: all published)
+    let pkgQuery = supabase
+      .from("tryout_packages")
+      .select("id")
+      .eq("is_published", true);
+    if (!canAccessAllPackages) {
+      pkgQuery = pkgQuery.eq("is_free", true);
+    }
+    const { data: pkgs, error: pkgErr } = await pkgQuery;
+    if (pkgErr) {
+      return NextResponse.json(
+        { error: "Gagal memuat paket soal untuk drilling." },
+        { status: 500 }
+      );
+    }
+
+    const packageIds = (pkgs ?? []).map((p) => p.id);
+    if (packageIds.length === 0) {
+      return NextResponse.json(
+        { error: "Belum ada paket soal aktif yang tersedia." },
+        { status: 404 }
+      );
+    }
+
+    // STRICT SECURITY: Select ONLY public question columns (NEVER answer_key / explanation!)
+    let qQuery = supabase
+      .from("questions")
+      .select("id, package_id, order_number, subtest, topic, question_text, image_url, options")
+      .in("package_id", packageIds);
+
+    if (subtest !== "ALL") {
+      qQuery = qQuery.eq("subtest", subtest);
+    }
+
+    // Supabase PostgREST defaults to 1,000 rows; request up to 1,500 so all 1,100 questions are included!
+    const { data: rows, error: qErr } = await qQuery.range(0, 1499);
+    if (qErr) {
+      return NextResponse.json(
+        { error: "Gagal mengambil daftar soal drilling." },
+        { status: 500 }
+      );
+    }
+
+    candidateQuestions = (rows ?? [])
+      .filter((row) => matchesDrillTopic(subtest, topicId, row.topic ?? ""))
+      .map((row) => ({
+        id: row.id as string,
+        package_id: row.package_id as string,
+        order_number: Number(row.order_number),
+        subtest: row.subtest as SubtestType,
+        topic: String(row.topic ?? ""),
+        question_text: String(row.question_text ?? ""),
+        image_url: (row.image_url as string | null) ?? null,
+        options: (row.options as QuestionOption[]) ?? [],
+      }));
+  } else {
+    // Local seed fallback when Supabase isn't configured
+    const allowedPkgs = SEED_PACKAGES.filter((p) => canAccessAllPackages || p.is_free);
+    candidateQuestions = allowedPkgs
+      .flatMap((p) => p.questions)
+      .filter(
+        (q) =>
+          (subtest === "ALL" || q.subtest === subtest) &&
+          matchesDrillTopic(subtest, topicId, q.topic)
+      )
+      .map(stripSensitiveQuestionFields);
+  }
+
+  if (candidateQuestions.length === 0) {
+    return NextResponse.json(
+      {
+        error:
+          "Belum ada soal yang cocok pada filter topik ini. Coba pilih topik lain atau 'Semua Topik'.",
+      },
+      { status: 404 }
+    );
+  }
+
+  const picked = shuffleArray(candidateQuestions)
+    .slice(0, requestedCount)
+    .map((q, idx) => ({
+      ...q,
+      order_number: idx + 1,
+    }));
+
+  return NextResponse.json({
+    questions: picked,
+    totalMatchingPool: candidateQuestions.length,
+    isPremium: canAccessAllPackages,
+    mode,
+    secondsTotal: mode === "sprint" ? picked.length * 55 : null,
+  });
+}

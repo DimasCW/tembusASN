@@ -16,6 +16,7 @@ import {
   Sparkles,
   CalendarRange,
   ShieldCheck,
+  Zap,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import type { PlanType } from "@/lib/config";
@@ -51,6 +52,12 @@ export function SidebarShell({
       href: "/dashboard/packages",
       icon: Library,
       badge: `${totalPackages}`,
+    },
+    {
+      label: "Mode Drilling",
+      href: "/dashboard/drilling",
+      icon: Zap,
+      badge: "Baru",
     },
     { label: "Riwayat Ujian", href: "/dashboard/history", icon: History },
     { label: "Peringkat", href: "/dashboard/leaderboard", icon: Trophy },

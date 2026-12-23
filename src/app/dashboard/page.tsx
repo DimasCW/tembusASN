@@ -7,6 +7,7 @@ import {
   Clock,
   ShieldCheck,
   Trophy,
+  Zap,
 } from "lucide-react";
 import { getDashboardContext } from "@/lib/dashboard/get-dashboard-context";
 import { PackageBrowser } from "@/components/dashboard/package-browser";
@@ -135,6 +136,42 @@ export default async function DashboardOverviewPage() {
                 </div>
               </div>
             ))}
+
+            {/* Quick Launch Card: Mode Drilling Per Topik */}
+            <div className="glass-card flex flex-col justify-between rounded-2xl border-purple-500/25 bg-gradient-to-b from-[#171324] to-[#121215] p-5">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-purple-400/35 bg-purple-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-purple-200">
+                    <Zap className="h-3 w-3" />
+                    Fitur Baru • Drilling
+                  </span>
+                  <span className="rounded-md border border-amber-400/25 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-200">
+                    5–25 Soal Kilat
+                  </span>
+                </div>
+                <h3 className="mt-3 text-base font-semibold text-white">
+                  Mode Drilling Per Subtes &amp; Topik
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#9A9AA6]">
+                  Latih khusus Figural Visual, Silogisme, Deret, UUD 1945, atau TKP secara kilat
+                  — lengkap dengan cek jawaban instan dan cara jawab cepat yang mudah diingat.
+                </p>
+              </div>
+
+              <div className="mt-5 flex items-center justify-between border-t border-white/[0.07] pt-4">
+                <span className="inline-flex items-center gap-1.5 text-xs text-[#9A9AA6]">
+                  <Zap className="h-3.5 w-3.5 text-purple-300" />
+                  Instan Per Soal &amp; Sprint
+                </span>
+                <Link
+                  href="/dashboard/drilling"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-purple-400/40 bg-purple-500/20 px-4 py-2 text-xs font-semibold text-purple-100 transition-all hover:bg-purple-500/30 hover:text-white"
+                >
+                  Mulai Drilling
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
       )}
