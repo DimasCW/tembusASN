@@ -3,13 +3,15 @@
 import { motion } from "framer-motion";
 import {
   BookOpenCheck,
-  Gauge,
-  Laptop,
-  Trophy,
   CheckCircle2,
+  Eye,
+  Keyboard,
+  Laptop,
+  PlayCircle,
   Sparkles,
   Timer,
   TrendingUp,
+  Trophy,
 } from "lucide-react";
 
 const cardVariants = {
@@ -23,27 +25,27 @@ const cardVariants = {
 
 export function FeaturesBento() {
   return (
-    <section id="fitur" className="py-24 sm:py-28">
+    <section id="fitur" className="border-t border-white/[0.06] py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <span className="inline-flex items-center rounded-full border border-[#00D2FF]/25 bg-[#00D2FF]/10 px-3 py-1 text-xs font-medium text-[#7DE2FF]">
-            Dirancang Khusus Pejuang ASN
+            Dibangun untuk Ketajaman Logika
           </span>
           <h2 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Fokus berlatih hingga melampaui{" "}
+            Satu ruang latihan yang melatih mental hingga{" "}
             <span className="font-serif text-[1.12em] font-normal italic text-[#00D2FF]">
-              Passing Grade
+              melampaui Passing Grade
             </span>
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#9A9AA6] sm:text-base">
-            Dibangun agar ringan di HP maupun laptop, menyerupai alur ujian CAT BKN asli, dan
-            membantumu melihat bagian materi mana yang paling perlu diasah.
+            Bukan sekadar kumpulan teks soal lama — setiap detail dirancang supaya ringan di HP
+            maupun laptop, tajam secara materi, dan super nyaman dipelajari ulang.
           </p>
         </div>
 
         {/* Asymmetric 3-Column Bento Grid */}
         <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {/* Card 1: Wide (2 cols) — Simulasi CAT BKN */}
+          {/* Card 1: Wide (2 cols) — 10 Paket Super HOTS & Figural Visual Opsi Gambar A-E */}
           <motion.div
             custom={0}
             initial="hidden"
@@ -54,106 +56,55 @@ export function FeaturesBento() {
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-24 -right-24 h-60 w-60 rounded-full bg-[#00D2FF]/10 blur-3xl transition-opacity duration-300 group-hover:opacity-100"
+              className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-[#00D2FF]/12 blur-3xl transition-opacity duration-300 group-hover:opacity-100"
             />
-            <div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.04] text-[#00D2FF]">
-                <Laptop className="h-5 w-5" />
+                <Eye className="h-5 w-5" />
               </div>
-              <h3 className="mt-4 text-lg font-semibold text-white">
-                Simulasi CAT Realistis 110 Soal • 100 Menit
-              </h3>
-              <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#9A9AA6]">
-                Satu paket lengkap berstandar BKN (30 TWK, 35 TIU, 45 TKP) dengan timer sinkron
-                server, tanda ragu-ragu, simpan otomatis di perangkat agar anti-lag, serta opsi
-                mode gelap dan terang.
-              </p>
+              <span className="rounded-full border border-[#00D2FF]/30 bg-[#00D2FF]/10 px-2.5 py-1 text-[11px] font-semibold text-[#7DE2FF]">
+                60 Soal Figural Bergambar A–E
+              </span>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-3 rounded-xl border border-white/[0.07] bg-[#0B0B0E] p-4 sm:grid-cols-3">
-              <div className="rounded-lg border border-white/[0.06] bg-[#131318] p-3">
-                <div className="flex items-center justify-between text-[11px] text-[#8E8E9E]">
-                  <span>Timer Server</span>
-                  <Timer className="h-3.5 w-3.5 text-[#00D2FF]" />
-                </div>
-                <div className="mt-2 font-mono text-xl font-bold text-white">01:40:00</div>
-                <div className="mt-1 text-[11px] text-emerald-400">Auto-save aktif</div>
-              </div>
-              <div className="rounded-lg border border-white/[0.06] bg-[#131318] p-3 sm:col-span-2">
-                <div className="flex items-center justify-between text-[11px] text-[#8E8E9E]">
-                  <span>Komposisi 1 Paket SKD</span>
-                  <span className="text-white">110 Soal</span>
-                </div>
-                <div className="mt-2.5 grid grid-cols-3 gap-2 text-center text-xs">
-                  <div className="rounded-md border border-[#00D2FF]/25 bg-[#00D2FF]/10 py-1.5">
-                    <div className="font-bold text-[#7DE2FF]">30</div>
-                    <div className="text-[10px] text-[#9A9AA6]">TWK</div>
-                  </div>
-                  <div className="rounded-md border border-[#8B5CF6]/25 bg-[#8B5CF6]/10 py-1.5">
-                    <div className="font-bold text-[#C4B5FD]">35</div>
-                    <div className="text-[10px] text-[#9A9AA6]">TIU</div>
-                  </div>
-                  <div className="rounded-md border border-emerald-500/25 bg-emerald-500/10 py-1.5">
-                    <div className="font-bold text-emerald-300">45</div>
-                    <div className="text-[10px] text-[#9A9AA6]">TKP</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Card 2: 1 col — Passing Grade Otomatis */}
-          <motion.div
-            custom={1}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.05 }}
-            variants={cardVariants}
-            className="glass-card group relative overflow-hidden rounded-2xl p-6 sm:p-7"
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-20 -right-16 h-48 w-48 rounded-full bg-emerald-500/10 blur-3xl"
-            />
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.04] text-emerald-400">
-              <Gauge className="h-5 w-5" />
-            </div>
-            <h3 className="mt-4 text-lg font-semibold text-white">Cek Passing Grade Instan</h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#9A9AA6]">
-              Begitu klik selesai, skor TWK, TIU, TKP dan status kelulusan ambang batas BKN
-              langsung ditampilkan secara instan.
+            <h3 className="mt-4 text-lg font-semibold text-white">
+              Bank Soal Super HOTS + Figural Visual Modern (Bukan Gambar Kaku)
+            </h3>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#9A9AA6]">
+              Terdiri dari 10 paket penuh (1.100 soal: 300 TWK, 350 TIU, 450 TKP) termasuk{" "}
+              <strong className="text-[#E2E2EE]">60 soal TIU Figural beropsi gambar A–E</strong>{" "}
+              dengan motif organik luwes — rotasi bertingkat, matriks 9 kotak XOR, pencerminan,
+              hingga lipatan kertas origami lengkap dengan fitur zoom.
             </p>
 
-            <div className="mt-6 space-y-2.5 rounded-xl border border-white/[0.07] bg-[#0B0B0E] p-3.5 text-xs">
-              {[
-                { name: "TWK", pg: 65, val: 110, width: "74%" },
-                { name: "TIU", pg: 80, val: 135, width: "78%" },
-                { name: "TKP", pg: 166, val: 194, width: "86%" },
-              ].map((item) => (
-                <div key={item.name}>
-                  <div className="mb-1 flex items-center justify-between">
-                    <span className="text-[#9A9AA6]">
-                      {item.name} <span className="text-[10px] text-[#666674]">min {item.pg}</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-300">
-                      <CheckCircle2 className="h-3 w-3" />
-                      {item.val}
-                    </span>
-                  </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#00D2FF] to-emerald-400"
-                      style={{ width: item.width }}
-                    />
-                  </div>
-                </div>
-              ))}
+            <div className="mt-6 grid grid-cols-1 gap-3 rounded-xl border border-white/[0.07] bg-[#0B0D14] p-4 sm:grid-cols-3">
+              <div className="rounded-lg border border-white/[0.06] bg-[#121622] p-3">
+                <div className="text-[11px] font-semibold text-[#7DE2FF]">TWK Penalaran</div>
+                <div className="mt-1 font-mono text-lg font-bold text-white">300 Soal</div>
+                <p className="mt-1 text-[11px] leading-snug text-[#8E9EB5]">
+                  Studi kasus UUD 1945, Putusan MK, integritas &amp; EYD V.
+                </p>
+              </div>
+              <div className="rounded-lg border border-purple-500/25 bg-purple-500/[0.06] p-3">
+                <div className="text-[11px] font-semibold text-[#C4B5FD]">TIU &amp; Figural</div>
+                <div className="mt-1 font-mono text-lg font-bold text-white">350 Soal</div>
+                <p className="mt-1 text-[11px] leading-snug text-[#B4A7D6]">
+                  Silogisme 3–5 premis, analitis, deret, numerik &amp; 60 Figural visual.
+                </p>
+              </div>
+              <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/[0.06] p-3">
+                <div className="text-[11px] font-semibold text-emerald-300">TKP Skala 1–5</div>
+                <div className="mt-1 font-mono text-lg font-bold text-white">450 Soal</div>
+                <p className="mt-1 text-[11px] leading-snug text-[#A7D3C2]">
+                  Dilema layanan, jejaring kerja, TIK &amp; anti-radikalisme BerAKHLAK.
+                </p>
+              </div>
             </div>
           </motion.div>
 
-          {/* Card 3: 1 col — Pembahasan & Skala TKP 1-5 (tanpa hard-sell lock badge) */}
+          {/* Card 2: 1 col — Pembahasan Ramah Pemula + Diagram + Video */}
           <motion.div
-            custom={2}
+            custom={1}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.05 }}
@@ -168,46 +119,83 @@ export function FeaturesBento() {
               <BookOpenCheck className="h-5 w-5" />
             </div>
             <h3 className="mt-4 text-lg font-semibold text-white">
-              Evaluasi &amp; Pembahasan Terstruktur
+              Pembahasan Ramah Pemula dari Nol
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#9A9AA6]">
-              Dilengkapi pola pikir tiap soal TWK, langkah cepat TIU hitungan/silogisme, hingga
-              pemetaan bobot poin 1–5 seluruh opsi TKP.
+              Soalnya tingkat dewa, tapi pembahasannya dirancang agar orang yang baru belajar dari
+              nol pun langsung paham alurnya.
             </p>
 
-            <div className="mt-6 rounded-xl border border-white/[0.07] bg-[#0B0B0E] p-3.5">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="font-medium text-[#C4B5FD]">Pemetaan Poin TKP</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#00D2FF]/15 px-2 py-0.5 text-[10px] font-semibold text-[#7DE2FF]">
-                  <Sparkles className="h-2.5 w-2.5" />
-                  Skala 1–5
+            <div className="mt-5 space-y-2 rounded-xl border border-white/[0.07] bg-[#0B0D14] p-3.5 text-xs">
+              {[
+                { label: "Konsep Dasar (Bahasa Santai)", tone: "text-[#7DE2FF]" },
+                { label: "159 Diagram Visual Langkah", tone: "text-emerald-300" },
+                { label: "Bedah Jebakan & Poin 5 vs 4", tone: "text-amber-300" },
+                { label: "Video YouTube Terverifikasi", tone: "text-rose-300", icon: PlayCircle },
+              ].map((row) => (
+                <div
+                  key={row.label}
+                  className="flex items-center gap-2 rounded-lg border border-white/[0.05] bg-white/[0.02] px-2.5 py-2"
+                >
+                  <CheckCircle2 className={`h-3.5 w-3.5 shrink-0 ${row.tone}`} />
+                  <span className="font-medium text-[#DCE0EC]">{row.label}</span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Card 3: 1 col — Simulasi CAT BKN Autentik */}
+          <motion.div
+            custom={2}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.05 }}
+            variants={cardVariants}
+            className="glass-card group relative overflow-hidden rounded-2xl p-6 sm:p-7"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-20 -right-16 h-48 w-48 rounded-full bg-emerald-500/10 blur-3xl"
+            />
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.04] text-emerald-400">
+              <Laptop className="h-5 w-5" />
+            </div>
+            <h3 className="mt-4 text-lg font-semibold text-white">
+              Nuansa CAT BKN • Anti-Lag
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#9A9AA6]">
+              Timer sinkron server 100 menit, auto-save anti-hilang meski refresh, shortcut
+              keyboard, serta switch Mode Gelap ↔ Mode Terang CAT BKN.
+            </p>
+
+            <div className="mt-5 space-y-2.5 rounded-xl border border-white/[0.07] bg-[#0B0D14] p-3.5 text-xs">
+              <div className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-[#121622] px-3 py-2.5">
+                <span className="inline-flex items-center gap-1.5 text-[#9A9AA8]">
+                  <Timer className="h-3.5 w-3.5 text-[#00D2FF]" />
+                  Timer Server
+                </span>
+                <span className="font-mono font-bold text-white">01:40:00</span>
+              </div>
+              <div className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-[#121622] px-3 py-2.5">
+                <span className="inline-flex items-center gap-1.5 text-[#9A9AA8]">
+                  <Keyboard className="h-3.5 w-3.5 text-[#C4B5FD]" />
+                  Pintasan Cepat
+                </span>
+                <span className="font-mono text-[11px] font-semibold text-[#C4B5FD]">
+                  A–E · ←/→ · R
                 </span>
               </div>
-              <div className="mt-3 grid grid-cols-5 gap-1.5 text-center text-[11px]">
-                {[
-                  { k: "A", p: 3 },
-                  { k: "B", p: 2 },
-                  { k: "C", p: 5, best: true },
-                  { k: "D", p: 4 },
-                  { k: "E", p: 1 },
-                ].map((opt) => (
-                  <div
-                    key={opt.k}
-                    className={`rounded-lg border py-1.5 ${
-                      opt.best
-                        ? "border-[#00D2FF]/50 bg-[#00D2FF]/15 text-[#7DE2FF]"
-                        : "border-white/[0.07] bg-white/[0.02] text-[#8E8E9E]"
-                    }`}
-                  >
-                    <div className="font-bold">{opt.k}</div>
-                    <div className="text-[10px]">{opt.p} pt</div>
-                  </div>
-                ))}
+              <div className="flex items-center justify-between rounded-lg border border-emerald-500/20 bg-emerald-500/[0.06] px-3 py-2">
+                <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Tampilan Ujian
+                </span>
+                <span className="font-semibold text-white">Dark &amp; Light BKN</span>
               </div>
             </div>
           </motion.div>
 
-          {/* Card 4: Wide (2 cols) — Analisis Topik & Ranking Nasional */}
+          {/* Card 4: Wide (2 cols) — Evaluasi Passing Grade & Ranking Nasional */}
           <motion.div
             custom={3}
             initial="hidden"
@@ -226,19 +214,19 @@ export function FeaturesBento() {
                   <Trophy className="h-5 w-5" />
                 </div>
                 <h3 className="mt-4 text-lg font-semibold text-white">
-                  Analisis Kelemahan Topik &amp; Ranking Nasional
+                  Cek Passing Grade Instan &amp; Ranking Nasional Tie-Breaker BKN
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#9A9AA6]">
-                  Pantau progresmu dari waktu ke waktu, temukan sub-materi terlemah (Silogisme,
-                  Figural, Pilar Negara), dan bandingkan peringkatmu dengan peserta lain.
+                  Begitu klik selesai, langsung tahu status ambang batas TWK (65), TIU (80), dan
+                  TKP (166), peta sub-materi terlemah, serta posisimu di papan peringkat nasional.
                 </p>
                 <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#00D2FF]">
                   <TrendingUp className="h-3.5 w-3.5" />
-                  Urutan prioritas skor resmi: TKP → TIU → TWK
+                  Urutan prioritas skor sama: TKP → TIU → TWK
                 </div>
               </div>
 
-              <div className="w-full max-w-xs shrink-0 rounded-xl border border-white/[0.08] bg-[#0B0B0E] p-3.5">
+              <div className="w-full max-w-xs shrink-0 rounded-xl border border-white/[0.08] bg-[#0B0D14] p-3.5">
                 <div className="mb-2.5 flex items-center justify-between text-[11px] font-medium text-[#8C8C9A]">
                   <span>Peringkat Paket SKD #01</span>
                   <span>Skor Total</span>

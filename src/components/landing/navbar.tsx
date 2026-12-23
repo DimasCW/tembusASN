@@ -6,21 +6,21 @@ import { Menu, X, ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 
 const navLinks = [
-  { label: "Fitur", href: "/#fitur" },
   { label: "Simulasi CAT", href: "/#simulasi" },
-  { label: "Cara Kerja", href: "/#cara-kerja" },
-  { label: "Testimoni", href: "/#testimoni" },
+  { label: "Keunggulan", href: "/#fitur" },
+  { label: "Pembahasan", href: "/#pembahasan" },
+  { label: "FAQ", href: "/#faq" },
 ];
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#0A0A0C]/75 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#0A0A0C]/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <BrandLogo />
 
-        {/* 4 Clean Value-Focused Links */}
+        {/* 4 Clean Value-Focused Links (Zero Hard-Sell Pricing Link) */}
         <nav className="hidden items-center gap-8 md:flex" aria-label="Navigasi utama">
           {navLinks.map((link) => (
             <Link
@@ -33,7 +33,7 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Auth Actions — Semua paket wajib login */}
+        {/* Auth Actions — Semua paket wajib login, paket #01 gratis */}
         <div className="hidden items-center gap-3 md:flex">
           <Link
             href="/login"
@@ -45,7 +45,7 @@ export function Navbar() {
             href="/login?mode=register"
             className="btn-glow inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-4 py-2 text-sm font-semibold text-[#06090F] transition-all hover:brightness-110"
           >
-            Mulai Gratis
+            Coba Gratis
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -89,7 +89,7 @@ export function Navbar() {
               onClick={() => setMobileOpen(false)}
               className="btn-glow inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-4 py-2.5 text-sm font-semibold text-[#06090F]"
             >
-              Mulai Tryout Gratis
+              Uji Nyali Gratis — Paket #01
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

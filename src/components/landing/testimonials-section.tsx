@@ -6,43 +6,44 @@ import { Star } from "lucide-react";
 const testimonials = [
   {
     name: "Fajar Ramadhan",
-    role: "Pejuang SKD • Skor Simulasi 456",
+    role: "Peserta Simulasi • Target Kemenkeu",
     initials: "FR",
     gradient: "from-[#00D2FF] to-blue-600",
     quote:
-      "Tampilannya bersih banget dan nyaman di mata saat latihan malam. Alur 110 soal dan timernya terasa realistis seperti simulasi CAT asli.",
+      "Baru kali ini ketemu tryout yang soal TIU dan Figural-nya beneran bikin mikir keras tapi pembahasannya dijelaskan dari nol pakai gambar langkah-langkah. Jadi nggak cuma tahu kunci, tapi beneran ngerti polanya.",
   },
   {
     name: "Siti Nurhaliza",
-    role: "Fresh Graduate • Target Pemda",
+    role: "Fresh Graduate • Target Formasi Pemda",
     initials: "SN",
     gradient: "from-[#8B5CF6] to-fuchsia-600",
     quote:
-      "Evaluasi Passing Grade per subtes langsung kelihatan setelah submit. Jadi gampang tahu harus fokus perbaiki soal Silogisme TIU atau manajemen waktu TKP.",
+      "Dulu skor TKP saya selalu mentok karena bingung bedain poin 4 sama 5. Di sini setiap opsi dibedah alasannya pelan-pelan dan langsung ketahuan jebakannya di mana.",
   },
   {
     name: "Dimas Pratama",
-    role: "Tenaga Honorer • Latihan via HP",
+    role: "Pejuang SKD • Latihan Malam via HP",
     initials: "DP",
     gradient: "from-emerald-400 to-teal-600",
     quote:
-      "Ringan banget dibuka lewat HP, navigasi nomor soal responsif dan jawaban tidak hilang meskipun sempat pindah tab atau ganti jaringan.",
+      "Mode gelapnya adem banget buat latihan sepulang kerja, tapi kalau mau adaptasi suasana tes asli tinggal klik Mode Terang CAT BKN. Ringan banget dan jawaban aman tersimpan otomatis.",
   },
 ];
 
 export function TestimonialsSection() {
   return (
-    <section id="testimoni" className="border-t border-white/[0.06] py-24 sm:py-28">
+    <section id="testimoni" className="border-t border-white/[0.06] py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-xs font-medium text-[#C8C8D4]">
-            Cerita Pejuang ASN
+            Suara Pejuang ASN
           </span>
           <h2 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Fokus latihan tanpa terganggu tampilan{" "}
+            Nyaman dipakai latihan rutin,{" "}
             <span className="font-serif text-[1.12em] font-normal italic text-[#A78BFA]">
-              berantakan
-            </span>
+              tajam
+            </span>{" "}
+            saat membedah kelemahan
           </h2>
         </div>
 
@@ -62,7 +63,7 @@ export function TestimonialsSection() {
                     <Star key={starIdx} className="h-3.5 w-3.5 fill-current" />
                   ))}
                 </div>
-                <blockquote className="mt-4 text-sm leading-relaxed text-[#D4D4E0]">
+                <blockquote className="mt-4 text-sm leading-relaxed text-[#D8D8E4]">
                   &ldquo;{item.quote}&rdquo;
                 </blockquote>
               </div>

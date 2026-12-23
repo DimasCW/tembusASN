@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { siteConfig } from "@/lib/config";
 
@@ -20,25 +20,27 @@ export function FinalCtaAndFooter() {
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_70%_at_50%_0%,rgba(0,210,255,0.18),rgba(139,92,246,0.1)_45%,transparent_80%)]"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_70%_at_50%_0%,rgba(0,210,255,0.2),rgba(139,92,246,0.12)_45%,transparent_80%)]"
             />
             <div className="relative mx-auto max-w-2xl">
               <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Ukur kesiapan SKD CPNS-mu{" "}
+                Jangan tunggu hari H untuk tahu seberapa{" "}
                 <span className="font-serif text-[1.12em] font-normal italic text-[#00D2FF]">
-                  hari ini
-                </span>
+                  siap
+                </span>{" "}
+                kamu sebenarnya
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-[#A0A0AE] sm:text-base">
-                Daftar akun gratis dalam hitungan detik, kerjakan paket simulasi CAT 110 soal
-                lengkap, dan lihat langsung hasil TWK, TIU, serta TKP kamu.
+              <p className="mt-4 text-sm leading-relaxed text-[#A4A4B4] sm:text-base">
+                Coba Paket #01 (110 soal SKD Super HOTS) gratis sekarang. Cukup masuk dalam 10
+                detik, rasakan tekanan timer 100 menit, dan lihat langsung peta skor TWK, TIU,
+                serta TKP-mu.
               </p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link
                   href="/login?mode=register"
                   className="btn-glow inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-6 py-3.5 text-sm font-semibold text-[#06090F] transition-all hover:brightness-110 sm:w-auto"
                 >
-                  Buat Akun &amp; Mulai Gratis
+                  Mulai Uji Nyali Gratis — Paket #01
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
@@ -47,6 +49,20 @@ export function FinalCtaAndFooter() {
                 >
                   Sudah punya akun? Masuk
                 </Link>
+              </div>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-[#848494]">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                  100% gratis untuk Paket #01
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#00D2FF]" />
+                  Tanpa kartu kredit
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#A78BFA]" />
+                  Skor &amp; Passing Grade langsung keluar
+                </span>
               </div>
             </div>
           </motion.div>
@@ -61,11 +77,17 @@ export function FinalCtaAndFooter() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-[#8C8C9A]">
-            <Link href="/#fitur" className="transition-colors hover:text-white">
-              Fitur
+            <Link href="/#simulasi" className="transition-colors hover:text-white">
+              Simulasi CAT
             </Link>
-            <Link href="/#cara-kerja" className="transition-colors hover:text-white">
-              Cara Kerja
+            <Link href="/#fitur" className="transition-colors hover:text-white">
+              Keunggulan
+            </Link>
+            <Link href="/#pembahasan" className="transition-colors hover:text-white">
+              Pembahasan
+            </Link>
+            <Link href="/#faq" className="transition-colors hover:text-white">
+              FAQ
             </Link>
             <Link href="/login" className="transition-colors hover:text-white">
               Masuk

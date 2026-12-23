@@ -7,25 +7,25 @@ import { ArrowRight, BarChart3, ClipboardCheck, UserCheck } from "lucide-react";
 const steps = [
   {
     step: "01",
-    title: "Masuk Gratis dalam 10 Detik",
+    title: "Masuk 1 Klik via Google atau Email",
     description:
-      "Buat akun menggunakan Google atau email agar seluruh riwayat latihan, progres skor, dan posisi peringkatmu tersimpan aman.",
+      "Cukup 10 detik tanpa kartu kredit. Akunmu otomatis menyimpan seluruh jawaban, riwayat nilai, dan perkembangan skor lintas edisi CPNS.",
     icon: UserCheck,
     accent: "text-[#00D2FF] border-[#00D2FF]/25 bg-[#00D2FF]/10",
   },
   {
     step: "02",
-    title: "Kerjakan Simulasi CAT Penuh",
+    title: "Uji Nyali di Paket #01 (110 Soal Gratis)",
     description:
-      "Pilih paket Tryout SKD lengkap (30 TWK, 35 TIU, 45 TKP) dan rasakan alur ujian 100 menit dengan navigasi soal yang responsif.",
+      "Rasakan langsung simulasi 100 menit berstandar BKN (30 TWK, 35 TIU termasuk 6 Figural opsi gambar, 45 TKP) dari HP maupun laptop.",
     icon: ClipboardCheck,
     accent: "text-[#C4B5FD] border-[#8B5CF6]/25 bg-[#8B5CF6]/10",
   },
   {
     step: "03",
-    title: "Evaluasi Skor & Passing Grade",
+    title: "Lihat Skor, Passing Grade & Ranking",
     description:
-      "Dapatkan hasil instan untuk setiap subtes, cek status kelulusan ambang batas BKN, dan petakan topik yang perlu kamu perkuat.",
+      "Begitu selesai, ketahui langsung status kelulusan ambang batas TWK, TIU, TKP, posisimu di papan peringkat nasional, dan sub-materi yang wajib diperkuat.",
     icon: BarChart3,
     accent: "text-emerald-300 border-emerald-500/25 bg-emerald-500/10",
   },
@@ -33,7 +33,7 @@ const steps = [
 
 export function HowItWorksSection() {
   return (
-    <section id="cara-kerja" className="relative border-t border-white/[0.06] py-24 sm:py-28">
+    <section id="cara-kerja" className="relative border-t border-white/[0.06] py-20 sm:py-24">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-12 -z-10 flex justify-center"
@@ -47,14 +47,14 @@ export function HowItWorksSection() {
             Mulai Tanpa Ribet
           </span>
           <h2 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Tiga langkah menuju latihan yang{" "}
+            Dari masuk akun sampai tahu skor aslimu dalam{" "}
             <span className="font-serif text-[1.12em] font-normal italic text-[#00D2FF]">
-              konsisten
+              3 langkah
             </span>
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#9A9AA6] sm:text-base">
-            Tidak perlu instal aplikasi tambahan. Cukup login dari browser HP atau laptop dan
-            langsung mulai simulasi pertamamu.
+            Tidak perlu instal aplikasi berat. Langsung buka dari browser HP atau laptop, lalu
+            uji kesiapanmu hari ini juga.
           </p>
         </div>
 
@@ -97,7 +97,7 @@ export function HowItWorksSection() {
             href="/login?mode=register"
             className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.04] px-5 py-3 text-sm font-semibold text-white transition-all hover:border-[#00D2FF]/45 hover:bg-[#00D2FF]/10 hover:text-[#7DE2FF]"
           >
-            Buat Akun &amp; Coba Paket Gratis
+            Masuk &amp; Mulai Paket #01 Gratis
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

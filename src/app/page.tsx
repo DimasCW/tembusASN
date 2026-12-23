@@ -1,9 +1,12 @@
 import { Navbar } from "@/components/landing/navbar";
 import { HeroSection } from "@/components/landing/hero-section";
 import { InstitutionStrip } from "@/components/landing/institution-strip";
+import { PainShiftSection } from "@/components/landing/pain-shift-section";
 import { FeaturesBento } from "@/components/landing/features-bento";
+import { ExplanationShowcase } from "@/components/landing/explanation-showcase";
 import { HowItWorksSection } from "@/components/landing/how-it-works-section";
 import { TestimonialsSection } from "@/components/landing/testimonials-section";
+import { FaqSection } from "@/components/landing/faq-section";
 import { FinalCtaAndFooter } from "@/components/landing/footer-cta";
 
 export default function HomePage() {
@@ -13,9 +16,12 @@ export default function HomePage() {
       <main>
         <HeroSection />
         <InstitutionStrip />
+        <PainShiftSection />
         <FeaturesBento />
+        <ExplanationShowcase />
         <HowItWorksSection />
         <TestimonialsSection />
+        <FaqSection />
       </main>
       <FinalCtaAndFooter />
     </div>
