@@ -20,6 +20,7 @@ import {
   CSV_TEMPLATE_SAMPLE,
   JSON_TEMPLATE_SAMPLE,
 } from "@/lib/admin/import-parser";
+import { parseExplanation } from "@/lib/exam/explanation-parser";
 import type { FullQuestion, OptionKey, SubtestType } from "@/lib/types/database";
 
 interface QuestionManagerProps {
@@ -442,10 +443,60 @@ export function QuestionManager({ pkg }: QuestionManagerProps) {
                       </div>
                     )}
 
-                    <p className="mt-3 text-sm text-[#EAEAF2]">{q.question_text}</p>
-                    <p className="mt-2 text-xs text-[#8E8E9E]">
-                      <strong className="text-[#7DE2FF]">Pembahasan:</strong> {q.explanation}
+                    <p className="mt-3 whitespace-pre-line text-sm text-[#EAEAF2]">
+                      {q.question_text}
                     </p>
+                    {q.options.some((o) => Boolean(o.image_url)) && (
+                      <div className="mt-3 grid grid-cols-5 gap-2">
+                        {q.options.map((o) => (
+                          <div
+                            key={o.key}
+                            className={`rounded-lg border p-1.5 text-center ${
+                              o.key === bestKey
+                                ? "border-emerald-500/50 bg-emerald-500/10"
+                                : "border-white/[0.08] bg-[#0B0B0E]"
+                            }`}
+                          >
+                            <div className="mb-1 font-mono text-[10px] font-bold text-[#9A9AA6]">
+                              {o.key}
+                            </div>
+                            {o.image_url && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={o.image_url}
+                                alt={`Opsi ${o.key}`}
+                                className="mx-auto aspect-square w-full rounded object-contain"
+                              />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {(() => {
+                      const parsed = parseExplanation(q.explanation);
+                      return (
+                        <div className="mt-2.5 space-y-1 text-xs text-[#8E8E9E]">
+                          <p className="line-clamp-3">
+                            <strong className="text-[#7DE2FF]">Pembahasan:</strong>{" "}
+                            {parsed.plainText}
+                          </p>
+                          {(parsed.media.imageUrl || parsed.media.videoUrl) && (
+                            <div className="flex flex-wrap gap-2 pt-1 text-[10.5px]">
+                              {parsed.media.imageUrl && (
+                                <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-emerald-300">
+                                  + Diagram Pembahasan
+                                </span>
+                              )}
+                              {parsed.media.videoUrl && (
+                                <span className="rounded bg-rose-500/15 px-2 py-0.5 text-rose-300">
+                                  + Video YouTube ({parsed.media.videoChannel ?? "Verified"})
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 );
               })}

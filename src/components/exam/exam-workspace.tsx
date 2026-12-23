@@ -12,6 +12,7 @@ import {
   Flag,
   Grid2x2,
   Loader2,
+  Maximize2,
   Moon,
   Send,
   Sun,
@@ -74,6 +75,7 @@ export function ExamWorkspace({
   const [fontSize, setFontSize] = useState<"sm" | "base" | "lg">("base");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [zoomImage, setZoomImage] = useState<{ src: string; alt: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [syncStatus, setSyncStatus] = useState<"local" | "syncing" | "synced">("local");
   const [secondsLeft, setSecondsLeft] = useState<number>(() =>
@@ -235,7 +237,11 @@ export function ExamWorkspace({
   // Keyboard shortcuts (A-E, ArrowLeft/Right, R)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (confirmOpen || mobileNavOpen || submitting) return;
+      if (e.key === "Escape" && zoomImage) {
+        setZoomImage(null);
+        return;
+      }
+      if (confirmOpen || mobileNavOpen || submitting || zoomImage) return;
       const target = e.target as HTMLElement | null;
       if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
 
@@ -252,7 +258,7 @@ export function ExamWorkspace({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [confirmOpen, mobileNavOpen, submitting, questions.length, selectOption, toggleFlag]);
+  }, [confirmOpen, mobileNavOpen, submitting, zoomImage, questions.length, selectOption, toggleFlag]);
 
   const stats = useMemo(() => {
     let answered = 0;
@@ -587,61 +593,169 @@ export function ExamWorkspace({
           {/* Optional Question Image / Figural Diagram */}
           {currentQuestion.image_url && (
             <div
-              className={`mt-5 overflow-hidden rounded-xl border p-3 ${
-                isLight ? "border-slate-200 bg-slate-50" : "border-white/[0.08] bg-[#0A0A0D]"
+              className={`group relative mt-5 overflow-hidden rounded-2xl border p-3 sm:p-4 ${
+                isLight ? "border-slate-200 bg-slate-100/80" : "border-white/[0.09] bg-[#090C14]"
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={currentQuestion.image_url}
                 alt={`Ilustrasi Soal Nomor ${currentQuestion.order_number}`}
-                className="mx-auto max-h-64 w-auto rounded-lg object-contain"
+                onClick={() =>
+                  setZoomImage({
+                    src: currentQuestion.image_url!,
+                    alt: `Ilustrasi Soal Nomor ${currentQuestion.order_number}`,
+                  })
+                }
+                className="mx-auto max-h-72 w-full cursor-zoom-in rounded-xl object-contain"
               />
+              <button
+                type="button"
+                onClick={() =>
+                  setZoomImage({
+                    src: currentQuestion.image_url!,
+                    alt: `Ilustrasi Soal Nomor ${currentQuestion.order_number}`,
+                  })
+                }
+                title="Perbesar gambar soal"
+                className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-lg border border-white/15 bg-black/65 px-2 py-1 text-[10px] font-semibold text-white opacity-80 backdrop-blur-sm transition-opacity hover:opacity-100"
+              >
+                <Maximize2 className="h-3 w-3" />
+                Perbesar
+              </button>
             </div>
           )}
 
           {/* Question Stem */}
-          <p className={`mt-5 font-medium ${textSizeClass}`}>
+          <p className={`mt-5 whitespace-pre-line font-medium ${textSizeClass}`}>
             {currentQuestion.question_text}
           </p>
 
-          {/* Answer Options A-E */}
-          <div className="mt-6 space-y-2.5">
-            {currentQuestion.options.map((opt) => {
-              const isSelected = currentEntry.selectedKey === opt.key;
-              return (
-                <button
-                  key={opt.key}
-                  type="button"
-                  onClick={() => selectOption(opt.key)}
-                  className={`flex w-full items-start gap-3.5 rounded-xl border px-4 py-3.5 text-left transition-all ${textSizeClass} ${
-                    isSelected
-                      ? isLight
-                        ? "border-sky-500 bg-sky-50 text-slate-950 shadow-sm"
-                        : "border-[#00D2FF]/60 bg-[#00D2FF]/10 text-white shadow-[0_0_24px_-10px_rgba(0,210,255,0.55)]"
-                      : isLight
-                        ? "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
-                        : "border-white/[0.08] bg-white/[0.02] text-[#C8C8D4] hover:border-white/[0.18] hover:bg-white/[0.04]"
-                  }`}
-                >
-                  <span
-                    className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
+          {/* Answer Options A-E (Visual Image Grid for Figural OR Clean Text List) */}
+          {currentQuestion.options.some((o) => Boolean(o.image_url)) ? (
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {currentQuestion.options.map((opt) => {
+                const isSelected = currentEntry.selectedKey === opt.key;
+                return (
+                  <div
+                    key={opt.key}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => selectOption(opt.key)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        selectOption(opt.key);
+                      }
+                    }}
+                    className={`group relative flex cursor-pointer flex-col rounded-2xl border p-2.5 text-left transition-all ${
                       isSelected
                         ? isLight
-                          ? "bg-sky-600 text-white"
-                          : "bg-[#00D2FF] text-[#06090F]"
+                          ? "border-sky-500 bg-sky-50 ring-2 ring-sky-500/35 shadow-sm"
+                          : "border-[#00D2FF] bg-[#00D2FF]/12 ring-2 ring-[#00D2FF]/35 shadow-[0_0_26px_-10px_rgba(0,210,255,0.65)]"
                         : isLight
-                          ? "border border-slate-300 bg-slate-100 text-slate-700"
-                          : "border border-white/15 bg-white/[0.05] text-[#9A9AA6]"
+                          ? "border-slate-200 bg-white hover:border-sky-300 hover:bg-slate-50"
+                          : "border-white/[0.09] bg-white/[0.02] hover:border-white/[0.24] hover:bg-white/[0.05]"
                     }`}
                   >
-                    {opt.key}
-                  </span>
-                  <span className="flex-1">{opt.text}</span>
-                </button>
-              );
-            })}
-          </div>
+                    <div className="mb-2 flex items-center justify-between">
+                      <span
+                        className={`flex h-7 w-7 items-center justify-center rounded-lg font-mono text-xs font-bold ${
+                          isSelected
+                            ? isLight
+                              ? "bg-sky-600 text-white"
+                              : "bg-[#00D2FF] text-[#06090F]"
+                            : isLight
+                              ? "border border-slate-300 bg-slate-100 text-slate-700"
+                              : "border border-white/15 bg-white/[0.06] text-[#B8B8C8]"
+                        }`}
+                      >
+                        {opt.key}
+                      </span>
+                      {opt.image_url && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setZoomImage({
+                              src: opt.image_url!,
+                              alt: `Pilihan ${opt.key} - Soal Nomor ${currentQuestion.order_number}`,
+                            });
+                          }}
+                          title={`Perbesar Gambar ${opt.key}`}
+                          className={`rounded-md p-1 transition-colors ${
+                            isLight
+                              ? "text-slate-400 hover:bg-slate-200 hover:text-slate-800"
+                              : "text-[#7A7A8C] hover:bg-white/10 hover:text-white"
+                          }`}
+                        >
+                          <Maximize2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                    {opt.image_url && (
+                      <div className="overflow-hidden rounded-xl bg-[#090D16] p-1">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={opt.image_url}
+                          alt={`Pilihan ${opt.key}`}
+                          className="aspect-square w-full rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.03]"
+                        />
+                      </div>
+                    )}
+                    <span
+                      className={`mt-2 text-center text-[11px] font-semibold ${
+                        isSelected
+                          ? isLight
+                            ? "text-sky-700"
+                            : "text-[#7DE2FF]"
+                          : mutedTextClass
+                      }`}
+                    >
+                      {opt.text}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mt-6 space-y-2.5">
+              {currentQuestion.options.map((opt) => {
+                const isSelected = currentEntry.selectedKey === opt.key;
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => selectOption(opt.key)}
+                    className={`flex w-full items-start gap-3.5 rounded-xl border px-4 py-3.5 text-left transition-all ${textSizeClass} ${
+                      isSelected
+                        ? isLight
+                          ? "border-sky-500 bg-sky-50 text-slate-950 shadow-sm"
+                          : "border-[#00D2FF]/60 bg-[#00D2FF]/10 text-white shadow-[0_0_24px_-10px_rgba(0,210,255,0.55)]"
+                        : isLight
+                          ? "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                          : "border-white/[0.08] bg-white/[0.02] text-[#C8C8D4] hover:border-white/[0.18] hover:bg-white/[0.04]"
+                    }`}
+                  >
+                    <span
+                      className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
+                        isSelected
+                          ? isLight
+                            ? "bg-sky-600 text-white"
+                            : "bg-[#00D2FF] text-[#06090F]"
+                          : isLight
+                            ? "border border-slate-300 bg-slate-100 text-slate-700"
+                            : "border border-white/15 bg-white/[0.05] text-[#9A9AA6]"
+                      }`}
+                    >
+                      {opt.key}
+                    </span>
+                    <span className="flex-1">{opt.text}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* Bottom Controls */}
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-current/10 pt-5">
@@ -743,6 +857,37 @@ export function ExamWorkspace({
               </button>
             </div>
             {renderNavPanel(() => setMobileNavOpen(false))}
+          </div>
+        </div>
+      )}
+
+      {/* Image Lightbox Modal */}
+      {zoomImage && (
+        <div
+          onClick={() => setZoomImage(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-3xl rounded-2xl border border-white/[0.14] bg-[#0B0E17] p-4 shadow-2xl"
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#D4D4E2]">{zoomImage.alt}</span>
+              <button
+                type="button"
+                onClick={() => setZoomImage(null)}
+                className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-white hover:bg-white/15"
+                aria-label="Tutup tampilan perbesar"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={zoomImage.src}
+              alt={zoomImage.alt}
+              className="mx-auto max-h-[75vh] w-full rounded-xl object-contain"
+            />
           </div>
         </div>
       )}
