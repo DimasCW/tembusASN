@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { getAuthenticatedSession } from "@/lib/auth/session";
+import { hasFreeExplanationAccess } from "@/lib/config";
 import { getPackageBySlug } from "@/lib/exam/attempt-store";
 import { StartTryoutButton } from "@/components/exam/start-tryout-button";
 
@@ -34,6 +35,7 @@ export default async function TryoutIntroPage({ params }: TryoutIntroPageProps) 
   }
 
   const canStart = pkg.is_free || session.isPremium;
+  const freeExplain = hasFreeExplanationAccess(pkg.slug);
   const twkCount = pkg.questions.filter((q) => q.subtest === "TWK").length;
   const tiuCount = pkg.questions.filter((q) => q.subtest === "TIU").length;
   const tkpCount = pkg.questions.filter((q) => q.subtest === "TKP").length;
@@ -58,12 +60,18 @@ export default async function TryoutIntroPage({ params }: TryoutIntroPageProps) 
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${
-                pkg.is_free
+                freeExplain
                   ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
-                  : "border-[#8B5CF6]/35 bg-[#8B5CF6]/15 text-[#C4B5FD]"
+                  : pkg.is_free
+                    ? "border-[#00D2FF]/35 bg-[#00D2FF]/12 text-[#7DE2FF]"
+                    : "border-[#8B5CF6]/35 bg-[#8B5CF6]/15 text-[#C4B5FD]"
               }`}
             >
-              {pkg.is_free ? "Paket Gratis" : "Paket Lanjutan"}
+              {freeExplain
+                ? "Gratis + Pembahasan Penuh"
+                : pkg.is_free
+                  ? "Soal Gratis (Pembahasan Akses Penuh)"
+                  : "Paket Lanjutan"}
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-[#00D2FF]/25 bg-[#00D2FF]/10 px-3 py-1 font-mono text-xs font-semibold text-[#7DE2FF]">
               <Calendar className="h-3 w-3" />

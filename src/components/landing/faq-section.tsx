@@ -5,8 +5,8 @@ import { ChevronDown, HelpCircle } from "lucide-react";
 
 const faqs = [
   {
-    q: "Apakah benar bisa langsung ikut tryout gratis tanpa kartu kredit?",
-    a: "Benar. Paket #01 — Uji Nyali Nasional berisi 110 soal SKD Super HOTS lengkap (30 TWK, 35 TIU termasuk 6 Figural visual, 45 TKP) dan dapat kamu kerjakan gratis 100% cukup dengan login Google atau email. Tidak ada permintaan kartu kredit di awal.",
+    q: "Apakah benar semua 10 paket soal dan Mode Drilling gratis dikerjakan?",
+    a: "Benar! Seluruh 10 Paket SKD Super HOTS (1.100 soal: TWK, TIU termasuk 60 Figural bergambar, dan TKP) plus Mode Drilling 18 topik dapat kamu kerjakan 100% gratis cukup dengan login Google atau email — bahkan Paket Super HOTS #01 (2026) sudah termasuk kunci jawaban & pembahasan lengkap secara gratis!",
   },
   {
     q: "Kenapa paket gratis tetap harus login akun terlebih dahulu?",

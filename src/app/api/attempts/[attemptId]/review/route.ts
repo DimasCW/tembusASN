@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAuthenticatedSession } from "@/lib/auth/session";
+import { hasFreeExplanationAccess } from "@/lib/config";
 import { getAttemptById, getQuestionsForPackageId } from "@/lib/exam/attempt-store";
 import { calculateSkdScore } from "@/lib/exam/scoring";
 import type { OptionKey } from "@/lib/types/database";
@@ -36,8 +37,13 @@ export async function GET(
     pg_tkp: attempt.pgTkp,
   });
 
-  // PAYWALL 100% DI SERVER: akun gratis hanya menerima ringkasan skor & status PG
-  if (!session.isPremium) {
+  // PAYWALL 100% DI SERVER: Akun gratis hanya terbuka pembahasannya di Paket HOTS #01 (2026)
+  const canViewExplanations =
+    session.isPremium ||
+    session.role === "admin" ||
+    hasFreeExplanationAccess(attempt.packageSlug);
+
+  if (!canViewExplanations) {
     return NextResponse.json({
       isPremium: false,
       summary: {

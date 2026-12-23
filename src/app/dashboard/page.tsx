@@ -10,11 +10,14 @@ import {
   Zap,
 } from "lucide-react";
 import { getDashboardContext } from "@/lib/dashboard/get-dashboard-context";
+import { hasFreeExplanationAccess } from "@/lib/config";
 import { PackageBrowser } from "@/components/dashboard/package-browser";
 
 export default async function DashboardOverviewPage() {
   const ctx = await getDashboardContext("/dashboard");
   const freePackages = ctx.packages.filter((p) => p.is_free);
+  const featuredPackage =
+    ctx.packages.find((p) => hasFreeExplanationAccess(p.slug)) ?? freePackages[0] ?? null;
   const editionCount = new Set(ctx.packages.map((p) => p.edition_year)).size;
 
   return (
@@ -70,8 +73,8 @@ export default async function DashboardOverviewPage() {
             label: "Status Akses",
             value: ctx.isPremium ? "Akses Penuh" : "Reguler",
             sub: ctx.isPremium
-              ? "Semua edisi & pembahasan"
-              : `${freePackages.length} paket gratis siap dikerjakan`,
+              ? "Semua edisi & 1.100 pembahasan"
+              : `${freePackages.length} paket gratis • bahas gratis di HOTS #01`,
             icon: ctx.isPremium ? ShieldCheck : CalendarRange,
             accent: ctx.isPremium ? "text-emerald-400" : "text-[#A78BFA]",
           },
@@ -93,23 +96,25 @@ export default async function DashboardOverviewPage() {
         })}
       </div>
 
-      {/* Highlight: Mulai Cepat Paket Gratis (Utama & Ramah) */}
-      {freePackages.length > 0 && (
+      {/* Highlight: Mulai Cepat Paket HOTS #01 (Gratis + Pembahasan) + Mode Drilling */}
+      {featuredPackage && (
         <section>
           <div className="mb-3.5 flex items-center justify-between">
-            <h2 className="text-base font-bold text-white">Siap Dikerjakan Sekarang</h2>
-            <span className="text-xs text-emerald-300">Paket Gratis • 110 Soal Standar BKN</span>
+            <h2 className="text-base font-bold text-white">Rekomendasi Mulai Sekarang</h2>
+            <span className="text-xs text-emerald-300">
+              Semua 10 Paket Gratis Dikerjakan • HOTS #01 + Pembahasan Gratis
+            </span>
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {freePackages.slice(0, 2).map((pkg) => (
+            {[featuredPackage].map((pkg) => (
               <div
                 key={pkg.id}
-                className="glass-card flex flex-col justify-between rounded-2xl border-[#00D2FF]/25 bg-gradient-to-b from-[#131820] to-[#121215] p-5"
+                className="glass-card flex flex-col justify-between rounded-2xl border-emerald-500/30 bg-gradient-to-b from-[#111D1B] to-[#121215] p-5"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
-                      Tersedia Gratis
+                      Gratis + Pembahasan Penuh
                     </span>
                     <span className="rounded-md border border-[#00D2FF]/25 bg-[#00D2FF]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#7DE2FF]">
                       CPNS {pkg.edition_year}

@@ -10,8 +10,9 @@ export const siteConfig = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   supportEmail: "halo@tembusasn.id",
 
-  /** Aturan akses pembahasan akun gratis: 0 = 100% terkunci */
+  /** Aturan akses pembahasan akun gratis: hanya paket dalam daftar ini yang pembahasannya terbuka gratis */
   freeTeaserQuestionCount: 0,
+  freeExplanationSlugs: ["tryout-skd-super-hots-2026-paket-01"] as readonly string[],
 
   /** Harga & periode paket berlangganan */
   plans: {
@@ -21,7 +22,8 @@ export const siteConfig = {
       price: 0,
       periodLabel: "Selamanya",
       durationDays: null,
-      description: "Coba simulasi CAT SKD penuh sebelum memutuskan upgrade.",
+      description:
+        "Kerjakan semua 10 paket (1.100 soal) + Mode Drilling gratis, termasuk pembahasan penuh Paket HOTS #01 (2026).",
     },
     yearly: {
       id: "yearly" as const,
@@ -29,7 +31,8 @@ export const siteConfig = {
       price: 10_000,
       periodLabel: "/ tahun",
       durationDays: 365,
-      description: "Akses penuh seluruh paket tryout, kunci jawaban & pembahasan selama 1 tahun.",
+      description:
+        "Buka kunci jawaban, cara jawab cepat & pembahasan lengkap seluruh 10 paket (1.100 soal) + Drilling Instan selama 1 tahun.",
     },
     lifetime: {
       id: "lifetime" as const,
@@ -38,7 +41,8 @@ export const siteConfig = {
       periodLabel: "sekali bayar",
       durationDays: null,
       badge: "Paling Hemat",
-      description: "Fitur 100% sama dengan paket 1 tahun, aktif selamanya tanpa biaya perpanjangan.",
+      description:
+        "Fitur 100% sama dengan paket 1 tahun, aktif permanen selamanya lintas periode CPNS tanpa biaya perpanjangan.",
     },
   },
 
@@ -82,6 +86,11 @@ export function formatRupiah(amount: number): string {
     currency: "IDR",
     maximumFractionDigits: 0,
   }).format(amount);
+}
+
+export function hasFreeExplanationAccess(slug: string | null | undefined): boolean {
+  if (!slug) return false;
+  return siteConfig.freeExplanationSlugs.includes(slug);
 }
 
 export function isPremiumActive(

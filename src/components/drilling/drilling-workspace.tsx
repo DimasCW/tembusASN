@@ -64,6 +64,13 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedMap, setSelectedMap] = useState<Record<string, OptionKey>>({});
   const [checkedMap, setCheckedMap] = useState<Record<string, DrillCheckedItem>>({});
+  const [sessionSummary, setSessionSummary] = useState<{
+    totalQuestions: number;
+    perfectCount: number;
+    totalEarned: number;
+    totalMax: number;
+    accuracyPct: number;
+  } | null>(null);
   const [checking, setChecking] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -102,6 +109,7 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
       setCurrentIdx(0);
       setSelectedMap({});
       setCheckedMap({});
+      setSessionSummary(null);
       setSecondsLeft(data.secondsTotal ?? null);
       setStage("active");
     } catch {
@@ -139,37 +147,45 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
   const finishDrilling = useCallback(async () => {
     if (checking || questions.length === 0) return;
 
-    // Collect any unchecked questions and verify them in 1 batch call
-    const unchecked = questions.filter((q) => !checkedMap[q.id]);
-    if (unchecked.length > 0) {
-      setChecking(true);
-      try {
-        const res = await fetch("/api/drilling/check", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            answers: unchecked.map((q) => ({
-              questionId: q.id,
-              selectedKey: selectedMap[q.id] ?? null,
-            })),
-          }),
-        });
-        const data = (await res.json()) as { results?: DrillCheckedItem[] };
-        if (data.results) {
-          setCheckedMap((prev) => {
-            const next = { ...prev };
-            for (const item of data.results!) {
-              next[item.questionId] = item;
-            }
-            return next;
-          });
+    // Verify all questions together so server computes accurate aggregate summary
+    // without ever leaking locked per-question keys to Free users!
+    setChecking(true);
+    try {
+      const res = await fetch("/api/drilling/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          answers: questions.map((q) => ({
+            questionId: q.id,
+            selectedKey: selectedMap[q.id] ?? null,
+          })),
+        }),
+      });
+      const data = (await res.json()) as {
+        results?: DrillCheckedItem[];
+        summary?: {
+          totalQuestions: number;
+          perfectCount: number;
+          totalEarned: number;
+          totalMax: number;
+          accuracyPct: number;
+        };
+      };
+      if (data.results) {
+        const next: Record<string, DrillCheckedItem> = {};
+        for (const item of data.results) {
+          next[item.questionId] = item;
         }
-      } finally {
-        setChecking(false);
+        setCheckedMap(next);
       }
+      if (data.summary) {
+        setSessionSummary(data.summary);
+      }
+    } finally {
+      setChecking(false);
     }
     setStage("summary");
-  }, [checking, questions, checkedMap, selectedMap]);
+  }, [checking, questions, selectedMap]);
 
   // Sprint countdown timer (triggers auto-finish inside interval callback)
   const hasSprintTimer = secondsLeft !== null;
@@ -234,18 +250,27 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
   ]);
 
   const liveStats = useMemo(() => {
-    const items = Object.values(checkedMap);
-    const earned = items.reduce((s, x) => s + x.earnedPoints, 0);
-    const max = items.reduce((s, x) => s + x.maxPoints, 0);
-    const perfect = items.filter((x) => x.isPerfect).length;
+    if (sessionSummary) {
+      return {
+        checkedCount: sessionSummary.totalQuestions,
+        earned: sessionSummary.totalEarned,
+        max: sessionSummary.totalMax,
+        perfect: sessionSummary.perfectCount,
+        accuracy: sessionSummary.accuracyPct,
+      };
+    }
+    const unlockedItems = Object.values(checkedMap).filter((x) => x.explanationUnlocked);
+    const earned = unlockedItems.reduce((s, x) => s + (x.earnedPoints ?? 0), 0);
+    const max = unlockedItems.reduce((s, x) => s + (x.maxPoints ?? 0), 0);
+    const perfect = unlockedItems.filter((x) => x.isPerfect).length;
     return {
-      checkedCount: items.length,
+      checkedCount: unlockedItems.length,
       earned,
       max,
       perfect,
       accuracy: max > 0 ? Math.round((earned / max) * 100) : 0,
     };
-  }, [checkedMap]);
+  }, [checkedMap, sessionSummary]);
 
   // =========================================================================
   // STAGE 1: SETUP SCREEN
@@ -278,7 +303,7 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
             {isPremium
               ? `Akses Penuh • Bank ${totalBankQuestions.toLocaleString("id-ID")} Soal + Pembahasan Instan`
-              : "Mode Gratis • Bank Paket #01 (110 Soal)"}
+              : `Semua ${totalBankQuestions.toLocaleString("id-ID")} Soal Gratis • Pembahasan Gratis di HOTS #01`}
           </div>
         </div>
 
@@ -499,19 +524,22 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
               <div className="rounded-2xl border border-[#00D2FF]/30 bg-gradient-to-b from-[#111926] to-[#111216] p-5">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#7DE2FF]">
                   <Sparkles className="h-4 w-4" />
-                  Ingin Drilling 1.100 Soal + Pembahasan Instan?
+                  Semua 1.100 Soal Gratis Dikerjakan!
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-[#9A9AA8]">
-                  Akun Reguler bisa drilling gratis dari bank Paket #01 (110 soal) dan langsung
-                  melihat skor akurasi. Aktifkan Akses Penuh mulai{" "}
+                  Akun Reguler bebas drilling seluruh{" "}
+                  <strong className="text-white">1.100 soal (10 paket)</strong> dan melihat skor
+                  akurasi akhir, plus bonus pembahasan gratis untuk soal dari{" "}
+                  <strong className="text-emerald-300">Paket HOTS #01 (2026)</strong>. Aktifkan
+                  Akses Penuh mulai{" "}
                   <strong className="text-white">{formatRupiah(siteConfig.plans.yearly.price)}</strong>{" "}
-                  untuk membuka seluruh 1.100 soal + pembahasan instan + cara jawab cepat.
+                  untuk membuka kunci &amp; cara jawab cepat seluruh 1.100 soal!
                 </p>
                 <Link
                   href="/pricing"
                   className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#7DE2FF] hover:text-white"
                 >
-                  Lihat Akses Penuh
+                  Buka Semua Pembahasan
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -576,177 +604,199 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
           </div>
         </div>
 
-        {/* Review List (Premium: Full RichExplanationCard; Free: Clean Score Summary + Unlock Banner) */}
-        {!isPremium ? (
-          <div className="rounded-2xl border border-[#00D2FF]/30 bg-[#121216] p-6 text-center sm:p-8">
-            <div className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#00D2FF]/35 bg-[#00D2FF]/15 text-[#7DE2FF]">
-              <Lock className="h-5 w-5" />
-            </div>
-            <h2 className="mt-4 text-lg font-bold text-white">
-              Buka Pembahasan &amp; Cara Jawab Cepat untuk {questions.length} Soal Ini
-            </h2>
-            <p className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-[#9A9AA8] sm:text-sm">
-              Kamu sudah menyelesaikan sesi drilling ini dengan akurasi{" "}
-              <strong className="text-white">{liveStats.accuracy}%</strong>. Aktifkan Akses Penuh
-              untuk membuka kunci jawaban, jembatan ingat cepat, diagram visual, dan bank lengkap
-              1.100 soal lintas 10 paket.
-            </p>
-            <div className="mt-5 flex justify-center">
-              <Link
-                href="/pricing"
-                className="btn-glow inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-5 py-2.5 text-xs font-bold text-[#06090F]"
-              >
-                Aktifkan Akses Penuh (Mulai {formatRupiah(siteConfig.plans.yearly.price)})
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-5">
-            <h2 className="text-base font-bold text-white">
-              Bedah Hasil &amp; Cara Jawab Cepat ({questions.length} Soal)
-            </h2>
-            {questions.map((q) => {
-              const res = checkedMap[q.id];
-              if (!res || !res.answerKey || !res.bestKey || !res.explanation) return null;
-              return (
-                <article
-                  key={q.id}
-                  className="rounded-2xl border border-white/[0.08] bg-[#121216] p-5 sm:p-6"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md bg-[#00D2FF]/15 px-2 py-0.5 font-mono text-xs font-bold text-[#7DE2FF]">
-                        #{q.order_number}
-                      </span>
-                      <span className="rounded-md bg-white/[0.07] px-2 py-0.5 text-xs font-semibold text-white">
-                        {q.subtest}
-                      </span>
-                      <span className="text-xs text-[#9A9AA8]">{q.topic}</span>
-                    </div>
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        res.isPerfect
-                          ? "bg-emerald-500/15 text-emerald-300"
-                          : res.earnedPoints > 0
-                            ? "bg-amber-500/15 text-amber-300"
-                            : "bg-rose-500/15 text-rose-300"
-                      }`}
-                    >
-                      {res.isPerfect ? (
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                      ) : (
-                        <XCircle className="h-3.5 w-3.5" />
-                      )}
-                      +{res.earnedPoints} / {res.maxPoints} Poin
-                    </span>
+        {/* Summary Breakdown: Unlocked Questions (All for Premium, HOTS #01 Bonus for Free) + Lock Card */}
+        {(() => {
+          const unlockedQs = questions.filter((q) => {
+            const r = checkedMap[q.id];
+            return Boolean(r?.explanationUnlocked && r.answerKey && r.bestKey && r.explanation);
+          });
+          const lockedCount = questions.length - unlockedQs.length;
+
+          return (
+            <div className="space-y-5">
+              {lockedCount > 0 && (
+                <div className="rounded-2xl border border-[#00D2FF]/30 bg-[#121216] p-6 text-center sm:p-8">
+                  <div className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#00D2FF]/35 bg-[#00D2FF]/15 text-[#7DE2FF]">
+                    <Lock className="h-5 w-5" />
                   </div>
-
-                  {q.image_url && (
-                    <div className="mt-4 rounded-xl border border-white/[0.08] bg-[#090C14] p-3">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={q.image_url}
-                        alt={`Soal Drilling #${q.order_number}`}
-                        onClick={() =>
-                          setZoomImage({
-                            src: q.image_url!,
-                            alt: `Ilustrasi Soal #${q.order_number}`,
-                          })
-                        }
-                        className="mx-auto max-h-56 w-full cursor-zoom-in rounded-lg object-contain"
-                      />
-                    </div>
-                  )}
-
-                  <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-[#EFEFF6]">
-                    {q.question_text}
+                  <h2 className="mt-4 text-lg font-bold text-white">
+                    {lockedCount} Soal dari Paket #02–#10 Menunggu Pembahasannya Dibuka
+                  </h2>
+                  <p className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-[#9A9AA8] sm:text-sm">
+                    Skor akurasi totalmu sudah terhitung ({liveStats.accuracy}%). Pembahasan gratis
+                    terbuka penuh untuk soal dari{" "}
+                    <strong className="text-emerald-300">Paket HOTS #01 (2026)</strong>; aktifkan
+                    Akses Penuh untuk membuka kunci jawaban, Cara Jawab Cepat, Diagram Visual &amp;
+                    Video YouTube di seluruh 1.100 soal!
                   </p>
+                  <div className="mt-5 flex justify-center">
+                    <Link
+                      href="/pricing"
+                      className="btn-glow inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-5 py-2.5 text-xs font-bold text-[#06090F]"
+                    >
+                      Buka Semua Pembahasan (Mulai {formatRupiah(siteConfig.plans.yearly.price)})
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              )}
 
-                  {q.options.some((o) => Boolean(o.image_url)) ? (
-                    <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-                      {q.options.map((opt) => {
-                        const isBest = opt.key === res.bestKey;
-                        const isPick = opt.key === res.selectedKey;
-                        return (
-                          <div
-                            key={opt.key}
-                            className={`rounded-xl border p-2 ${
-                              isBest
-                                ? "border-emerald-500/60 bg-emerald-500/10"
-                                : isPick
-                                  ? "border-rose-500/60 bg-rose-500/10"
-                                  : "border-white/[0.08] bg-[#0B0E16]"
-                            }`}
-                          >
-                            <div className="mb-1 flex items-center justify-between text-[10px] font-bold">
-                              <span className="text-white">{opt.key}</span>
-                              {isBest && <span className="text-emerald-300">Kunci</span>}
-                              {isPick && !isBest && <span className="text-rose-300">Pilihanmu</span>}
-                            </div>
-                            {opt.image_url && (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={opt.image_url}
-                                alt={`Opsi ${opt.key}`}
-                                onClick={() =>
-                                  setZoomImage({
-                                    src: opt.image_url!,
-                                    alt: `Opsi ${opt.key} — Soal #${q.order_number}`,
-                                  })
-                                }
-                                className="aspect-square w-full cursor-zoom-in rounded object-contain"
-                              />
+              {unlockedQs.length > 0 && (
+                <div className="space-y-5">
+                  <h2 className="text-base font-bold text-white">
+                    {isPremium
+                      ? `Bedah Hasil & Cara Jawab Cepat (${unlockedQs.length} Soal)`
+                      : `Bonus Pembahasan Gratis Paket HOTS #01 (${unlockedQs.length} Soal)`}
+                  </h2>
+                  {unlockedQs.map((q) => {
+                    const res = checkedMap[q.id];
+                    if (!res || !res.answerKey || !res.bestKey || !res.explanation) return null;
+                    return (
+                      <article
+                        key={q.id}
+                        className="rounded-2xl border border-white/[0.08] bg-[#121216] p-5 sm:p-6"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-md bg-[#00D2FF]/15 px-2 py-0.5 font-mono text-xs font-bold text-[#7DE2FF]">
+                              #{q.order_number}
+                            </span>
+                            <span className="rounded-md bg-white/[0.07] px-2 py-0.5 text-xs font-semibold text-white">
+                              {q.subtest}
+                            </span>
+                            <span className="text-xs text-[#9A9AA8]">{q.topic}</span>
+                            {res.isFreeBonus && (
+                              <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                                Bonus HOTS #01
+                              </span>
                             )}
                           </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <div className="mt-4 space-y-1.5 text-xs sm:text-sm">
-                      {q.options.map((opt) => {
-                        const pts = res.answerKey?.[opt.key] ?? 0;
-                        const isBest = opt.key === res.bestKey;
-                        const isPick = opt.key === res.selectedKey;
-                        return (
-                          <div
-                            key={opt.key}
-                            className={`flex items-start justify-between gap-2 rounded-xl border px-3 py-2 ${
-                              isBest
-                                ? "border-emerald-500/50 bg-emerald-500/10 text-white"
-                                : isPick
-                                  ? "border-rose-500/45 bg-rose-500/10 text-rose-100"
-                                  : "border-white/[0.07] bg-white/[0.015] text-[#A4A4B4]"
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                              res.isPerfect
+                                ? "bg-emerald-500/15 text-emerald-300"
+                                : (res.earnedPoints ?? 0) > 0
+                                  ? "bg-amber-500/15 text-amber-300"
+                                  : "bg-rose-500/15 text-rose-300"
                             }`}
                           >
-                            <span>
-                              <strong className="mr-2 font-mono">{opt.key}.</strong>
-                              {opt.text}
-                            </span>
-                            <span className="shrink-0 font-mono text-[11px]">
-                              {isBest ? `Kunci (${pts}pt)` : q.subtest === "TKP" ? `${pts}pt` : ""}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                            {res.isPerfect ? (
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                            ) : (
+                              <XCircle className="h-3.5 w-3.5" />
+                            )}
+                            +{res.earnedPoints ?? 0} / {res.maxPoints ?? 5} Poin
+                          </span>
+                        </div>
 
-                  <div className="mt-5">
-                    <RichExplanationCard
-                      subtest={q.subtest}
-                      orderNumber={q.order_number}
-                      bestKey={res.bestKey}
-                      answerKey={res.answerKey}
-                      explanation={res.explanation}
-                      onZoomImage={setZoomImage}
-                    />
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
+                        {q.image_url && (
+                          <div className="mt-4 rounded-xl border border-white/[0.08] bg-[#090C14] p-3">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={q.image_url}
+                              alt={`Soal Drilling #${q.order_number}`}
+                              onClick={() =>
+                                setZoomImage({
+                                  src: q.image_url!,
+                                  alt: `Ilustrasi Soal #${q.order_number}`,
+                                })
+                              }
+                              className="mx-auto max-h-56 w-full cursor-zoom-in rounded-lg object-contain"
+                            />
+                          </div>
+                        )}
+
+                        <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-[#EFEFF6]">
+                          {q.question_text}
+                        </p>
+
+                        {q.options.some((o) => Boolean(o.image_url)) ? (
+                          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+                            {q.options.map((opt) => {
+                              const isBest = opt.key === res.bestKey;
+                              const isPick = opt.key === res.selectedKey;
+                              return (
+                                <div
+                                  key={opt.key}
+                                  className={`rounded-xl border p-2 ${
+                                    isBest
+                                      ? "border-emerald-500/60 bg-emerald-500/10"
+                                      : isPick
+                                        ? "border-rose-500/60 bg-rose-500/10"
+                                        : "border-white/[0.08] bg-[#0B0E16]"
+                                  }`}
+                                >
+                                  <div className="mb-1 flex items-center justify-between text-[10px] font-bold">
+                                    <span className="text-white">{opt.key}</span>
+                                    {isBest && <span className="text-emerald-300">Kunci</span>}
+                                    {isPick && !isBest && <span className="text-rose-300">Pilihanmu</span>}
+                                  </div>
+                                  {opt.image_url && (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                      src={opt.image_url}
+                                      alt={`Opsi ${opt.key}`}
+                                      onClick={() =>
+                                        setZoomImage({
+                                          src: opt.image_url!,
+                                          alt: `Opsi ${opt.key} — Soal #${q.order_number}`,
+                                        })
+                                      }
+                                      className="aspect-square w-full cursor-zoom-in rounded object-contain"
+                                    />
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <div className="mt-4 space-y-1.5 text-xs sm:text-sm">
+                            {q.options.map((opt) => {
+                              const pts = res.answerKey?.[opt.key] ?? 0;
+                              const isBest = opt.key === res.bestKey;
+                              const isPick = opt.key === res.selectedKey;
+                              return (
+                                <div
+                                  key={opt.key}
+                                  className={`flex items-start justify-between gap-2 rounded-xl border px-3 py-2 ${
+                                    isBest
+                                      ? "border-emerald-500/50 bg-emerald-500/10 text-white"
+                                      : isPick
+                                        ? "border-rose-500/45 bg-rose-500/10 text-rose-100"
+                                        : "border-white/[0.07] bg-white/[0.015] text-[#A4A4B4]"
+                                  }`}
+                                >
+                                  <span>
+                                    <strong className="mr-2 font-mono">{opt.key}.</strong>
+                                    {opt.text}
+                                  </span>
+                                  <span className="shrink-0 font-mono text-[11px]">
+                                    {isBest ? `Kunci (${pts}pt)` : q.subtest === "TKP" ? `${pts}pt` : ""}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        <div className="mt-5">
+                          <RichExplanationCard
+                            subtest={q.subtest}
+                            orderNumber={q.order_number}
+                            bestKey={res.bestKey}
+                            answerKey={res.answerKey}
+                            explanation={res.explanation}
+                            onZoomImage={setZoomImage}
+                          />
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {zoomImage && (
           <div
@@ -859,11 +909,15 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
           const picked = Boolean(selectedMap[q.id]);
           let cls = "border-white/[0.08] bg-[#121215] text-[#7E7E8E]";
           if (chk) {
-            cls = chk.isPerfect
-              ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-300"
-              : chk.earnedPoints > 0
-                ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
-                : "border-rose-500/50 bg-rose-500/15 text-rose-300";
+            if (!chk.explanationUnlocked) {
+              cls = "border-[#00D2FF]/45 bg-[#00D2FF]/15 text-[#7DE2FF]";
+            } else {
+              cls = chk.isPerfect
+                ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-300"
+                : (chk.earnedPoints ?? 0) > 0
+                  ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
+                  : "border-rose-500/50 bg-rose-500/15 text-rose-300";
+            }
           } else if (picked) {
             cls = "border-[#00D2FF]/45 bg-[#00D2FF]/15 text-[#7DE2FF]";
           }
@@ -934,9 +988,9 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {currentQuestion.options.map((opt) => {
               const isSelected = currentSelected === opt.key;
-              const isBest = currentChecked?.bestKey === opt.key;
+              const isBest = currentChecked?.explanationUnlocked ? currentChecked.bestKey === opt.key : false;
               const isWrongPick =
-                Boolean(currentChecked) && isSelected && !currentChecked?.isPerfect;
+                Boolean(currentChecked?.explanationUnlocked) && isSelected && !currentChecked?.isPerfect;
 
               let cardCls = isLight
                 ? "border-slate-200 bg-white hover:border-sky-300"
@@ -1006,10 +1060,12 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
           <div className="mt-6 space-y-2.5">
             {currentQuestion.options.map((opt) => {
               const isSelected = currentSelected === opt.key;
-              const isBest = currentChecked?.bestKey === opt.key;
+              const isBest = currentChecked?.explanationUnlocked ? currentChecked.bestKey === opt.key : false;
               const isWrongPick =
-                Boolean(currentChecked) && isSelected && !currentChecked?.isPerfect;
-              const pts = currentChecked?.answerKey?.[opt.key];
+                Boolean(currentChecked?.explanationUnlocked) && isSelected && !currentChecked?.isPerfect;
+              const pts = currentChecked?.explanationUnlocked
+                ? currentChecked.answerKey?.[opt.key]
+                : undefined;
 
               let rowCls = isLight
                 ? "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
@@ -1057,51 +1113,62 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
         {/* Instant Mode Result & RichExplanationCard */}
         {mode === "instant" && currentChecked && (
           <div className="mt-6 space-y-4">
-            <div
-              className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3 text-xs font-semibold sm:text-sm ${
-                currentChecked.isPerfect
-                  ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-300"
-                  : currentChecked.earnedPoints > 0
-                    ? "border-amber-500/40 bg-amber-500/12 text-amber-200"
-                    : "border-rose-500/40 bg-rose-500/12 text-rose-200"
-              }`}
-            >
-              <span className="inline-flex items-center gap-2">
-                {currentChecked.isPerfect ? (
-                  <CheckCircle2 className="h-4 w-4" />
-                ) : (
-                  <XCircle className="h-4 w-4" />
-                )}
-                {currentChecked.isPerfect
-                  ? "Mantap! Pilihanmu meraih poin maksimal!"
-                  : currentQuestion.subtest === "TKP"
-                    ? `Pilihanmu meraih +${currentChecked.earnedPoints} poin (bisa ditingkatkan ke 5 poin!).`
-                    : "Belum tepat — pelajari cara jawab cepatnya agar tidak terkecoh lagi!"}
-              </span>
-              <span className="font-mono">
-                +{currentChecked.earnedPoints} / {currentChecked.maxPoints} Poin
-              </span>
-            </div>
+            {currentChecked.explanationUnlocked &&
+            currentChecked.explanation &&
+            currentChecked.bestKey &&
+            currentChecked.answerKey ? (
+              <>
+                <div
+                  className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3 text-xs font-semibold sm:text-sm ${
+                    currentChecked.isPerfect
+                      ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-300"
+                      : (currentChecked.earnedPoints ?? 0) > 0
+                        ? "border-amber-500/40 bg-amber-500/12 text-amber-200"
+                        : "border-rose-500/40 bg-rose-500/12 text-rose-200"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    {currentChecked.isPerfect ? (
+                      <CheckCircle2 className="h-4 w-4" />
+                    ) : (
+                      <XCircle className="h-4 w-4" />
+                    )}
+                    {currentChecked.isPerfect
+                      ? "Mantap! Pilihanmu meraih poin maksimal!"
+                      : currentQuestion.subtest === "TKP"
+                        ? `Pilihanmu meraih +${currentChecked.earnedPoints ?? 0} poin (bisa ditingkatkan ke 5 poin!).`
+                        : "Belum tepat — pelajari cara jawab cepatnya agar tidak terkecoh lagi!"}
+                    {currentChecked.isFreeBonus && (
+                      <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
+                        Bonus Gratis HOTS #01
+                      </span>
+                    )}
+                  </span>
+                  <span className="font-mono">
+                    +{currentChecked.earnedPoints ?? 0} / {currentChecked.maxPoints ?? 5} Poin
+                  </span>
+                </div>
 
-            {currentChecked.explanation && currentChecked.bestKey && currentChecked.answerKey ? (
-              <RichExplanationCard
-                subtest={currentQuestion.subtest}
-                orderNumber={currentQuestion.order_number}
-                bestKey={currentChecked.bestKey}
-                answerKey={currentChecked.answerKey}
-                explanation={currentChecked.explanation}
-                onZoomImage={setZoomImage}
-              />
+                <RichExplanationCard
+                  subtest={currentQuestion.subtest}
+                  orderNumber={currentQuestion.order_number}
+                  bestKey={currentChecked.bestKey}
+                  answerKey={currentChecked.answerKey}
+                  explanation={currentChecked.explanation}
+                  onZoomImage={setZoomImage}
+                />
+              </>
             ) : (
               <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#00D2FF]/25 bg-[#0B101A] p-4 sm:flex-row sm:items-center">
                 <div className="flex items-start gap-2.5 text-xs leading-relaxed text-[#B4C2D8]">
                   <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#00D2FF]" />
                   <span>
                     <strong className="text-white">
-                      Cara Jawab Cepat, Diagram Visual &amp; Video YouTube
+                      Jawaban dicatat untuk skor akurasi akhir!
                     </strong>{" "}
-                    tersedia untuk Akun Akses Penuh. Lanjutkan soal berikutnya untuk menguji
-                    akurasi totalmu!
+                    Soal ini berasal dari Paket #02–#10 (pembahasan gratis tersedia di Paket HOTS
+                    #01). Aktifkan Akses Penuh untuk langsung melihat kunci, Cara Jawab Cepat,
+                    Diagram Visual &amp; Video YouTube di seluruh 1.100 soal.
                   </span>
                 </div>
                 <Link

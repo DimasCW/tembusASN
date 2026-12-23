@@ -31,16 +31,16 @@ export function FinalCtaAndFooter() {
                 kamu sebenarnya
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-[#A4A4B4] sm:text-base">
-                Coba Paket #01 (110 soal SKD Super HOTS) gratis sekarang. Cukup masuk dalam 10
-                detik, rasakan tekanan timer 100 menit, dan lihat langsung peta skor TWK, TIU,
-                serta TKP-mu.
+                Kerjakan seluruh 10 Paket SKD Super HOTS (1.100 soal) + Mode Drilling gratis
+                sekarang — lengkap dengan kunci jawaban, Cara Jawab Cepat &amp; pembahasan penuh
+                gratis di Paket Super HOTS #01 (2026).
               </p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link
                   href="/login?mode=register"
                   className="btn-glow inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-6 py-3.5 text-sm font-semibold text-[#06090F] transition-all hover:brightness-110 sm:w-auto"
                 >
-                  Mulai Uji Nyali Gratis — Paket #01
+                  Mulai Semua Paket Gratis Sekarang
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
@@ -53,11 +53,11 @@ export function FinalCtaAndFooter() {
               <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-[#848494]">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                  100% gratis untuk Paket #01
+                  10 Paket (1.100 Soal) + Drilling Gratis
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#00D2FF]" />
-                  Tanpa kartu kredit
+                  Gratis Pembahasan Penuh di HOTS #01
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#A78BFA]" />

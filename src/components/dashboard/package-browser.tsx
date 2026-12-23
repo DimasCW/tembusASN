@@ -14,6 +14,7 @@ import {
   Search,
   SlidersHorizontal,
 } from "lucide-react";
+import { hasFreeExplanationAccess } from "@/lib/config";
 import type { DashboardPackageItem } from "@/lib/dashboard/get-dashboard-context";
 
 interface PackageBrowserProps {
@@ -56,8 +57,8 @@ export function PackageBrowser({
     return packages.filter((pkg) => {
       if (selectedYear !== "all" && pkg.edition_year !== selectedYear) return false;
       if (selectedCategory !== "all" && pkg.category !== selectedCategory) return false;
-      if (accessFilter === "free" && !pkg.is_free) return false;
-      if (accessFilter === "locked" && pkg.is_free) return false;
+      if (accessFilter === "free" && !hasFreeExplanationAccess(pkg.slug)) return false;
+      if (accessFilter === "locked" && hasFreeExplanationAccess(pkg.slug)) return false;
       if (q) {
         const haystack = `${pkg.title} ${pkg.description} ${pkg.category} ${pkg.edition_year}`.toLowerCase();
         if (!haystack.includes(q)) return false;
@@ -120,8 +121,8 @@ export function PackageBrowser({
             <div className="inline-flex rounded-xl border border-white/[0.08] bg-[#0B0B0E] p-1 text-xs">
               {[
                 { id: "all", label: "Semua" },
-                { id: "free", label: "Gratis" },
-                { id: "locked", label: "Lanjutan" },
+                { id: "free", label: "+ Pembahasan Gratis" },
+                { id: "locked", label: "Soal Gratis" },
               ].map((opt) => (
                 <button
                   key={opt.id}
@@ -264,6 +265,7 @@ export function PackageBrowser({
           <div className="divide-y divide-white/[0.06]">
             {visiblePackages.map((pkg) => {
               const canAccess = pkg.is_free || isPremium;
+              const freeExplain = hasFreeExplanationAccess(pkg.slug);
               return (
                 <div
                   key={pkg.id}
@@ -273,12 +275,18 @@ export function PackageBrowser({
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
-                          pkg.is_free
+                          freeExplain
                             ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
-                            : "border-white/[0.1] bg-white/[0.04] text-[#B4B4C2]"
+                            : pkg.is_free
+                              ? "border-[#00D2FF]/30 bg-[#00D2FF]/10 text-[#7DE2FF]"
+                              : "border-white/[0.1] bg-white/[0.04] text-[#B4B4C2]"
                         }`}
                       >
-                        {pkg.is_free ? "Gratis" : "Lanjutan"}
+                        {freeExplain
+                          ? "Gratis + Pembahasan"
+                          : pkg.is_free
+                            ? "Soal Gratis"
+                            : "Lanjutan"}
                       </span>
                       <h3 className="text-sm font-semibold text-white">{pkg.title}</h3>
                     </div>
@@ -333,12 +341,13 @@ export function PackageBrowser({
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {visiblePackages.map((pkg) => {
             const canAccess = pkg.is_free || isPremium;
+            const freeExplain = hasFreeExplanationAccess(pkg.slug);
             return (
               <div
                 key={pkg.id}
                 className={`glass-card flex flex-col justify-between rounded-2xl p-5 ${
-                  pkg.is_free && !isPremium
-                    ? "border-[#00D2FF]/30 bg-gradient-to-b from-[#141820] to-[#121215]"
+                  freeExplain && !isPremium
+                    ? "border-emerald-500/30 bg-gradient-to-b from-[#111D1B] to-[#121215]"
                     : ""
                 }`}
               >
@@ -347,12 +356,18 @@ export function PackageBrowser({
                     <div className="flex items-center gap-2">
                       <span
                         className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
-                          pkg.is_free
+                          freeExplain
                             ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
-                            : "border-white/[0.1] bg-white/[0.04] text-[#B4B4C2]"
+                            : pkg.is_free
+                              ? "border-[#00D2FF]/30 bg-[#00D2FF]/10 text-[#7DE2FF]"
+                              : "border-white/[0.1] bg-white/[0.04] text-[#B4B4C2]"
                         }`}
                       >
-                        {pkg.is_free ? "Tersedia Gratis" : "Paket Lanjutan"}
+                        {freeExplain
+                          ? "Gratis + Pembahasan"
+                          : pkg.is_free
+                            ? "Soal Gratis"
+                            : "Paket Lanjutan"}
                       </span>
                       <span className="rounded-md border border-[#00D2FF]/20 bg-[#00D2FF]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#7DE2FF]">
                         CPNS {pkg.edition_year}
@@ -380,10 +395,10 @@ export function PackageBrowser({
 
                 <div className="mt-5 flex items-center justify-between border-t border-white/[0.07] pt-4">
                   <span className="text-[11px] text-[#7A7A88]">
-                    {isPremium
-                      ? "Termasuk kunci & pembahasan"
+                    {isPremium || freeExplain
+                      ? "Termasuk kunci & pembahasan lengkap"
                       : pkg.is_free
-                        ? "Skor & Passing Grade otomatis"
+                        ? "Soal gratis • Pembahasan Akses Penuh"
                         : "Tersedia dengan Akses Penuh"}
                   </span>
 

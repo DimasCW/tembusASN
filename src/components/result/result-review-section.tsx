@@ -33,11 +33,13 @@ export interface ReviewQuestionItem {
 interface ResultReviewSectionProps {
   totalQuestions: number;
   reviewQuestions: ReviewQuestionItem[] | null;
+  isFreePreviewBanner?: boolean;
 }
 
 export function ResultReviewSection({
   totalQuestions,
   reviewQuestions,
+  isFreePreviewBanner = false,
 }: ResultReviewSectionProps) {
   const [filter, setFilter] = useState<"ALL" | SubtestType | "IMPROVE">("ALL");
   const [zoomImage, setZoomImage] = useState<{ src: string; alt: string } | null>(null);
@@ -72,10 +74,11 @@ export function ResultReviewSection({
             Buka Kunci Jawaban &amp; Pembahasan Lengkap ({totalQuestions} Soal)
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#9A9AA6]">
-            Ingin melihat cara jawab cepat yang mudah diingat, konsep dari nol, diagram visual,
-            bedah jebakan opsi, pemetaan bobot poin 1–5 TKP, dan video YouTube per materi?
-            Aktifkan Akses Penuh untuk membuka pembahasan paket ini sekaligus seluruh paket &amp;
-            drilling 1.100 soal.
+            Seluruh 10 paket tryout bisa kamu kerjakan gratis, namun kunci jawaban &amp; pembahasan
+            paket ini khusus Akun Akses Penuh (pembahasan gratis tersedia di{" "}
+            <strong className="text-white">Paket Super HOTS #01 2026</strong>). Aktifkan Akses
+            Penuh untuk membuka Cara Jawab Cepat, 159 Diagram Visual, Bedah TKP 5→1 &amp; Video
+            YouTube di seluruh 1.100 soal!
           </p>
 
           <div className="mt-6 grid grid-cols-1 gap-3 text-left sm:grid-cols-2">
@@ -94,7 +97,7 @@ export function ResultReviewSection({
                 <span className="text-xs text-[#8C8C9A]">/ tahun</span>
               </div>
               <p className="mt-1 text-[11px] text-[#7E7E8C]">
-                Semua paket, drilling &amp; pembahasan aktif 365 hari via QRIS.
+                Buka seluruh 1.100 pembahasan &amp; Drilling Instan selama 365 hari.
               </p>
             </Link>
 
@@ -143,9 +146,37 @@ export function ResultReviewSection({
     );
   }
 
-  // AKUN PREMIUM: Kunci Jawaban & Pembahasan Super Rapi Terbuka 100%
+  // AKUN PREMIUM atau BONUS GRATIS HOTS #01: Kunci Jawaban & Pembahasan Terbuka 100%
   return (
     <section className="space-y-6">
+      {isFreePreviewBanner && (
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-emerald-500/[0.1] via-[#0F1724] to-[#00D2FF]/[0.08] p-4 sm:flex-row sm:items-center sm:p-5">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-400/35 bg-emerald-500/15 text-emerald-300">
+              <Sparkles className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                Bonus Pembahasan Gratis • Super HOTS #01 (2026)
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-[#D8E6F2] sm:text-sm">
+                Seluruh <strong className="text-white">110 kunci jawaban, Cara Jawab Cepat, Diagram Visual &amp; Video YouTube</strong>{" "}
+                pada paket ini terbuka gratis untukmu! Paket #02–#10 juga gratis dikerjakan, dan
+                pembahasannya bisa dibuka sekaligus lewat Akses Penuh mulai{" "}
+                <strong className="text-white">{formatRupiah(siteConfig.plans.yearly.price)}</strong>.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/pricing"
+            className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-xl border border-[#00D2FF]/45 bg-[#00D2FF]/15 px-4 py-2 text-xs font-bold text-[#7DE2FF] transition-all hover:bg-[#00D2FF]/25 hover:text-white sm:self-center"
+          >
+            Buka Paket #02–#10
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      )}
+
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h2 className="flex items-center gap-2 text-lg font-bold text-white">

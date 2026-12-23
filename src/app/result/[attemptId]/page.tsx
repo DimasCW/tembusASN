@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { getAuthenticatedSession } from "@/lib/auth/session";
+import { hasFreeExplanationAccess } from "@/lib/config";
 import { getAttemptById, getQuestionsForPackageId } from "@/lib/exam/attempt-store";
 import { calculateSkdScore } from "@/lib/exam/scoring";
 import type { OptionKey } from "@/lib/types/database";
@@ -56,8 +57,11 @@ export default async function ResultPage({ params }: ResultPageProps) {
   const maxTkp = questions.filter((q) => q.subtest === "TKP").length * 5;
   const maxTotal = maxTwk + maxTiu + maxTkp;
 
-  // KEAMANAN 100%: Hanya kirim data kunci & pembahasan ke browser jika akun Premium aktif
-  const reviewQuestions: ReviewQuestionItem[] | null = session.isPremium
+  // KEAMANAN 100%: Kirim kunci & pembahasan hanya jika akun Akses Penuh/Admin ATAU paket Super HOTS #01 (2026)
+  const isFreeExplanationPkg = hasFreeExplanationAccess(attempt.packageSlug);
+  const canViewExplanations = session.isPremium || session.role === "admin" || isFreeExplanationPkg;
+
+  const reviewQuestions: ReviewQuestionItem[] | null = canViewExplanations
     ? questions.map((q) => ({
         id: q.id,
         order_number: q.order_number,
@@ -294,10 +298,11 @@ export default async function ResultPage({ params }: ResultPageProps) {
           </div>
         </section>
 
-        {/* Kunci Jawaban & Pembahasan (Server-Side Paywall 100% untuk Gratis) */}
+        {/* Kunci Jawaban & Pembahasan (Gratis penuh di HOTS #01 2026; Server-Side Paywall di Paket #02–#10) */}
         <ResultReviewSection
           totalQuestions={questions.length}
           reviewQuestions={reviewQuestions}
+          isFreePreviewBanner={!session.isPremium && session.role !== "admin" && isFreeExplanationPkg}
         />
       </main>
     </div>

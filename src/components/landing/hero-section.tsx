@@ -249,7 +249,9 @@ export function HeroSection() {
             className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/[0.11] bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-[#D6D6E4] backdrop-blur-md"
           >
             <span className="flex h-2 w-2 rounded-full bg-[#00D2FF] shadow-[0_0_10px_#00D2FF]" />
-            <span>10 Paket SKD Super HOTS (1.100 Soal) • Paket #01 Bisa Kamu Coba Gratis</span>
+            <span>
+              Semua 10 Paket SKD Super HOTS (1.100 Soal) + Mode Drilling Gratis • HOTS #01 Lengkap Pembahasan!
+            </span>
           </motion.div>
 
           <motion.h1
@@ -291,7 +293,7 @@ export function HeroSection() {
               href="/login?mode=register"
               className="btn-glow inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-6 py-3.5 text-sm font-semibold text-[#06090F] transition-all hover:brightness-110 sm:w-auto"
             >
-              Uji Nyali di Paket #01 — Gratis
+              Mulai 10 Paket &amp; Drilling Gratis
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link

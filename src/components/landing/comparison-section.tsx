@@ -90,7 +90,7 @@ const comparisonRows: ComparisonRow[] = [
     aspect: "Akses Awal & Fleksibilitas",
     aspectSub: "Uji coba gratis & pemakaian jangka panjang",
     tembusAsn:
-      "Paket #01 Penuh (110 Soal · 100 Menit) Gratis 1 klik · Dashboard lintas edisi tanpa tier rumit",
+      "SEMUA 10 Paket (1.100 Soal) + Mode Drilling GRATIS dikerjakan · Bonus Pembahasan Penuh di HOTS #01 (2026)",
     alFaiz: {
       text: "Umumnya bundel kelas/program per periode seleksi",
       tone: "partial",
