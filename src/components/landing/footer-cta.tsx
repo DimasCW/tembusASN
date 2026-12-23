@@ -86,6 +86,9 @@ export function FinalCtaAndFooter() {
             <Link href="/#pembahasan" className="transition-colors hover:text-white">
               Pembahasan
             </Link>
+            <Link href="/#perbandingan" className="transition-colors hover:text-white">
+              Perbandingan
+            </Link>
             <Link href="/#faq" className="transition-colors hover:text-white">
               FAQ
             </Link>

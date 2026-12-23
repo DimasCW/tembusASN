@@ -8,7 +8,7 @@ import { BrandLogo } from "@/components/ui/brand-logo";
 const navLinks = [
   { label: "Simulasi CAT", href: "/#simulasi" },
   { label: "Keunggulan", href: "/#fitur" },
-  { label: "Pembahasan", href: "/#pembahasan" },
+  { label: "Perbandingan", href: "/#perbandingan" },
   { label: "FAQ", href: "/#faq" },
 ];
 
