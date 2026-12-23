@@ -42,7 +42,7 @@ const pricingCards = [
       { label: "Full kunci jawaban & pembahasan lengkap semua soal", included: true },
       { label: "Rincian bobot poin 1–5 untuk seluruh opsi TKP", included: true },
       { label: "Analisis kelemahan topik & Ranking Nasional", included: true },
-      { label: "Masa aktif penuh selama 365 hari (bayar via QRIS)", included: true },
+      { label: "Masa aktif penuh selama 365 hari (Transfer BRI / BNI)", included: true },
     ],
   },
   {
@@ -59,7 +59,7 @@ const pricingCards = [
       { label: "Akses penuh seluruh paket lintas periode CPNS", included: true },
       { label: "Full kunci jawaban, rumus cepat TIU & bobot TKP 1–5", included: true },
       { label: "Gratis seluruh update paket Tryout SKD baru", included: true },
-      { label: "Aktif selamanya — cukup bayar sekali via QRIS", included: true },
+      { label: "Aktif selamanya — cukup bayar sekali (Transfer BRI / BNI)", included: true },
     ],
   },
 ];

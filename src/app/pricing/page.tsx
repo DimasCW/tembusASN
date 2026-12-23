@@ -19,7 +19,7 @@ const faqs = [
   },
   {
     q: "Bagaimana cara pembayarannya dan berapa lama aktifnya?",
-    a: "Pembayaran dilakukan lewat QRIS (mendukung DANA, OVO, GoPay, ShopeePay, BCA Mobile, Livin', BRImo, dll.). Setelah scan berhasil, status Akses Penuh aktif secara otomatis dalam hitungan detik.",
+    a: "Pembayaran dilakukan melalui Transfer Bank ke rekening BRI atau BNI a.n. DIMAS CHANDRA WINATA, lalu kirim bukti transfer ke WhatsApp Admin (0813-7175-8592). Setelah diverifikasi, Akses Penuh langsung aktif di akunmu.",
   },
 ];
 

@@ -42,6 +42,24 @@ export const siteConfig = {
     },
   },
 
+  /** Rekening Transfer Manual & Konfirmasi WhatsApp Admin */
+  manualPayment: {
+    whatsappNumber: "6281371758592",
+    whatsappDisplay: "0813-7175-8592",
+    bankAccounts: [
+      {
+        bank: "BRI",
+        accountNumber: "785401013476533",
+        accountHolder: "DIMAS CHANDRA WINATA",
+      },
+      {
+        bank: "BNI",
+        accountNumber: "2121472597",
+        accountHolder: "DIMAS CHANDRA WINATA",
+      },
+    ],
+  },
+
   /** Standar default SKD CPNS BKN */
   skdDefaults: {
     totalQuestions: 110,

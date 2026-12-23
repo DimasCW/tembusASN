@@ -1,21 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  Building2,
+  Check,
   CheckCircle2,
   Clock,
   Copy,
-  Check,
   ExternalLink,
-  Loader2,
-  QrCode,
+  MessageCircle,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
-import { formatRupiah } from "@/lib/config";
+import { formatRupiah, siteConfig } from "@/lib/config";
 import type { PaidPlanId } from "@/lib/payment";
 
 interface CheckoutWorkspaceProps {
@@ -30,47 +29,6 @@ interface CheckoutWorkspaceProps {
   userEmail: string;
 }
 
-/** Menghasilkan matriks pola QR deterministik bersih untuk visual simulasi QRIS lokal */
-function buildMockQrMatrix(seed: string): boolean[][] {
-  const size = 21;
-  const grid: boolean[][] = Array.from({ length: size }, () =>
-    Array.from({ length: size }, () => false)
-  );
-
-  const drawFinder = (r0: number, c0: number) => {
-    for (let r = 0; r < 7; r++) {
-      for (let c = 0; c < 7; c++) {
-        const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
-        const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-        grid[r0 + r][c0 + c] = isBorder || isCenter;
-      }
-    }
-  };
-
-  drawFinder(0, 0);
-  drawFinder(0, size - 7);
-  drawFinder(size - 7, 0);
-
-  let hash = 2166136261;
-  for (let i = 0; i < seed.length; i++) {
-    hash ^= seed.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      const inFinder =
-        (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8);
-      if (inFinder) continue;
-      hash ^= (r * 31 + c * 17) & 0xff;
-      hash = Math.imul(hash, 16777619);
-      grid[r][c] = (hash & 1) === 1;
-    }
-  }
-
-  return grid;
-}
-
 export function CheckoutWorkspace({
   orderId,
   provider,
@@ -78,34 +36,26 @@ export function CheckoutWorkspace({
   amount,
   initialStatus,
   paymentUrl,
-  qrString,
   expiresAt,
   userEmail,
 }: CheckoutWorkspaceProps) {
   const router = useRouter();
   const [status, setStatus] = useState(initialStatus);
-  const [copied, setCopied] = useState(false);
-  const [simulating, setSimulating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState<number>(() =>
     Math.max(0, Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000))
   );
 
-  const qrMatrix = useMemo(
-    () => buildMockQrMatrix(qrString ?? orderId),
-    [qrString, orderId]
-  );
-
-  // Countdown batas bayar
+  // Countdown batas bayar (hanya untuk mode Mayar)
   useEffect(() => {
-    if (status !== "pending") return;
+    if (status !== "pending" || provider !== "mayar") return;
     const id = window.setInterval(() => {
       setSecondsLeft(
         Math.max(0, Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000))
       );
     }, 1000);
     return () => window.clearInterval(id);
-  }, [expiresAt, status]);
+  }, [expiresAt, provider, status]);
 
   // Auto-polling status pembayaran tiap 3 detik saat pending
   useEffect(() => {
@@ -129,36 +79,15 @@ export function CheckoutWorkspace({
     return () => window.clearInterval(poll);
   }, [orderId, router, status]);
 
-  async function handleCopyOrder() {
+  async function handleCopy(key: string, value: string) {
     try {
-      await navigator.clipboard.writeText(orderId);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      setTimeout(() => {
+        setCopiedKey((prev) => (prev === key ? null : prev));
+      }, 1800);
     } catch {
       // ignore
-    }
-  }
-
-  async function handleSimulatePay() {
-    setSimulating(true);
-    setError(null);
-    try {
-      const res = await fetch(
-        `/api/checkout/${encodeURIComponent(orderId)}/simulate-pay`,
-        { method: "POST" }
-      );
-      const data = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) {
-        setError(data.error ?? "Gagal memproses simulasi pembayaran.");
-        setSimulating(false);
-        return;
-      }
-      setStatus("paid");
-      setSimulating(false);
-      router.refresh();
-    } catch {
-      setError("Koneksi gagal. Silakan coba lagi.");
-      setSimulating(false);
     }
   }
 
@@ -166,6 +95,18 @@ export function CheckoutWorkspace({
   const secs = String(secondsLeft % 60).padStart(2, "0");
   const planTitle =
     planPurchased === "lifetime" ? "Akses Penuh Selamanya" : "Akses Penuh 1 Tahun";
+
+  const waMessage = [
+    `Halo Admin ${siteConfig.name}, saya sudah transfer pembayaran:`,
+    `• No. Invoice: ${orderId}`,
+    `• Email Akun: ${userEmail}`,
+    `• Paket: ${planTitle} (${formatRupiah(amount)})`,
+    `• Tujuan Transfer: BRI / BNI a.n. DIMAS CHANDRA WINATA`,
+    ``,
+    `Berikut saya lampirkan bukti transfernya. Mohon bantu diaktifkan ya, terima kasih!`,
+  ].join("\n");
+
+  const waHref = `https://wa.me/${siteConfig.manualPayment.whatsappNumber}?text=${encodeURIComponent(waMessage)}`;
 
   if (status === "paid") {
     return (
@@ -175,7 +116,7 @@ export function CheckoutWorkspace({
         </div>
 
         <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
-          Pembayaran QRIS Terverifikasi
+          Pembayaran Terverifikasi
         </span>
 
         <h1 className="mt-3 text-2xl font-bold text-white sm:text-3xl">
@@ -209,84 +150,29 @@ export function CheckoutWorkspace({
 
   return (
     <div className="mx-auto grid max-w-4xl grid-cols-1 gap-6 lg:grid-cols-12">
-      {/* Left: QRIS Scan Panel */}
+      {/* Left: Bank Transfer / Payment Panel */}
       <div className="rounded-2xl border border-white/[0.1] bg-[#121215] p-6 sm:p-7 lg:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-4">
           <div className="flex items-center gap-2">
-            <QrCode className="h-5 w-5 text-[#00D2FF]" />
-            <h1 className="text-base font-bold text-white">Pembayaran QRIS Instan</h1>
+            <Building2 className="h-5 w-5 text-[#00D2FF]" />
+            <h1 className="text-base font-bold text-white">
+              {provider === "mayar" ? "Pembayaran QRIS Instan" : "Pembayaran Transfer Bank"}
+            </h1>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-xs font-semibold text-amber-300">
-            <Clock className="h-3.5 w-3.5" />
-            {mins}:{secs}
-          </span>
+          {provider === "mayar" ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-xs font-semibold text-amber-300">
+              <Clock className="h-3.5 w-3.5" />
+              {mins}:{secs}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00D2FF]/30 bg-[#00D2FF]/10 px-2.5 py-1 text-xs font-semibold text-[#7DE2FF]">
+              BRI &amp; BNI
+            </span>
+          )}
         </div>
 
-        <div className="mt-6 flex flex-col items-center">
-          {provider === "mock" ? (
-            <>
-              <div className="rounded-2xl bg-white p-4 shadow-[0_20px_50px_-15px_rgba(0,210,255,0.25)]">
-                <div className="mb-2 flex items-center justify-between border-b border-slate-200 pb-1.5 text-[10px] font-extrabold tracking-wider text-slate-800">
-                  <span>QRIS</span>
-                  <span className="text-sky-600">{formatRupiah(amount)}</span>
-                </div>
-                <svg
-                  viewBox="0 0 21 21"
-                  className="h-48 w-48 sm:h-52 sm:w-52"
-                  shapeRendering="crispEdges"
-                  aria-label="Kode QRIS Simulasi"
-                >
-                  <rect width="21" height="21" fill="#ffffff" />
-                  {qrMatrix.map((row, rIdx) =>
-                    row.map((filled, cIdx) =>
-                      filled ? (
-                        <rect
-                          key={`${rIdx}-${cIdx}`}
-                          x={cIdx}
-                          y={rIdx}
-                          width="1"
-                          height="1"
-                          fill="#0A0A0C"
-                        />
-                      ) : null
-                    )
-                  )}
-                </svg>
-              </div>
-
-              <p className="mt-4 text-center text-xs text-[#9A9AA6]">
-                Scan menggunakan GoPay, OVO, DANA, ShopeePay, BCA Mobile, Livin&apos;, BRImo,
-                atau m-banking lainnya.
-              </p>
-
-              {/* Tombol Simulasi Khusus Mode Dev Lokal */}
-              <div className="mt-5 w-full rounded-xl border border-amber-500/30 bg-amber-500/[0.07] p-4 text-center">
-                <p className="text-[11px] font-medium text-amber-200">
-                  Mode Simulasi QRIS aktif (<code>PAYMENT_PROVIDER=mock</code>). Klik tombol
-                  di bawah untuk menguji aktivasi otomatis:
-                </p>
-                <button
-                  type="button"
-                  disabled={simulating}
-                  onClick={() => void handleSimulatePay()}
-                  className="btn-glow mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-4 py-2.5 text-xs font-semibold text-[#06090F] transition-all hover:brightness-110 disabled:opacity-60"
-                >
-                  {simulating ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Memverifikasi Pembayaran...
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="h-4 w-4" />
-                      Simulasikan Scan &amp; Bayar QRIS Sukses
-                    </>
-                  )}
-                </button>
-                {error && <p className="mt-2 text-xs text-rose-300">{error}</p>}
-              </div>
-            </>
-          ) : (
+        <div className="mt-5">
+          {provider === "mayar" ? (
             <div className="w-full rounded-2xl border border-white/[0.08] bg-[#0B0B0E] p-6 text-center">
               <p className="text-sm font-medium text-white">
                 Invoice QRIS Mayar siap dibayar
@@ -305,13 +191,134 @@ export function CheckoutWorkspace({
                 <ExternalLink className="h-4 w-4" />
               </a>
             </div>
+          ) : (
+            <div className="space-y-4">
+              {/* Total Nominal Transfer */}
+              <div className="flex items-center justify-between rounded-xl border border-[#00D2FF]/25 bg-[#00D2FF]/[0.06] px-4 py-3.5">
+                <div>
+                  <p className="text-[11px] font-medium text-[#9A9AA6]">
+                    Total Nominal Transfer
+                  </p>
+                  <p className="mt-0.5 font-mono text-2xl font-extrabold text-[#00D2FF]">
+                    {formatRupiah(amount)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleCopy("amount", String(amount))}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:border-[#00D2FF]/50 hover:bg-white/[0.1]"
+                >
+                  {copiedKey === "amount" ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      Tersalin
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5 text-[#9A9AA6]" />
+                      Salin Nominal
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* Daftar Rekening Bank (BRI & BNI) */}
+              <div className="space-y-3">
+                <p className="text-xs font-medium text-[#B4B4C2]">
+                  Transfer ke salah satu rekening resmi berikut:
+                </p>
+
+                {siteConfig.manualPayment.bankAccounts.map((acc) => {
+                  const key = `bank-${acc.bank}`;
+                  const isCopied = copiedKey === key;
+                  return (
+                    <div
+                      key={acc.bank}
+                      className="flex flex-col justify-between gap-3 rounded-xl border border-white/[0.09] bg-[#0B0B0E] p-4 sm:flex-row sm:items-center"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex rounded-md border border-[#00D2FF]/35 bg-[#00D2FF]/12 px-2 py-0.5 text-[11px] font-bold tracking-wider text-[#7DE2FF]">
+                            {acc.bank}
+                          </span>
+                          <span className="text-[11px] text-[#8C8C9A]">
+                            a.n. {acc.accountHolder}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 font-mono text-lg font-bold tracking-wide text-white">
+                          {acc.accountNumber}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => void handleCopy(key, acc.accountNumber)}
+                        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.05] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:border-[#00D2FF]/50 hover:bg-white/[0.1]"
+                      >
+                        {isCopied ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-emerald-400" />
+                            Rekening Tersalin
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5 text-[#9A9AA6]" />
+                            Salin No. Rek
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Langkah Konfirmasi WhatsApp */}
+              <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-4">
+                <p className="text-xs font-semibold text-emerald-200">
+                  Langkah Aktivasi Cepat:
+                </p>
+                <ol className="mt-2 list-decimal space-y-1 pl-4 text-xs leading-relaxed text-[#B4B4C2]">
+                  <li>
+                    Transfer <strong className="text-white">{formatRupiah(amount)}</strong> ke
+                    rekening <strong className="text-white">BRI</strong> atau{" "}
+                    <strong className="text-white">BNI</strong> di atas.
+                  </li>
+                  <li>
+                    Klik tombol <strong className="text-white">Konfirmasi via WhatsApp</strong>{" "}
+                    di bawah dan kirimkan bukti transfermu.
+                  </li>
+                  <li>
+                    Admin langsung mengaktifkan paketmu — halaman ini otomatis terbuka begitu
+                    terverifikasi.
+                  </li>
+                </ol>
+
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-[#05180E] shadow-[0_8px_30px_-6px_rgba(16,185,129,0.55)] transition-all hover:bg-emerald-400"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Konfirmasi Pembayaran via WhatsApp
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+
+                <p className="mt-2.5 text-center text-[11px] text-[#9A9AA6]">
+                  WhatsApp Admin:{" "}
+                  <span className="font-mono font-semibold text-white">
+                    {siteConfig.manualPayment.whatsappDisplay}
+                  </span>
+                </p>
+              </div>
+            </div>
           )}
         </div>
 
         {/* Live Polling Indicator */}
-        <div className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-white/[0.06] bg-[#0B0B0E] px-4 py-2.5 text-xs text-[#9A9AA6]">
+        <div className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-white/[0.06] bg-[#0B0B0E] px-4 py-2.5 text-xs text-[#9A9AA6]">
           <span className="h-2 w-2 animate-pulse rounded-full bg-[#00D2FF]" />
-          <span>Menunggu konfirmasi otomatis (cek status tiap 3 detik)...</span>
+          <span>Menunggu konfirmasi admin (status diperbarui otomatis)...</span>
         </div>
       </div>
 
@@ -324,11 +331,11 @@ export function CheckoutWorkspace({
               <span className="text-[#8C8C9A]">Nomor Invoice</span>
               <button
                 type="button"
-                onClick={() => void handleCopyOrder()}
+                onClick={() => void handleCopy("orderId", orderId)}
                 className="inline-flex items-center gap-1.5 font-mono font-semibold text-white hover:text-[#7DE2FF]"
               >
                 {orderId}
-                {copied ? (
+                {copiedKey === "orderId" ? (
                   <Check className="h-3.5 w-3.5 text-emerald-400" />
                 ) : (
                   <Copy className="h-3.5 w-3.5 text-[#7A7A88]" />
@@ -360,7 +367,7 @@ export function CheckoutWorkspace({
           <div className="mt-6 rounded-xl border border-white/[0.07] bg-[#0B0B0E] p-4 text-[11px] leading-relaxed text-[#9A9AA6]">
             <div className="flex items-center gap-1.5 font-semibold text-white">
               <ShieldCheck className="h-4 w-4 text-emerald-400" />
-              Yang langsung terbuka otomatis:
+              Yang langsung terbuka setelah aktif:
             </div>
             <ul className="mt-2 list-disc space-y-1 pl-4">
               <li>Seluruh paket Tryout SKD lintas edisi (2025, 2026, 2027+)</li>
