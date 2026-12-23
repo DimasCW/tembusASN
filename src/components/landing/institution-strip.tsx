@@ -56,17 +56,17 @@ export function InstitutionStrip() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.4 }}
             transition={{ duration: 0.45 }}
-            className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
+            className="mt-5 flex flex-wrap items-center justify-center gap-2.5"
           >
             {targetInstitutions.map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.name}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-white/[0.04] bg-white/[0.015] px-3 py-2.5 text-[#7C7C8B] opacity-80 transition-all hover:border-white/[0.1] hover:text-[#D2D2DC] hover:opacity-100"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.05] bg-white/[0.015] px-4 py-2.5 text-[#7C7C8B] opacity-80 transition-all hover:border-white/[0.12] hover:text-[#D2D2DC] hover:opacity-100"
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate text-xs font-medium">{item.name}</span>
+                  <span className="whitespace-nowrap text-xs font-medium">{item.name}</span>
                 </div>
               );
             })}
