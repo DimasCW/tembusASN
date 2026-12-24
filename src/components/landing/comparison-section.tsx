@@ -69,10 +69,28 @@ const comparisonRows: ComparisonRow[] = [
     },
   },
   {
-    aspect: "Kenyamanan UI CAT",
+    aspect: "Program Akselerator Belajar",
+    aspectSub: "Drilling, hafalan & perbaikan salah otomatis",
+    tembusAsn:
+      "Lengkap: Mode Drilling 18 Topik, Bank Salah (Spaced Repetition 2× Tuntas), 48 Flashcard & Cheat Sheet, Roadmap 30 Hari, Radar Waktu & Resep 1-Klik",
+    alFaiz: {
+      text: "Latihan soal & pembahasan mengikuti jadwal kelas bimbel",
+      tone: "partial",
+    },
+    viracun: {
+      text: "Tryout & kelas bedah soal terjadwal",
+      tone: "partial",
+    },
+    others: {
+      text: "Latihan topik & statistik dasar (fitur lanjutan di tier mahal)",
+      tone: "partial",
+    },
+  },
+  {
+    aspect: "Kenyamanan UI & Alat Fokus",
     aspectSub: "Adaptasi tes asli & latihan malam",
     tembusAsn:
-      "Switch Mode Gelap ↔ Mode Terang CAT BKN, shortcut keyboard (A–E, ←/→, R) & auto-save anti-hilang",
+      "Mode Gelap ↔ Terang seluruh web, Scratchpad coretan, coret opsi, Pomodoro 25m + Audio Fokus, shortcut keyboard & auto-save anti-hilang",
     alFaiz: {
       text: "Tampilan web & ruang kelas standar",
       tone: "partial",
@@ -90,7 +108,7 @@ const comparisonRows: ComparisonRow[] = [
     aspect: "Akses Awal & Fleksibilitas",
     aspectSub: "Uji coba gratis & pemakaian jangka panjang",
     tembusAsn:
-      "Paket Pembuka 2026 & 2027 + Pembahasan Penuh GRATIS · 30 Paket (3.300 Soal) + Mode Drilling lintas edisi",
+      "Semua 30 Paket (3.300 Soal) GRATIS dikerjakan + semua fitur belajar terbuka gratis (pembahasan penuh gratis di HOTS #01 2026 & 2027)",
     alFaiz: {
       text: "Umumnya bundel kelas/program per periode seleksi",
       tone: "partial",
@@ -129,7 +147,7 @@ export function ComparisonSection() {
             </span>
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#9A9AA6] sm:text-base">
-            Setiap platform belajar punya kekuatan masing-masing. Berikut 5 perbandingan nyata agar
+            Setiap platform belajar punya kekuatan masing-masing. Berikut 6 perbandingan nyata agar
             kamu bisa memilih ruang latihan yang paling sesuai dengan gaya belajarmu.
           </p>
         </div>

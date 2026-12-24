@@ -7,25 +7,25 @@ import { ArrowRight, BarChart3, ClipboardCheck, UserCheck } from "lucide-react";
 const steps = [
   {
     step: "01",
-    title: "Masuk 1 Klik via Google atau Email",
+    title: "Daftar Instan via Google atau Email",
     description:
-      "Cukup 10 detik tanpa kartu kredit. Akunmu otomatis menyimpan seluruh jawaban, riwayat nilai, dan perkembangan skor lintas edisi CPNS.",
+      "Langsung aktif dalam 10 detik tanpa kartu kredit & tanpa menunggu email verifikasi. Progres Roadmap 30 Hari, Bank Salah, dan riwayat skor tersimpan rapi di akunmu.",
     icon: UserCheck,
     accent: "text-[#00D2FF] border-[#00D2FF]/25 bg-[#00D2FF]/10",
   },
   {
     step: "02",
-    title: "Uji Nyali di Paket #01 (110 Soal Gratis)",
+    title: "Uji Nyali 30 Paket Gratis atau Drilling Kilat",
     description:
-      "Rasakan langsung simulasi 100 menit berstandar BKN (30 TWK, 35 TIU termasuk 6 Figural opsi gambar, 45 TKP) dari HP maupun laptop.",
+      "Kerjakan simulasi 100 menit standar BKN (lengkap Scratchpad coretan, coret opsi, Mode Gelap/Terang) atau latih cepat per topik lewat Mode Drilling & Tantangan HOTS Harian.",
     icon: ClipboardCheck,
     accent: "text-[#C4B5FD] border-[#8B5CF6]/25 bg-[#8B5CF6]/10",
   },
   {
     step: "03",
-    title: "Lihat Skor, Passing Grade & Ranking",
+    title: "Tuntaskan Kelemahan hingga Zona Aman 420+",
     description:
-      "Begitu selesai, ketahui langsung status kelulusan ambang batas TWK, TIU, TKP, posisimu di papan peringkat nasional, dan sub-materi yang wajib diperkuat.",
+      "Cek skor PG, Zona Aman 3× Formasi, Radar Waktu, lalu klik Resep Belajar 1-Klik ke Drilling, bersihkan Bank Salah 2× Tuntas, & hafalkan 48 Flashcard Sakti.",
     icon: BarChart3,
     accent: "text-emerald-300 border-emerald-500/25 bg-emerald-500/10",
   },

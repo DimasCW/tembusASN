@@ -250,7 +250,7 @@ export function HeroSection() {
           >
             <span className="flex h-2 w-2 rounded-full bg-[#00D2FF] shadow-[0_0_10px_#00D2FF]" />
             <span>
-              30 Paket SKD Super HOTS 2026 &amp; 2027 (3.300 Soal) + Mode Drilling • HOTS #01 Lengkap Pembahasan Gratis!
+              30 Paket SKD Super HOTS (3.300 Soal) · Drilling · Bank Salah · 48 Flashcard · Roadmap 30 Hari — Semua Gratis Dicoba!
             </span>
           </motion.div>
 
@@ -313,15 +313,15 @@ export function HeroSection() {
           >
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-              Masuk 1 klik via Google · Tanpa kartu kredit
+              Daftar instan Google / Email · 30 Paket Gratis Dikerjakan
             </span>
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-[#00D2FF]" />
-              Standar resmi 30 TWK · 35 TIU · 45 TKP
+              Drilling · Bank Salah · 48 Flashcard · Roadmap 30 Hari
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5 text-[#A78BFA]" />
-              Mode Gelap &amp; Mode Terang CAT BKN
+              Mode Gelap &amp; Mode Terang Seluruh Web
             </span>
           </motion.div>
         </div>

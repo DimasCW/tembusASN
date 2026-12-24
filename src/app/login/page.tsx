@@ -7,6 +7,7 @@ interface LoginPageProps {
     mode?: string;
     plan?: string;
     reason?: string;
+    error?: string;
     next?: string;
   }>;
 }
@@ -31,6 +32,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         initialMode={initialMode}
         selectedPlan={params.plan}
         reason={params.reason}
+        errorCode={params.error}
         nextPath={params.next}
       />
     </div>

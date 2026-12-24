@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, MessageCircle } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { siteConfig } from "@/lib/config";
 
@@ -31,37 +31,40 @@ export function FinalCtaAndFooter() {
                 kamu sebenarnya
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-[#A4A4B4] sm:text-base">
-                Kerjakan simulasi SKD Super HOTS lintas edisi 2026 &amp; 2027 (30 Paket / 3.300 soal)
-                + Mode Drilling — lengkap dengan kunci jawaban, Cara Jawab Cepat &amp; pembahasan
-                penuh gratis di Paket Super HOTS #01 (2026 &amp; 2027).
+                Kerjakan seluruh 30 Paket SKD Super HOTS (3.300 soal) + akses penuh Mode Drilling,
+                Bank Salah Otomatis, 48 Flashcard Sakti, Roadmap 30 Hari, Radar Waktu &amp;
+                pembahasan penuh gratis di Paket Super HOTS #01 (2026 &amp; 2027).
               </p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link
                   href="/login?mode=register"
                   className="btn-glow inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-6 py-3.5 text-sm font-semibold text-[#06090F] transition-all hover:brightness-110 sm:w-auto"
                 >
-                  Mulai Semua Paket Gratis Sekarang
+                  Mulai Semua Program Gratis
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <Link
-                  href="/login"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.04] px-6 py-3.5 text-sm font-medium text-white transition-colors hover:bg-white/[0.08] sm:w-auto"
+                <a
+                  href={siteConfig.community.whatsappGroupUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-6 py-3.5 text-sm font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20 sm:w-auto"
                 >
-                  Sudah punya akun? Masuk
-                </Link>
+                  <MessageCircle className="h-4 w-4" />
+                  Gabung Grup WA Pejuang
+                </a>
               </div>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-[#848494]">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                  30 Paket (3.300 Soal: 2026 &amp; 2027)
+                  30 Paket Gratis Dikerjakan (3.300 Soal)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#00D2FF]" />
-                  Gratis Pembahasan Penuh di HOTS #01
+                  Drilling · Bank Salah · 48 Flashcard · Roadmap 30H
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#A78BFA]" />
-                  Skor &amp; Passing Grade langsung keluar
+                  Daftar instan Google / Email (tanpa verifikasi)
                 </span>
               </div>
             </div>
@@ -79,6 +82,9 @@ export function FinalCtaAndFooter() {
           <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-[#8C8C9A]">
             <Link href="/#simulasi" className="transition-colors hover:text-white">
               Simulasi CAT
+            </Link>
+            <Link href="/#program" className="transition-colors hover:text-white">
+              Program Belajar
             </Link>
             <Link href="/#fitur" className="transition-colors hover:text-white">
               Keunggulan

@@ -129,10 +129,10 @@ export function FeaturesBento() {
 
             <div className="mt-5 space-y-2 rounded-xl border border-white/[0.07] bg-[#0B0D14] p-3.5 text-xs">
               {[
-                { label: "Konsep Dasar (Bahasa Santai)", tone: "text-[#7DE2FF]" },
-                { label: "159 Diagram Visual Langkah", tone: "text-emerald-300" },
+                { label: "Konsep Dasar & Cara Jawab Cepat", tone: "text-[#7DE2FF]" },
+                { label: "547+ Diagram Visual Langkah", tone: "text-emerald-300" },
                 { label: "Bedah Jebakan & Poin 5 vs 4", tone: "text-amber-300" },
-                { label: "Video YouTube Terverifikasi", tone: "text-rose-300", icon: PlayCircle },
+                { label: "Video YouTube + Catatan H-3", tone: "text-rose-300", icon: PlayCircle },
               ].map((row) => (
                 <div
                   key={row.label}
@@ -165,8 +165,8 @@ export function FeaturesBento() {
               Nuansa CAT BKN • Anti-Lag
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#9A9AA6]">
-              Timer sinkron server 100 menit, auto-save anti-hilang meski refresh, shortcut
-              keyboard, serta switch Mode Gelap ↔ Mode Terang CAT BKN.
+              Timer sinkron server 100 menit, kertas coretan digital (Scratchpad), coret opsi,
+              auto-save anti-hilang, shortcut keyboard, serta Mode Gelap ↔ Terang di seluruh web.
             </p>
 
             <div className="mt-5 space-y-2.5 rounded-xl border border-white/[0.07] bg-[#0B0D14] p-3.5 text-xs">
@@ -218,8 +218,9 @@ export function FeaturesBento() {
                   Cek Passing Grade Instan &amp; Ranking Nasional Tie-Breaker BKN
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#9A9AA6]">
-                  Begitu klik selesai, langsung tahu status ambang batas TWK (65), TIU (80), dan
-                  TKP (166), peta sub-materi terlemah, serta posisimu di papan peringkat nasional.
+                  Begitu klik selesai, langsung tahu status PG TWK (65), TIU (80), TKP (166),
+                  simulasi Zona Aman 3× Formasi (420+), Radar Waktu per soal, Resep Belajar 1-Klik,
+                  Kartu Skor 9:16 siap share, &amp; posisimu di papan peringkat nasional.
                 </p>
                 <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#00D2FF]">
                   <TrendingUp className="h-3.5 w-3.5" />

@@ -3,6 +3,7 @@ import { HeroSection } from "@/components/landing/hero-section";
 import { InstitutionStrip } from "@/components/landing/institution-strip";
 import { PainShiftSection } from "@/components/landing/pain-shift-section";
 import { FeaturesBento } from "@/components/landing/features-bento";
+import { ProgramsShowcase } from "@/components/landing/programs-showcase";
 import { ExplanationShowcase } from "@/components/landing/explanation-showcase";
 import { ComparisonSection } from "@/components/landing/comparison-section";
 import { HowItWorksSection } from "@/components/landing/how-it-works-section";
@@ -19,6 +20,7 @@ export default function HomePage() {
         <InstitutionStrip />
         <PainShiftSection />
         <FeaturesBento />
+        <ProgramsShowcase />
         <ExplanationShowcase />
         <ComparisonSection />
         <HowItWorksSection />

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowRight, Loader2, Mail, Lock, ShieldCheck } from "lucide-react";
+import { AlertCircle, ArrowRight, ExternalLink, Loader2, Mail, Lock, ShieldCheck } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { siteConfig } from "@/lib/config";
 
@@ -10,17 +10,40 @@ interface LoginFormProps {
   initialMode?: "login" | "register";
   selectedPlan?: string;
   reason?: string;
+  errorCode?: string;
   nextPath?: string;
+}
+
+const IN_APP_BROWSER_RE =
+  /Barcelona|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|BytedanceWebview|musical_ly|Line\/|MicroMessenger|Snapchat|;\s*wv\)/i;
+
+function subscribeNoop() {
+  return () => {};
+}
+
+function getIsInAppBrowser(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return IN_APP_BROWSER_RE.test(navigator.userAgent || "");
+}
+
+function getServerInAppBrowser(): boolean {
+  return false;
 }
 
 export function LoginForm({
   initialMode = "login",
   selectedPlan,
   reason,
+  errorCode,
   nextPath = "/dashboard",
 }: LoginFormProps) {
   const router = useRouter();
   const supabaseReady = isSupabaseConfigured();
+  const isInAppBrowser = useSyncExternalStore(
+    subscribeNoop,
+    getIsInAppBrowser,
+    getServerInAppBrowser
+  );
 
   const [mode, setMode] = useState<"login" | "register">(initialMode);
   const [email, setEmail] = useState("");
@@ -33,7 +56,12 @@ export function LoginForm({
           type: "error",
           text: "Sesi kamu berakhir karena akun ini baru saja login di perangkat lain.",
         }
-      : null
+      : errorCode === "oauth_failed"
+        ? {
+            type: "error",
+            text: "Login Google gagal atau dibatalkan. Jika kamu membuka dari Threads/IG, silakan Buka di Chrome/Safari atau daftar instan pakai Email di bawah.",
+          }
+        : null
   );
 
   const safeNext =
@@ -96,41 +124,96 @@ export function LoginForm({
     }
 
     const supabase = createClient();
+    const cleanEmail = email.trim().toLowerCase();
 
     if (mode === "register") {
-      const { data: signUpData, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { full_name: fullName.trim() || email.split("@")[0] },
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectTarget)}`,
-        },
-      });
-      setLoading(false);
-      if (error) {
-        setMessage({ type: "error", text: error.message });
-      } else if (signUpData.session) {
-        await fetch("/api/auth/track-login", {
+      // Gunakan pendaftaran instan server-side agar bebas batas 2 email/jam SMTP Supabase
+      try {
+        const regRes = await fetch("/api/auth/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ method: "email" }),
-          keepalive: true,
-        }).catch(() => {});
-        router.push(redirectTarget);
-        router.refresh();
-      } else {
+          body: JSON.stringify({
+            email: cleanEmail,
+            password,
+            fullName: fullName.trim() || cleanEmail.split("@")[0],
+          }),
+        });
+        const regData = (await regRes.json().catch(() => ({}))) as {
+          ok?: boolean;
+          code?: string;
+          error?: string;
+        };
+
+        if (!regRes.ok) {
+          setLoading(false);
+          setMessage({
+            type: "error",
+            text: regData.error ?? "Gagal mendaftar. Coba periksa kembali email & kata sandimu.",
+          });
+          if (regData.code === "email_exists") {
+            setMode("login");
+          }
+          return;
+        }
+      } catch {
+        setLoading(false);
+        setMessage({
+          type: "error",
+          text: "Koneksi bermasalah saat mendaftar. Pastikan internet stabil lalu coba lagi.",
+        });
+        return;
+      }
+
+      // Langsung masuk otomatis setelah akun terbuat & terverifikasi
+      const { error: signInErr } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password,
+      });
+      if (signInErr) {
+        setLoading(false);
+        setMode("login");
         setMessage({
           type: "success",
-          text: "Pendaftaran berhasil! Cek inbox emailmu untuk verifikasi akun.",
+          text: "Akun berhasil dibuat! Silakan klik Masuk ke Dashboard untuk melanjutkan.",
         });
+        return;
       }
+
+      await fetch("/api/auth/track-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ method: "email" }),
+        keepalive: true,
+      }).catch(() => {});
+
+      router.push(redirectTarget);
+      router.refresh();
       return;
     }
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: cleanEmail,
+      password,
+    });
     if (error) {
-      setMessage({ type: "error", text: "Email atau kata sandi tidak sesuai." });
+      setLoading(false);
+      const errLower = (error.message ?? "").toLowerCase();
+      if (errLower.includes("not confirmed")) {
+        setMessage({
+          type: "error",
+          text: "Email akunmu belum diverifikasi. Cek kotak masuk/Spam atau klik 'Lanjutkan dengan Google'.",
+        });
+      } else if (errLower.includes("rate limit") || errLower.includes("too many")) {
+        setMessage({
+          type: "error",
+          text: "Terlalu banyak percobaan login. Tunggu 1 menit lalu coba lagi.",
+        });
+      } else {
+        setMessage({
+          type: "error",
+          text: "Email atau kata sandi tidak sesuai. Jika sebelumnya daftar lewat Google, klik tombol 'Lanjutkan dengan Google'.",
+        });
+      }
       return;
     }
 
@@ -157,6 +240,17 @@ export function LoginForm({
             : "Daftar gratis dalam 10 detik untuk mulai mengerjakan paket simulasi CAT SKD."}
         </p>
       </div>
+
+      {isInAppBrowser && (
+        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-3 text-xs leading-relaxed text-amber-200">
+          <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+          <span>
+            Kamu membuka dari browser dalam aplikasi (Threads / IG / TikTok).{" "}
+            <strong className="text-white">Daftar &amp; Masuk pakai Email di bawah langsung bisa tanpa verifikasi.</strong>{" "}
+            Jika ingin Login Google, ketuk menu <strong>⋮ / ⋯ → Buka di Chrome / Safari</strong>.
+          </span>
+        </div>
+      )}
 
       {message && (
         <div
@@ -275,7 +369,10 @@ export function LoginForm({
             Belum punya akun?{" "}
             <button
               type="button"
-              onClick={() => setMode("register")}
+              onClick={() => {
+                setMode("register");
+                setMessage(null);
+              }}
               className="font-semibold text-[#00D2FF] hover:underline"
             >
               Daftar gratis
@@ -286,7 +383,10 @@ export function LoginForm({
             Sudah punya akun?{" "}
             <button
               type="button"
-              onClick={() => setMode("login")}
+              onClick={() => {
+                setMode("login");
+                setMessage(null);
+              }}
               className="font-semibold text-[#00D2FF] hover:underline"
             >
               Masuk di sini

@@ -6,23 +6,27 @@ import { ChevronDown, HelpCircle } from "lucide-react";
 const faqs = [
   {
     q: "Apa saja yang bisa dicoba gratis di TembusASN?",
-    a: "Kamu bisa langsung mencoba Paket Super HOTS #01 (edisi 2026 & 2027) lengkap dengan kunci jawaban & pembahasan penuh secara gratis, plus Mode Drilling topik cukup dengan login Google atau email — dan total bank soal kini mencapai 30 Paket Super HOTS (3.300 soal termasuk 180 Figural bergambar A–E)!",
+    a: "Kamu bisa langsung mengerjakan SEMUA 30 Paket Tryout (3.300 soal CPNS 2026 & 2027) secara gratis serta memakai seluruh program belajar: Mode Drilling 18 Topik, Bank Salah Otomatis (Spaced Repetition), 48 Flashcard & Cheat Sheet, Catatan H-3, Roadmap 30 Hari, Tantangan HOTS Harian, Radar Waktu, Resep 1-Klik, Kartu Skor 9:16, hingga Pusat Belajar tanpa login — plus BONUS Kunci Jawaban & Pembahasan Penuh di Paket HOTS #01 (2026 & 2027)!",
+  },
+  {
+    q: "Apa bedanya Mode Drilling, Bank Salah, Flashcard, dan Roadmap 30 Hari?",
+    a: "Keempatnya dirancang saling terhubung: Roadmap 30 Hari memandu jadwal harianmu dari Hari 1–30; Mode Drilling melatih topik lemah secara kilat (5–25 soal); Bank Salah otomatis mengumpulkan soal yang keliru sampai kamu berhasil menjawab benar 2× berturut-turut (Tuntas); sedangkan 48 Flashcard Sakti merangkum jembatan ingat & rumus cepat yang bisa dihafalkan dalam 5 menit.",
   },
   {
     q: "Kenapa paket gratis tetap harus login akun terlebih dahulu?",
-    a: "Agar seluruh jawabanmu aman tersimpan otomatis jika sinyal terputus atau halaman tertutup, hasil evaluasi Passing Grade TWK/TIU/TKP tercatat rapi di Riwayat Ujian, dan skormu bisa langsung masuk ke Papan Peringkat Nasional.",
+    a: "Agar seluruh jawabanmu aman tersimpan otomatis jika sinyal terputus atau halaman tertutup, Bank Salah & progres Roadmap 30 Hari tercatat rapi, dan skormu bisa langsung masuk ke Papan Peringkat Nasional. Daftar lewat Email juga langsung instan aktif tanpa perlu menunggu email verifikasi.",
   },
   {
     q: "Saya baru mulai belajar CPNS dari nol, apakah soal Super HOTS tidak terlalu susah?",
-    a: "Justru itu tujuannya: lebih baik terkejut sekarang saat latihan daripada kaget di ruang ujian asli. Begitu kamu mempelajari pembahasannya, setiap soal sudah dilengkapi Konsep Dasar bahasa pemula, langkah bertahap 1-2-3, diagram visual, bedah jebakan, serta video referensi YouTube agar mudah diikuti dari nol.",
+    a: "Justru itu tujuannya: lebih baik terkejut sekarang saat latihan daripada kaget di ruang ujian asli. Begitu kamu mempelajari pembahasannya, setiap soal sudah dilengkapi Konsep Dasar bahasa pemula, Cara Jawab Cepat, langkah bertahap 1-2-3, diagram visual, bedah jebakan, serta video referensi YouTube agar mudah diikuti dari nol.",
   },
   {
     q: "Apakah soal Figural dan tampilan ujiannya nyaman dibuka dari HP?",
-    a: "Sangat nyaman. Seluruh 180 soal TIU Figural dirancang dengan gambar vektor tajam yang responsif di layar HP maupun laptop, lengkap dengan pilihan jawaban bergambar A–E, tombol Perbesar (zoom), serta pilihan Mode Gelap dan Mode Terang CAT BKN.",
+    a: "Sangat nyaman. Seluruh 180 soal TIU Figural dirancang dengan gambar vektor tajam yang responsif di layar HP maupun laptop, lengkap dengan pilihan jawaban bergambar A–E, tombol Perbesar (zoom), Scratchpad coretan digital, coret opsi, serta pilihan Mode Gelap dan Mode Terang di seluruh website.",
   },
   {
     q: "Apakah akun ini bisa dipakai lagi untuk seleksi CPNS periode berikutnya?",
-    a: "Ya. Dashboard TembusASN dibangun dengan sistem multi-edisi CPNS sehingga akun, riwayat progres, dan bank soal yang terus diperbarui tetap tersimpan rapi dalam satu tempat.",
+    a: "Ya. Dashboard TembusASN dibangun dengan sistem multi-edisi CPNS (2026, 2027+) sehingga akun, riwayat progres, Catatan H-3, dan bank soal yang terus diperbarui tetap tersimpan rapi dalam satu tempat.",
   },
 ];
 
