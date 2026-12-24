@@ -125,9 +125,9 @@ export function parseUserAgent(uaRaw: string | null | undefined): {
   const ua = uaRaw ?? "";
 
   let deviceType: DeviceType = "desktop";
-  if (/iPad|Tablet|PlayBook|Silk|(android(?!.*mobile))/i.test(ua)) {
+  if (/iPad|Tablet|PlayBook|Silk|\bSM-T|\bTab\b/i.test(ua)) {
     deviceType = "tablet";
-  } else if (/Mobile|iPhone|iPod|Android.*Mobile|Windows Phone|BlackBerry/i.test(ua)) {
+  } else if (/Mobile|iPhone|iPod|Android|Windows Phone|BlackBerry/i.test(ua)) {
     deviceType = "mobile";
   }
 
@@ -429,27 +429,111 @@ export async function getAdminAnalyticsSummary(
   if (hasServiceRole()) {
     try {
       const supabase = createServiceRoleClient();
+
+      // Supabase PostgREST membatasi maksimal 1.000 baris per query (.limit(5000) tetap kepotong di 1.000).
+      // Paginasi per 1.000 baris agar trafik & user > 1.000 terbaca 100% akurat.
+      const fetchVisitsPaginated = async () => {
+        const rows: Array<Record<string, unknown>> = [];
+        let firstError: { code?: string; message?: string } | null = null;
+        for (let offset = 0; offset < 25_000; offset += 1000) {
+          const { data, error } = await supabase
+            .from("page_visits")
+            .select(
+              "id, visitor_id, session_id, user_id, pathname, referrer, utm_source, utm_medium, utm_campaign, device_type, browser, os, country, ip_hash, created_at"
+            )
+            .gte("created_at", cutoffIso)
+            .order("created_at", { ascending: false })
+            .range(offset, offset + 999);
+          if (error) {
+            firstError = error;
+            break;
+          }
+          if (!data || data.length === 0) break;
+          rows.push(...(data as Array<Record<string, unknown>>));
+          if (data.length < 1000) break;
+        }
+        return { data: rows, error: firstError };
+      };
+
+      const fetchLoginsPaginated = async () => {
+        const rows: Array<Record<string, unknown>> = [];
+        let firstError: { code?: string; message?: string } | null = null;
+        for (let offset = 0; offset < 10_000; offset += 1000) {
+          const { data, error } = await supabase
+            .from("login_events")
+            .select(
+              "id, user_id, email, full_name, role, plan_type, auth_method, device_type, browser, os, country, ip_address, user_agent, created_at"
+            )
+            .order("created_at", { ascending: false })
+            .range(offset, offset + 999);
+          if (error) {
+            firstError = error;
+            break;
+          }
+          if (!data || data.length === 0) break;
+          rows.push(...(data as Array<Record<string, unknown>>));
+          if (data.length < 1000) break;
+        }
+        return { data: rows, error: firstError };
+      };
+
+      const fetchProfilesPaginated = async () => {
+        const rows: Array<{
+          id: string;
+          email: string;
+          full_name: string | null;
+          role: string;
+          plan_type: string;
+          created_at: string;
+        }> = [];
+        for (let offset = 0; offset < 10_000; offset += 1000) {
+          const { data, error } = await supabase
+            .from("profiles")
+            .select("id, email, full_name, role, plan_type, created_at")
+            .order("created_at", { ascending: false })
+            .range(offset, offset + 999);
+          if (error || !data || data.length === 0) break;
+          rows.push(
+            ...(data as Array<{
+              id: string;
+              email: string;
+              full_name: string | null;
+              role: string;
+              plan_type: string;
+              created_at: string;
+            }>)
+          );
+          if (data.length < 1000) break;
+        }
+        return { data: rows };
+      };
+
+      const fetchAuthUsersPaginated = async () => {
+        const users: Array<{
+          id: string;
+          email?: string;
+          last_sign_in_at?: string;
+          created_at: string;
+          app_metadata?: Record<string, unknown>;
+          user_metadata?: Record<string, unknown>;
+        }> = [];
+        for (let page = 1; page <= 10; page++) {
+          const res = await supabase.auth.admin
+            .listUsers({ page, perPage: 1000 })
+            .catch(() => ({ data: { users: [] }, error: null }));
+          const batch = res.data?.users ?? [];
+          if (batch.length === 0) break;
+          users.push(...batch);
+          if (batch.length < 1000) break;
+        }
+        return { data: { users } };
+      };
+
       const [visitsRes, loginsRes, profilesRes, authUsersRes] = await Promise.all([
-        supabase
-          .from("page_visits")
-          .select("*")
-          .gte("created_at", cutoffIso)
-          .order("created_at", { ascending: false })
-          .limit(5000),
-        supabase
-          .from("login_events")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .limit(1500),
-        supabase
-          .from("profiles")
-          .select("id, email, full_name, role, plan_type, created_at")
-          .order("created_at", { ascending: false })
-          .limit(1000),
-        supabase.auth.admin.listUsers({ page: 1, perPage: 1000 }).catch(() => ({
-          data: { users: [] },
-          error: null,
-        })),
+        fetchVisitsPaginated(),
+        fetchLoginsPaginated(),
+        fetchProfilesPaginated(),
+        fetchAuthUsersPaginated(),
       ]);
 
       if (isMissingTableError(visitsRes.error) || isMissingTableError(loginsRes.error)) {
@@ -458,21 +542,21 @@ export async function getAdminAnalyticsSummary(
 
       if (visitsRes.data) {
         allVisits = visitsRes.data.map((row) => ({
-          id: row.id,
-          visitorId: row.visitor_id,
-          sessionId: row.session_id,
-          userId: row.user_id,
-          pathname: row.pathname,
-          referrer: row.referrer,
-          utmSource: row.utm_source,
-          utmMedium: row.utm_medium,
-          utmCampaign: row.utm_campaign,
+          id: String(row.id),
+          visitorId: String(row.visitor_id ?? ""),
+          sessionId: (row.session_id as string | null) ?? null,
+          userId: (row.user_id as string | null) ?? null,
+          pathname: String(row.pathname ?? "/"),
+          referrer: (row.referrer as string | null) ?? null,
+          utmSource: (row.utm_source as string | null) ?? null,
+          utmMedium: (row.utm_medium as string | null) ?? null,
+          utmCampaign: (row.utm_campaign as string | null) ?? null,
           deviceType: (row.device_type as DeviceType) ?? "desktop",
-          browser: row.browser ?? "Lainnya",
-          os: row.os ?? "Lainnya",
-          country: row.country,
-          ipHash: row.ip_hash,
-          createdAt: row.created_at,
+          browser: String(row.browser ?? "Lainnya"),
+          os: String(row.os ?? "Lainnya"),
+          country: (row.country as string | null) ?? null,
+          ipHash: (row.ip_hash as string | null) ?? null,
+          createdAt: String(row.created_at ?? ""),
         }));
       }
 
@@ -508,25 +592,28 @@ export async function getAdminAnalyticsSummary(
 
       if (loginsRes.data) {
         allLogins = loginsRes.data.map((row) => {
+          const rowUserId = (row.user_id as string | null) ?? null;
+          const rowEmail = String(row.email ?? "");
+          const rowFullName = (row.full_name as string | null) ?? null;
           const prof =
-            (row.user_id ? profileById.get(row.user_id) : undefined) ??
-            profileByEmail.get(String(row.email ?? "").toLowerCase());
+            (rowUserId ? profileById.get(rowUserId) : undefined) ??
+            profileByEmail.get(rowEmail.toLowerCase());
           return {
-            id: row.id,
-            userId: row.user_id,
-            email: row.email,
+            id: String(row.id),
+            userId: rowUserId,
+            email: rowEmail,
             fullName:
-              prof?.full_name ?? row.full_name ?? row.email.split("@")[0] ?? "Peserta",
+              prof?.full_name ?? rowFullName ?? rowEmail.split("@")[0] ?? "Peserta",
             role: (prof?.role ?? row.role) === "admin" ? "admin" : "user",
             planType: ((prof?.plan_type ?? row.plan_type) as PlanType) ?? "free",
             authMethod: (row.auth_method as AuthMethod) ?? "email",
             deviceType: (row.device_type as DeviceType) ?? "desktop",
-            browser: row.browser ?? "Lainnya",
-            os: row.os ?? "Lainnya",
-            country: row.country,
-            ipAddress: row.ip_address,
-            userAgent: row.user_agent,
-            createdAt: row.created_at,
+            browser: String(row.browser ?? "Lainnya"),
+            os: String(row.os ?? "Lainnya"),
+            country: (row.country as string | null) ?? null,
+            ipAddress: (row.ip_address as string | null) ?? null,
+            userAgent: (row.user_agent as string | null) ?? null,
+            createdAt: String(row.created_at ?? ""),
           };
         });
       }
