@@ -6,8 +6,8 @@ import { HelpCircle } from "lucide-react";
 
 const faqs = [
   {
-    q: "Apa bedanya paket Rp 10.000/tahun dan Rp 25.000 selamanya?",
-    a: "Fiturnya 100% sama: membuka penuh 30 paket (3.300 soal: 10 paket CPNS 2026 + 20 paket CPNS 2027), Mode Drilling 18 topik, Bank Salah Otomatis (Spaced Repetition), Resep Belajar 1-Klik, Radar Waktu Per Soal, 48 Flashcard & Cheat Sheet 1 Halaman, serta Roadmap 30 Hari Tembus NIP. Bedanya hanya di masa berlaku: Rp 10.000 aktif 365 hari, sedangkan Rp 25.000 aktif selamanya tanpa perpanjangan.",
+    q: "Apa bedanya paket Rp 15.000/tahun dan Rp 35.000 selamanya?",
+    a: "Fiturnya 100% sama: membuka penuh 30 paket (3.300 soal: 10 paket CPNS 2026 + 20 paket CPNS 2027), Mode Drilling 18 topik, Bank Salah Otomatis (Spaced Repetition), Resep Belajar 1-Klik, Radar Waktu Per Soal, 48 Flashcard & Cheat Sheet 1 Halaman, serta Roadmap 30 Hari Tembus NIP. Bedanya hanya di masa berlaku: Rp 15.000 aktif 365 hari, sedangkan Rp 35.000 aktif selamanya tanpa perpanjangan.",
   },
   {
     q: "Apa saja yang didapat di akun Gratis (Rp 0)?",
@@ -15,7 +15,7 @@ const faqs = [
   },
   {
     q: "Kalau saya beli paket 1 Tahun dulu, bisakah nanti upgrade ke Selamanya?",
-    a: "Bisa. Kapan pun kamu membeli paket Rp 25.000 Selamanya, akunmu langsung berubah permanen tanpa masa kedaluwarsa. Jika kamu memperpanjang paket 1 Tahun sebelum habis, masa aktif akan ditambah +365 hari dari tanggal berakhir sebelumnya.",
+    a: "Bisa. Kapan pun kamu membeli paket Rp 35.000 Selamanya, akunmu langsung berubah permanen tanpa masa kedaluwarsa. Jika kamu memperpanjang paket 1 Tahun sebelum habis, masa aktif akan ditambah +365 hari dari tanggal berakhir sebelumnya.",
   },
   {
     q: "Bagaimana cara pembayarannya dan berapa lama aktifnya?",

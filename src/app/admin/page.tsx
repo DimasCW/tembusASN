@@ -166,7 +166,7 @@ export default async function AdminOverviewPage() {
               Monitoring Transaksi QRIS &amp; Aktivasi Darurat
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-[#9A9AA6]">
-              Pantau seluruh transaksi paket 1 Tahun (Rp 10rb) dan Selamanya (Rp 25rb), cek
+              Pantau seluruh transaksi paket 1 Tahun (Rp 15rb) dan Selamanya (Rp 35rb), cek
               status webhook Mayar, serta lakukan aktivasi manual darurat jika peserta butuh
               bantuan.
             </p>

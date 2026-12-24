@@ -40,8 +40,8 @@ export function DevPlanSwitcher({ currentPlan }: DevPlanSwitcherProps) {
         {(
           [
             { id: "free", label: "Reguler (Gratis)" },
-            { id: "yearly", label: "Akses 1 Tahun (10rb)" },
-            { id: "lifetime", label: "Akses Selamanya (25rb)" },
+            { id: "yearly", label: "Akses 1 Tahun (15rb)" },
+            { id: "lifetime", label: "Akses Selamanya (35rb)" },
           ] as const
         ).map((item) => {
           const active = currentPlan === item.id;

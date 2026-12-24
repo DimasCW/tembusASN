@@ -31,7 +31,7 @@ export const siteConfig = {
     yearly: {
       id: "yearly" as const,
       name: "Premium 1 Tahun",
-      price: 10_000,
+      price: 15_000,
       periodLabel: "/ tahun",
       durationDays: 365,
       description:
@@ -40,7 +40,7 @@ export const siteConfig = {
     lifetime: {
       id: "lifetime" as const,
       name: "Premium Selamanya",
-      price: 25_000,
+      price: 35_000,
       periodLabel: "sekali bayar",
       durationDays: null,
       badge: "Paling Hemat",

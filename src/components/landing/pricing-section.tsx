@@ -137,8 +137,8 @@ export function PricingSection({
           <p className="mt-3 text-sm leading-relaxed text-[#9A9AA6] sm:text-base">
             30 Paket Super HOTS edisi 2026 &amp; 2027 (3.300 soal) + Mode Drilling — gratis coba
             lengkap dengan pembahasan penuh di Paket HOTS #01 (2026 &amp; 2027). Upgrade ke{" "}
-            <strong className="text-white">Rp 10.000/tahun</strong> atau{" "}
-            <strong className="text-white">Rp 25.000 selamanya</strong> (fitur 100% sama) untuk
+            <strong className="text-white">Rp 15.000/tahun</strong> atau{" "}
+            <strong className="text-white">Rp 35.000 selamanya</strong> (fitur 100% sama) untuk
             membuka kunci jawaban, Cara Jawab Cepat &amp; pembahasan seluruh 30 paket!
           </p>
         </div>

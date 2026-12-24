@@ -55,7 +55,7 @@ export function TransactionsManager({
           </p>
           <h1 className="mt-1 text-2xl font-bold text-white">Transaksi QRIS Masuk</h1>
           <p className="mt-1 text-sm text-[#9A9AA6]">
-            Pantau pembayaran paket 1 Tahun (Rp 10.000) &amp; Selamanya (Rp 25.000) beserta
+            Pantau pembayaran paket 1 Tahun (Rp 15.000) &amp; Selamanya (Rp 35.000) beserta
             tombol aktivasi manual darurat.
           </p>
         </div>

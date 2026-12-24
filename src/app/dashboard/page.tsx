@@ -211,7 +211,7 @@ export default async function DashboardOverviewPage() {
             <p className="text-xs text-[#8C8C9A]">
               {ctx.isPremium
                 ? "Seluruh fitur Premium aktif penuh untuk mengejar Zona Aman ≥ 420."
-                : "Coba preview gratis Flashcard & Roadmap, atau aktifkan Premium mulai Rp 10rb."}
+                : "Coba preview gratis Flashcard & Roadmap, atau aktifkan Premium mulai Rp 15rb."}
             </p>
           </div>
           <a
