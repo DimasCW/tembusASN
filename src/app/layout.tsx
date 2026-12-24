@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
 import { PageViewTracker } from "@/components/analytics/page-view-tracker";
+import { ReferralTracker } from "@/components/referral/referral-tracker";
 import { siteConfig } from "@/lib/config";
 import "./globals.css";
 
@@ -74,6 +75,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#0A0A0C] text-[#F4F4F6] antialiased selection:bg-[#00D2FF]/25 selection:text-white">
         <Suspense fallback={null}>
           <PageViewTracker />
+          <ReferralTracker />
         </Suspense>
         {children}
       </body>

@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Check, Lock, Sparkles, ArrowRight, Loader2, AlertCircle } from "lucide-react";
+import { Check, Gift, Lock, Sparkles, ArrowRight, Loader2, AlertCircle, X } from "lucide-react";
 import { formatRupiah, siteConfig, type PlanType } from "@/lib/config";
 
 interface PricingSectionProps {
@@ -74,6 +74,95 @@ export function PricingSection({
   const router = useRouter();
   const [loadingPlan, setLoadingPlan] = useState<"yearly" | "lifetime" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [refInput, setRefInput] = useState("");
+  const [checkingRef, setCheckingRef] = useState(false);
+  const [refFeedback, setRefFeedback] = useState<string | null>(null);
+  const [appliedRef, setAppliedRef] = useState<{
+    code: string;
+    referrerName: string;
+    yearlyDiscount: number;
+    lifetimeDiscount: number;
+  } | null>(null);
+
+  async function validateReferral(codeToCheck: string, silent = false) {
+    const cleaned = codeToCheck.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!cleaned) {
+      setAppliedRef(null);
+      if (!silent) setRefFeedback(null);
+      return;
+    }
+    setCheckingRef(true);
+    if (!silent) setRefFeedback(null);
+    try {
+      const res = await fetch(`/api/referral/validate?code=${encodeURIComponent(cleaned)}`);
+      const data = (await res.json()) as {
+        valid?: boolean;
+        code?: string;
+        referrerName?: string;
+        yearlyDiscount?: number;
+        lifetimeDiscount?: number;
+        reason?: string;
+      };
+      if (data.valid && data.code) {
+        setAppliedRef({
+          code: data.code,
+          referrerName: data.referrerName ?? "Pejuang TembusASN",
+          yearlyDiscount: data.yearlyDiscount ?? siteConfig.referral.yearly.discount,
+          lifetimeDiscount: data.lifetimeDiscount ?? siteConfig.referral.lifetime.discount,
+        });
+        setRefInput(data.code);
+        setRefFeedback(null);
+      } else {
+        setAppliedRef(null);
+        if (!silent) setRefFeedback(data.reason ?? "Kode referral tidak valid.");
+      }
+    } catch {
+      if (!silent) setRefFeedback("Gagal memeriksa kode referral.");
+    } finally {
+      setCheckingRef(false);
+    }
+  }
+
+  useEffect(() => {
+    let active = true;
+    let stored: string | null = null;
+    try {
+      stored = window.localStorage.getItem(siteConfig.referral.cookieName);
+    } catch {
+      // ignore
+    }
+    if (!stored) return;
+    const cleaned = stored.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!cleaned) return;
+
+    fetch(`/api/referral/validate?code=${encodeURIComponent(cleaned)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data: {
+            valid?: boolean;
+            code?: string;
+            referrerName?: string;
+            yearlyDiscount?: number;
+            lifetimeDiscount?: number;
+          } | null
+        ) => {
+          if (!active || !data?.valid || !data.code) return;
+          setRefInput(data.code);
+          setAppliedRef({
+            code: data.code,
+            referrerName: data.referrerName ?? "Pejuang TembusASN",
+            yearlyDiscount: data.yearlyDiscount ?? siteConfig.referral.yearly.discount,
+            lifetimeDiscount: data.lifetimeDiscount ?? siteConfig.referral.lifetime.discount,
+          });
+        }
+      )
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function handleCheckout(planId: "yearly" | "lifetime") {
     if (!isLoggedIn) {
@@ -88,7 +177,10 @@ export function PricingSection({
       const res = await fetch("/api/checkout/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planId }),
+        body: JSON.stringify({
+          planId,
+          referralCode: appliedRef?.code ?? undefined,
+        }),
       });
       const data = (await res.json()) as {
         checkoutUrl?: string;
@@ -150,10 +242,68 @@ export function PricingSection({
           </div>
         )}
 
-        <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {/* Referral Code Discount Bar */}
+        <div className="mx-auto mt-8 max-w-xl rounded-2xl border border-white/[0.09] bg-[#121216] p-4">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#D4D4E2] sm:shrink-0">
+              <Gift className="h-4 w-4 text-[#00D2FF]" />
+              <span>Kode Referral Teman:</span>
+            </div>
+            <div className="flex flex-1 items-center gap-2">
+              <input
+                type="text"
+                value={refInput}
+                onChange={(e) => setRefInput(e.target.value.toUpperCase())}
+                placeholder="Misal: DIMAS7F2A (Diskon Rp 2rb–3rb)"
+                className="w-full rounded-xl border border-white/[0.1] bg-[#0A0B10] px-3 py-2 font-mono text-xs uppercase text-white placeholder:font-sans placeholder:normal-case placeholder:text-[#666676] focus:border-[#00D2FF]/60 focus:outline-none"
+              />
+              {appliedRef ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAppliedRef(null);
+                    setRefInput("");
+                    setRefFeedback(null);
+                  }}
+                  title="Hapus kode referral"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-white/[0.12] bg-white/[0.05] px-3 py-2 text-xs font-semibold text-[#C8C8D4] hover:text-white"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={checkingRef || !refInput.trim()}
+                  onClick={() => void validateReferral(refInput, false)}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#00D2FF]/40 bg-[#00D2FF]/15 px-3.5 py-2 text-xs font-bold text-[#7DE2FF] hover:bg-[#00D2FF]/25 disabled:opacity-45"
+                >
+                  {checkingRef ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Pakai"}
+                </button>
+              )}
+            </div>
+          </div>
+          {appliedRef && (
+            <p className="mt-2.5 flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
+              <Check className="h-3.5 w-3.5" />
+              Kode <span className="font-mono">{appliedRef.code}</span> aktif! Diskon{" "}
+              {formatRupiah(appliedRef.yearlyDiscount)} (1 Tahun) atau{" "}
+              {formatRupiah(appliedRef.lifetimeDiscount)} (Selamanya) otomatis diterapkan.
+            </p>
+          )}
+          {refFeedback && <p className="mt-2 text-xs text-rose-300">{refFeedback}</p>}
+        </div>
+
+        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
           {pricingCards.map((plan, idx) => {
             const isLifetimeOwned = currentPlan === "lifetime";
             const isAlreadyYearly = currentPlan === "yearly" && plan.id === "yearly";
+            const discount =
+              appliedRef && plan.id === "yearly"
+                ? appliedRef.yearlyDiscount
+                : appliedRef && plan.id === "lifetime"
+                  ? appliedRef.lifetimeDiscount
+                  : 0;
+            const finalPrice = Math.max(0, plan.price - discount);
 
             return (
               <motion.div
@@ -181,12 +331,22 @@ export function PricingSection({
                     {plan.description}
                   </p>
 
-                  <div className="mt-6 flex items-baseline gap-1.5">
+                  <div className="mt-6 flex flex-wrap items-baseline gap-2">
+                    {discount > 0 && (
+                      <span className="text-base font-semibold text-[#7A7A8C] line-through">
+                        {formatRupiah(plan.price)}
+                      </span>
+                    )}
                     <span className="text-4xl font-extrabold tracking-tight text-white">
-                      {formatRupiah(plan.price)}
+                      {formatRupiah(finalPrice)}
                     </span>
                     <span className="text-xs font-medium text-[#8C8C9A]">{plan.period}</span>
                   </div>
+                  {discount > 0 && (
+                    <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                      Hemat {formatRupiah(discount)} (Kode Referral)
+                    </span>
+                  )}
 
                   <div className="my-6 h-px bg-white/[0.08]" />
 

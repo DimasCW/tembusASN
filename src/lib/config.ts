@@ -83,6 +83,21 @@ export const siteConfig = {
     TKP: 195,
   },
 
+  /** Program Referral & Bagi Hasil (Opsi 1: Diskon Teman + Komisi Pengajak) */
+  referral: {
+    cookieName: "tembusasn_ref",
+    cookieMaxAgeDays: 30,
+    minWithdrawAmount: 25_000,
+    yearly: {
+      discount: 2_000, // Teman bayar Rp 13.000 (hemat Rp 2.000)
+      commission: 4_000, // Pengajak dapat Rp 4.000
+    },
+    lifetime: {
+      discount: 3_000, // Teman bayar Rp 32.000 (hemat Rp 3.000)
+      commission: 10_000, // Pengajak dapat Rp 10.000
+    },
+  },
+
   /** Standar default SKD CPNS BKN */
   skdDefaults: {
     totalQuestions: 110,

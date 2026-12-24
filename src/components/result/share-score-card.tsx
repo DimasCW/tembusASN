@@ -313,13 +313,23 @@ export function ShareScoreCard(props: ShareScoreCardProps) {
   const [downloading, setDownloading] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const myRefCode =
+    typeof window !== "undefined"
+      ? window.localStorage.getItem("tembusasn_my_ref_code")
+      : null;
+  const shareUrlWithRef = myRefCode
+    ? `${siteConfig.url.replace(/\/+$/, "")}/?ref=${encodeURIComponent(myRefCode)}`
+    : siteConfig.url;
+
   const shareText = [
     `Hasil Tryout CAT SKD Super HOTS di ${siteConfig.name}:`,
     `Skor Total: ${props.totalScore}/${props.maxTotal} (${props.passedPg ? "LULUS PG" : "Terus Berjuang"})`,
     `TWK: ${props.scoreTwk} | TIU: ${props.scoreTiu} | TKP: ${props.scoreTkp}`,
     props.rank ? `Peringkat: #${props.rank} dari ${props.totalParticipants} peserta` : "",
     ``,
-    `Yuk adu skor SKD 2027 gratis + pembahasan lengkap di ${siteConfig.url}`,
+    `Yuk adu skor SKD 2027 gratis + pembahasan lengkap di ${shareUrlWithRef}${
+      myRefCode ? ` (Kode diskon: ${myRefCode})` : ""
+    }`,
   ]
     .filter(Boolean)
     .join("\n");

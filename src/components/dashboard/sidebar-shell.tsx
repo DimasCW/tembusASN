@@ -19,6 +19,7 @@ import {
   Zap,
   BookX,
   Bookmark,
+  Gift,
   Layers,
   CalendarCheck2,
   MessageCircle,
@@ -101,6 +102,7 @@ export function SidebarShell({
   ];
 
   const accountNav = [
+    { label: "Undang & Cuan", href: "/dashboard/referral", icon: Gift },
     { label: "Profil & Akses", href: "/dashboard/profile", icon: UserCircle2 },
     ...(userRole === "admin"
       ? [{ label: "Admin Studio", href: "/admin", icon: ShieldCheck }]

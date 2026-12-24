@@ -9,6 +9,7 @@ import {
   Database,
   Eye,
   FolderPlus,
+  Gift,
   Receipt,
   Users,
   Wallet,
@@ -108,7 +109,7 @@ export default async function AdminOverviewPage() {
       </div>
 
       {/* Quick Action Cards */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
         <Link
           href="/admin/analytics"
           className="glass-card group flex flex-col justify-between rounded-2xl p-6"
@@ -173,6 +174,28 @@ export default async function AdminOverviewPage() {
           </div>
           <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 group-hover:translate-x-0.5 transition-transform">
             Lihat Daftar Transaksi
+            <ArrowRight className="h-3.5 w-3.5" />
+          </div>
+        </Link>
+
+        <Link
+          href="/admin/referrals"
+          className="glass-card group flex flex-col justify-between rounded-2xl p-6"
+        >
+          <div>
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300">
+              <Gift className="h-5 w-5" />
+            </div>
+            <h2 className="mt-4 text-base font-bold text-white">
+              Referral &amp; Pencairan Komisi
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#9A9AA6]">
+              Proses pengajuan pencairan saldo referral peserta (minimal Rp 25rb) ke DANA/Bank dan
+              pantau penukaran saldo menjadi paket Premium.
+            </p>
+          </div>
+          <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 group-hover:translate-x-0.5 transition-transform">
+            Kelola Pencairan
             <ArrowRight className="h-3.5 w-3.5" />
           </div>
         </Link>

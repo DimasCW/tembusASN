@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { siteConfig, type PlanType } from "@/lib/config";
 import { getPaymentProvider, type PaidPlanId } from "@/lib/payment";
+import { creditReferralCommissionForOrder } from "@/lib/referral/referral-store";
 import {
   createServiceRoleClient,
   isSupabaseServerConfigured,
@@ -74,12 +75,15 @@ export async function createCheckoutTransaction(params: {
   currentPlan: PlanType;
   planId: PaidPlanId;
   origin: string;
+  discountAmount?: number;
 }): Promise<StoredTransaction> {
   if (params.currentPlan === "lifetime") {
     throw new Error("Akun kamu sudah memiliki Akses Penuh Selamanya.");
   }
 
-  const amount = getOfficialPlanAmount(params.planId);
+  const baseAmount = getOfficialPlanAmount(params.planId);
+  const safeDiscount = Math.max(0, Math.min(baseAmount - 1000, Math.floor(params.discountAmount ?? 0)));
+  const amount = baseAmount - safeDiscount;
   const merchantOrderId = generateMerchantOrderId();
   const provider = getPaymentProvider();
 
@@ -252,6 +256,7 @@ export async function markTransactionPaidAndActivate(
     );
 
     if (error || !rpcOk) return { activated: false };
+    await creditReferralCommissionForOrder(merchantOrderId);
     return {
       activated: true,
       planPurchased: tx.plan_purchased as PaidPlanId,
@@ -277,6 +282,7 @@ export async function markTransactionPaidAndActivate(
     paidAt: new Date().toISOString(),
   };
   await writeLocalTransactions(list);
+  await creditReferralCommissionForOrder(merchantOrderId);
 
   return { activated: true, planPurchased: current.planPurchased };
 }

@@ -95,6 +95,11 @@ export function CheckoutWorkspace({
   const secs = String(secondsLeft % 60).padStart(2, "0");
   const planTitle =
     planPurchased === "lifetime" ? "Akses Penuh Selamanya" : "Akses Penuh 1 Tahun";
+  const officialPrice =
+    planPurchased === "lifetime"
+      ? siteConfig.plans.lifetime.price
+      : siteConfig.plans.yearly.price;
+  const referralDiscount = Math.max(0, officialPrice - amount);
 
   const waMessage = [
     `Halo Admin ${siteConfig.name}, saya sudah transfer pembayaran:`,
@@ -369,6 +374,22 @@ export function CheckoutWorkspace({
               <span className="text-[#8C8C9A]">Akun Tujuan</span>
               <span className="max-w-[180px] truncate font-medium text-white">{userEmail}</span>
             </div>
+            {referralDiscount > 0 && (
+              <>
+                <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+                  <span className="text-[#8C8C9A]">Harga Normal</span>
+                  <span className="font-mono text-[#8C8C9A] line-through">
+                    {formatRupiah(officialPrice)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+                  <span className="text-emerald-300">Diskon Kode Referral</span>
+                  <span className="font-mono font-semibold text-emerald-300">
+                    -{formatRupiah(referralDiscount)}
+                  </span>
+                </div>
+              </>
+            )}
             <div className="flex items-center justify-between pt-1">
               <span className="text-sm font-semibold text-white">Total Bayar</span>
               <span className="font-mono text-xl font-extrabold text-[#00D2FF]">
