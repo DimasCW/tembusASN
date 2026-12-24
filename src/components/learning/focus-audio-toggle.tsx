@@ -86,8 +86,10 @@ export function FocusAudioToggle({ compact = false }: { compact?: boolean }) {
     };
   }, []);
 
+  const isPomodoroRunning = pomodoroSec !== null;
+
   useEffect(() => {
-    if (pomodoroSec === null) return;
+    if (!isPomodoroRunning) return;
     const id = window.setInterval(() => {
       setPomodoroSec((prev) => {
         if (prev === null) return null;
@@ -99,7 +101,7 @@ export function FocusAudioToggle({ compact = false }: { compact?: boolean }) {
       });
     }, 1000);
     return () => window.clearInterval(id);
-  }, [pomodoroSec !== null]);
+  }, [isPomodoroRunning]);
 
   function cyclePreset() {
     if (preset === "off") {

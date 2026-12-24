@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Zap,
   BookX,
+  Bookmark,
   Layers,
   CalendarCheck2,
   MessageCircle,
@@ -72,21 +73,28 @@ export function SidebarShell({
       label: "Bank Salah",
       href: "/dashboard/mistakes",
       icon: BookX,
-      badge: isPremium ? "SR" : "PRO",
-      isProBadge: !isPremium,
+      badge: isPremium ? "SR" : "#01",
+      isProBadge: false,
     },
     {
       label: "Flashcard Sakti",
       href: "/dashboard/flashcards",
       icon: Layers,
-      badge: isPremium ? "48" : "PRO",
+      badge: isPremium ? "48" : "5 Free",
       isProBadge: !isPremium,
+    },
+    {
+      label: "Catatan H-3",
+      href: "/dashboard/notes",
+      icon: Bookmark,
+      badge: "H-3",
+      isProBadge: false,
     },
     {
       label: "Roadmap 30H",
       href: "/dashboard/roadmap",
       icon: CalendarCheck2,
-      badge: isPremium ? "30H" : "PRO",
+      badge: isPremium ? "30H" : "H1–3",
       isProBadge: !isPremium,
     },
   ];
@@ -186,17 +194,12 @@ export function SidebarShell({
               })}
             </nav>
 
-            {/* Fitur Juara (Premium Learning Accelerator) */}
+            {/* Ruang Belajar (Learning Accelerator) */}
             <div className="mt-5">
               <div className="flex items-center justify-between px-2.5">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5E5E6C]">
-                  Fitur Juara
+                  Ruang Belajar
                 </p>
-                {!isPremium && (
-                  <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-amber-300">
-                    PRO
-                  </span>
-                )}
               </div>
               <nav className="mt-2 space-y-1" aria-label="Fitur juara belajar">
                 {juaraNav.map((item) => {

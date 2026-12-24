@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  Bookmark,
   BookOpen,
   BookX,
   CalendarCheck2,
@@ -16,10 +17,14 @@ import {
 } from "lucide-react";
 import { getDashboardContext } from "@/lib/dashboard/get-dashboard-context";
 import { hasFreeExplanationAccess, siteConfig } from "@/lib/config";
+import { getUserLearningState } from "@/lib/learning/learning-store";
 import { PackageBrowser } from "@/components/dashboard/package-browser";
+import { DailyGoalRadarPanel } from "@/components/learning/daily-goal-radar-panel";
+import { DailyChallengeCard } from "@/components/learning/daily-challenge-card";
 
 export default async function DashboardOverviewPage() {
   const ctx = await getDashboardContext("/dashboard");
+  const learningState = await getUserLearningState(ctx.userId);
   const freePackages = ctx.packages.filter((p) => p.is_free);
   const featuredPackage =
     ctx.packages.find((p) => hasFreeExplanationAccess(p.slug)) ?? freePackages[0] ?? null;
@@ -101,6 +106,15 @@ export default async function DashboardOverviewPage() {
           );
         })}
       </div>
+
+      {/* Target Harian 10 Soal + Streak Belajar + SVG Radar Kompetensi 5 Sumbu */}
+      <DailyGoalRadarPanel
+        serverStreakDays={learningState.streakDays}
+        attempts={ctx.attempts}
+      />
+
+      {/* Tantangan 1 Soal HOTS Hari Ini (Gratis + Pembahasan + Story Share 9:16) */}
+      <DailyChallengeCard participantName={ctx.userName} />
 
       {/* Highlight: Mulai Cepat Paket HOTS #01 (Gratis + Pembahasan) + Mode Drilling */}
       {featuredPackage && (
@@ -211,13 +225,14 @@ export default async function DashboardOverviewPage() {
           </a>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[
             {
               href: "/dashboard/mistakes",
               title: "Bank Salah Otomatis",
               desc: "Kumpulkan semua soal keliru & tuntaskan dengan Spaced Repetition 2× benar berturut-turut.",
-              badge: ctx.isPremium ? "Aktif" : "Khusus PRO",
+              badge: ctx.isPremium ? "Aktif" : "HOTS #01 Gratis",
+              isFreeFriendly: true,
               icon: BookX,
               accent: "text-rose-300",
               border: "border-rose-500/25 hover:border-rose-400/45",
@@ -228,16 +243,29 @@ export default async function DashboardOverviewPage() {
               title: "48 Flashcard & Cheat Sheet",
               desc: "Kartu bolak-balik Jembatan Ingat TWK, Rumus Cepat TIU, & Pola Poin 5 TKP siap hafal 5 menit.",
               badge: ctx.isPremium ? "48 Kartu" : "5 Gratis • PRO",
+              isFreeFriendly: false,
               icon: Layers,
               accent: "text-[#7DE2FF]",
               border: "border-[#00D2FF]/25 hover:border-[#00D2FF]/50",
               cta: "Buka Flashcard",
             },
             {
+              href: "/dashboard/notes",
+              title: "Catatan & Bookmark H-3",
+              desc: "Tandai soal menjebak & tulis catatan singkat versimu sendiri agar praktis dibaca H-3 ujian.",
+              badge: "Gratis",
+              isFreeFriendly: true,
+              icon: Bookmark,
+              accent: "text-emerald-300",
+              border: "border-emerald-500/25 hover:border-emerald-400/45",
+              cta: "Buka Catatan H-3",
+            },
+            {
               href: "/dashboard/roadmap",
               title: "Roadmap 30 Hari + Streak",
               desc: "Misi harian terstruktur dari Hari 1–30 dengan Meteran Kesiapan 0–100% agar anti bingung mulai.",
               badge: ctx.isPremium ? "30 Misi" : "Hari 1–3 Gratis",
+              isFreeFriendly: false,
               icon: CalendarCheck2,
               accent: "text-amber-300",
               border: "border-amber-500/25 hover:border-amber-400/45",
@@ -258,12 +286,12 @@ export default async function DashboardOverviewPage() {
                     </span>
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${
-                        ctx.isPremium
+                        ctx.isPremium || item.isFreeFriendly
                           ? "border border-emerald-500/30 bg-emerald-500/12 text-emerald-300"
                           : "border border-amber-400/30 bg-amber-500/12 text-amber-200"
                       }`}
                     >
-                      {!ctx.isPremium && <Crown className="h-2.5 w-2.5" />}
+                      {!ctx.isPremium && !item.isFreeFriendly && <Crown className="h-2.5 w-2.5" />}
                       {item.badge}
                     </span>
                   </div>
