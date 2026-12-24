@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  Bookmark,
+  BookmarkCheck,
   BookOpenCheck,
   CheckCircle2,
   Lock,
@@ -14,6 +16,12 @@ import {
 } from "lucide-react";
 import { RichExplanationCard } from "@/components/exam/rich-explanation-card";
 import { formatRupiah, siteConfig } from "@/lib/config";
+import {
+  loadSavedNotes,
+  removeSavedNote,
+  upsertSavedNote,
+  type SavedNoteItem,
+} from "@/lib/learning/notes-client";
 import type { OptionKey, QuestionOption, SubtestType } from "@/lib/types/database";
 
 export interface ReviewQuestionItem {
@@ -43,6 +51,39 @@ export function ResultReviewSection({
 }: ResultReviewSectionProps) {
   const [filter, setFilter] = useState<"ALL" | SubtestType | "IMPROVE">("ALL");
   const [zoomImage, setZoomImage] = useState<{ src: string; alt: string } | null>(null);
+  const [savedNotes, setSavedNotes] = useState<Record<string, SavedNoteItem>>(() =>
+    loadSavedNotes()
+  );
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState("");
+
+  function toggleNoteEditor(q: ReviewQuestionItem) {
+    if (editingNoteId === q.id) {
+      setEditingNoteId(null);
+      return;
+    }
+    setNoteDraft(savedNotes[q.id]?.note ?? "");
+    setEditingNoteId(q.id);
+  }
+
+  function handleSaveNote(q: ReviewQuestionItem, bestKey: string) {
+    const updated = upsertSavedNote({
+      questionId: q.id,
+      subtest: q.subtest,
+      topic: q.topic,
+      questionPreview: q.question_text.slice(0, 220),
+      bestKey,
+      note: noteDraft.trim() || "Tandai untuk diulang H-3 ujian",
+      updatedAt: new Date().toISOString(),
+    });
+    setSavedNotes(updated);
+    setEditingNoteId(null);
+  }
+
+  function handleDeleteNote(qId: string) {
+    setSavedNotes(removeSavedNote(qId));
+    if (editingNoteId === qId) setEditingNoteId(null);
+  }
 
   const filteredQuestions = useMemo(() => {
     if (!reviewQuestions) return [];
@@ -157,12 +198,12 @@ export function ResultReviewSection({
             </span>
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-                Bonus Pembahasan Gratis • Super HOTS #01 (2026)
+                Bonus Pembahasan Gratis • Paket Pembuka HOTS #01
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#D8E6F2] sm:text-sm">
-                Seluruh <strong className="text-white">110 kunci jawaban, Cara Jawab Cepat, Diagram Visual &amp; Video YouTube</strong>{" "}
-                pada paket ini terbuka gratis untukmu! Paket #02–#10 juga gratis dikerjakan, dan
-                pembahasannya bisa dibuka sekaligus lewat Akses Penuh mulai{" "}
+                Seluruh <strong className="text-white">{totalQuestions} kunci jawaban, Cara Jawab Cepat, Diagram Visual &amp; Video YouTube</strong>{" "}
+                pada paket ini terbuka gratis untukmu! Paket lanjutan juga gratis dikerjakan, dan
+                seluruh pembahasannya bisa dibuka sekaligus lewat Akses Penuh mulai{" "}
                 <strong className="text-white">{formatRupiah(siteConfig.plans.yearly.price)}</strong>.
               </p>
             </div>
@@ -171,7 +212,7 @@ export function ResultReviewSection({
             href="/pricing"
             className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-xl border border-[#00D2FF]/45 bg-[#00D2FF]/15 px-4 py-2 text-xs font-bold text-[#7DE2FF] transition-all hover:bg-[#00D2FF]/25 hover:text-white sm:self-center"
           >
-            Buka Paket #02–#10
+            Buka Semua Paket
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -452,6 +493,75 @@ export function ResultReviewSection({
                       explanation={q.explanation}
                       onZoomImage={setZoomImage}
                     />
+                  </div>
+
+                  {/* Bookmark & Catatan Pribadi H-3 */}
+                  <div className="mt-4 rounded-xl border border-white/[0.08] bg-[#0B0D14] p-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleNoteEditor(q)}
+                        className={`inline-flex items-center gap-1.5 text-xs font-semibold transition-colors ${
+                          savedNotes[q.id]
+                            ? "text-amber-300"
+                            : "text-[#9A9AA6] hover:text-white"
+                        }`}
+                      >
+                        {savedNotes[q.id] ? (
+                          <BookmarkCheck className="h-4 w-4 text-amber-300" />
+                        ) : (
+                          <Bookmark className="h-4 w-4" />
+                        )}
+                        {savedNotes[q.id]
+                          ? "Tersimpan di Catatan H-3 (Edit Catatan)"
+                          : "Simpan Soal & Tulis Catatan H-3"}
+                      </button>
+
+                      <div className="flex items-center gap-3 text-[11px]">
+                        {savedNotes[q.id] && (
+                          <>
+                            <Link
+                              href="/dashboard/notes"
+                              className="font-semibold text-[#7DE2FF] hover:underline"
+                            >
+                              Lihat Semua Catatan →
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteNote(q.id)}
+                              className="text-rose-300 hover:underline"
+                            >
+                              Hapus
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    {savedNotes[q.id] && editingNoteId !== q.id && (
+                      <p className="mt-2 rounded-lg border border-amber-400/20 bg-amber-500/[0.07] px-3 py-2 text-xs text-amber-100">
+                        “{savedNotes[q.id].note}”
+                      </p>
+                    )}
+
+                    {editingNoteId === q.id && (
+                      <div className="mt-2.5 flex flex-col gap-2 sm:flex-row">
+                        <input
+                          type="text"
+                          value={noteDraft}
+                          onChange={(e) => setNoteDraft(e.target.value)}
+                          placeholder="Tulis pengingat singkat versi bahasamu sendiri (muncul di Catatan H-3)..."
+                          className="flex-1 rounded-lg border border-white/[0.12] bg-[#12141E] px-3 py-2 text-xs text-white placeholder:text-[#6E6E80] focus:border-[#00D2FF]/60 focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleSaveNote(q, bestKey)}
+                          className="rounded-lg bg-[#00D2FF] px-4 py-2 text-xs font-bold text-[#06090F] hover:brightness-110"
+                        >
+                          Simpan Catatan
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </article>

@@ -89,9 +89,20 @@ export function FinalCtaAndFooter() {
             <Link href="/#perbandingan" className="transition-colors hover:text-white">
               Perbandingan
             </Link>
+            <Link href="/belajar" className="transition-colors hover:text-white">
+              Panduan Belajar
+            </Link>
             <Link href="/#faq" className="transition-colors hover:text-white">
               FAQ
             </Link>
+            <a
+              href={siteConfig.community.whatsappGroupUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-emerald-300 transition-colors hover:text-emerald-200"
+            >
+              Komunitas WA
+            </a>
             <Link href="/login" className="transition-colors hover:text-white">
               Masuk
             </Link>

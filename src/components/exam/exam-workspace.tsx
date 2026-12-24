@@ -4,22 +4,29 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
+  AlignJustify,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
   CloudCheck,
+  EyeOff,
   Flag,
   Grid2x2,
   Loader2,
+  Maximize,
   Maximize2,
+  Minimize,
   Moon,
+  PenTool,
   Send,
   Sun,
   Trash2,
   X,
 } from "lucide-react";
+import { ScratchpadModal } from "@/components/exam/scratchpad-modal";
 import type { DraftAnswersMap } from "@/lib/exam/attempt-store";
+import { recordDailyPracticeIncrement } from "@/lib/learning/notes-client";
 import type { OptionKey, PublicQuestion, SubtestType } from "@/lib/types/database";
 
 interface ExamWorkspaceProps {
@@ -73,6 +80,10 @@ export function ExamWorkspace({
     return saved === "light" ? "light" : "dark";
   });
   const [fontSize, setFontSize] = useState<"sm" | "base" | "lg">("base");
+  const [comfortableSpacing, setComfortableSpacing] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [scratchpadOpen, setScratchpadOpen] = useState(false);
+  const [struckOptions, setStruckOptions] = useState<Record<string, OptionKey[]>>({});
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [zoomImage, setZoomImage] = useState<{ src: string; alt: string } | null>(null);
@@ -85,6 +96,41 @@ export function ExamWorkspace({
   const answersRef = useRef<DraftAnswersMap>(answers);
   const dirtyRef = useRef(false);
   const autoSubmittedRef = useRef(false);
+  const questionEnteredAtRef = useRef<number>(0);
+  const activeQuestionIdRef = useRef<string>(questions[0]?.id ?? "");
+
+  /** Catat durasi detik yang dihabiskan pada soal aktif (untuk Radar Waktu Per Soal) */
+  const flushActiveQuestionTime = useCallback((): DraftAnswersMap => {
+    const qId = activeQuestionIdRef.current;
+    const now = Date.now();
+    const enteredAt = questionEnteredAtRef.current;
+    questionEnteredAtRef.current = now;
+    if (!qId || enteredAt <= 0) return answersRef.current;
+    const deltaSec = Math.min(600, Math.max(0, Math.round((now - enteredAt) / 1000)));
+    if (deltaSec <= 0) return answersRef.current;
+
+    const prevEntry = answersRef.current[qId] ?? { selectedKey: null, isFlagged: false };
+    const updated: DraftAnswersMap = {
+      ...answersRef.current,
+      [qId]: {
+        ...prevEntry,
+        timeSpentSec: (prevEntry.timeSpentSec ?? 0) + deltaSec,
+      },
+    };
+    answersRef.current = updated;
+    dirtyRef.current = true;
+    return updated;
+  }, []);
+
+  useEffect(() => {
+    const nextQId = questions[currentIndex]?.id ?? "";
+    if (activeQuestionIdRef.current && activeQuestionIdRef.current !== nextQId) {
+      const updated = flushActiveQuestionTime();
+      setAnswers(updated);
+    }
+    activeQuestionIdRef.current = nextQId;
+    questionEnteredAtRef.current = Date.now();
+  }, [currentIndex, questions, flushActiveQuestionTime]);
 
   useEffect(() => {
     answersRef.current = answers;
@@ -96,6 +142,23 @@ export function ExamWorkspace({
   }, [answers, storageKey]);
 
   const isLight = theme === "light";
+
+  useEffect(() => {
+    const onFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+
+  function toggleFullscreen() {
+    if (typeof document === "undefined") return;
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }
 
   function toggleTheme() {
     setTheme((prev) => {
@@ -152,13 +215,15 @@ export function ExamWorkspace({
   const handleSubmitExam = useCallback(async () => {
     if (submitting) return;
     setSubmitting(true);
+    const finalAnswers = flushActiveQuestionTime();
     try {
       const res = await fetch(`/api/attempts/${attemptId}/submit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers: answersRef.current }),
+        body: JSON.stringify({ answers: finalAnswers }),
       });
       const data = (await res.json()) as { resultUrl?: string };
+      recordDailyPracticeIncrement(10);
       try {
         window.localStorage.removeItem(storageKey);
       } catch {
@@ -168,7 +233,7 @@ export function ExamWorkspace({
     } catch {
       setSubmitting(false);
     }
-  }, [attemptId, router, storageKey, submitting]);
+  }, [attemptId, flushActiveQuestionTime, router, storageKey, submitting]);
 
   // Live countdown timer from server expiresAt + auto-submit at 00:00:00
   useEffect(() => {
@@ -199,13 +264,33 @@ export function ExamWorkspace({
     (key: OptionKey) => {
       dirtyRef.current = true;
       setSyncStatus("local");
+      setStruckOptions((prev) => {
+        const list = prev[currentQuestion.id];
+        if (!list || !list.includes(key)) return prev;
+        return { ...prev, [currentQuestion.id]: list.filter((k) => k !== key) };
+      });
       setAnswers((prev) => ({
         ...prev,
         [currentQuestion.id]: {
           selectedKey: key,
           isFlagged: prev[currentQuestion.id]?.isFlagged ?? false,
+          timeSpentSec: prev[currentQuestion.id]?.timeSpentSec,
         },
       }));
+    },
+    [currentQuestion.id]
+  );
+
+  const toggleStrike = useCallback(
+    (key: OptionKey) => {
+      setStruckOptions((prev) => {
+        const cur = prev[currentQuestion.id] ?? [];
+        const exists = cur.includes(key);
+        return {
+          ...prev,
+          [currentQuestion.id]: exists ? cur.filter((k) => k !== key) : [...cur, key],
+        };
+      });
     },
     [currentQuestion.id]
   );
@@ -218,6 +303,7 @@ export function ExamWorkspace({
       [currentQuestion.id]: {
         selectedKey: null,
         isFlagged: prev[currentQuestion.id]?.isFlagged ?? false,
+        timeSpentSec: prev[currentQuestion.id]?.timeSpentSec,
       },
     }));
   }, [currentQuestion.id]);
@@ -230,6 +316,7 @@ export function ExamWorkspace({
       [currentQuestion.id]: {
         selectedKey: prev[currentQuestion.id]?.selectedKey ?? null,
         isFlagged: !(prev[currentQuestion.id]?.isFlagged ?? false),
+        timeSpentSec: prev[currentQuestion.id]?.timeSpentSec,
       },
     }));
   }, [currentQuestion.id]);
@@ -241,7 +328,7 @@ export function ExamWorkspace({
         setZoomImage(null);
         return;
       }
-      if (confirmOpen || mobileNavOpen || submitting || zoomImage) return;
+      if (confirmOpen || mobileNavOpen || submitting || zoomImage || scratchpadOpen) return;
       const target = e.target as HTMLElement | null;
       if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
 
@@ -258,7 +345,7 @@ export function ExamWorkspace({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [confirmOpen, mobileNavOpen, submitting, zoomImage, questions.length, selectOption, toggleFlag]);
+  }, [confirmOpen, mobileNavOpen, submitting, zoomImage, scratchpadOpen, questions.length, selectOption, toggleFlag]);
 
   const stats = useMemo(() => {
     let answered = 0;
@@ -290,12 +377,13 @@ export function ExamWorkspace({
           ? "border-sky-300 bg-sky-50 text-sky-800"
           : "border-[#00D2FF]/30 bg-[#00D2FF]/10 text-[#7DE2FF]";
 
+  const leadingClass = comfortableSpacing ? "leading-loose tracking-[0.01em]" : "leading-relaxed";
   const textSizeClass =
     fontSize === "lg"
-      ? "text-base sm:text-lg leading-relaxed"
+      ? `text-base sm:text-lg ${leadingClass}`
       : fontSize === "sm"
-        ? "text-xs sm:text-sm leading-relaxed"
-        : "text-sm sm:text-[15px] leading-relaxed";
+        ? `text-xs sm:text-sm ${leadingClass}`
+        : `text-sm sm:text-[15px] ${leadingClass}`;
 
   const surfaceClass = isLight
     ? "bg-white border-slate-200 text-slate-900"
@@ -498,6 +586,53 @@ export function ExamWorkspace({
               </button>
             </div>
 
+            {/* Kertas Buram Digital (Scratchpad) */}
+            <button
+              type="button"
+              onClick={() => setScratchpadOpen(true)}
+              title="Buka Kertas Buram Digital (coret-coret hitung cepat)"
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-medium transition-colors ${
+                isLight
+                  ? "border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  : "border-white/[0.1] bg-white/[0.04] text-[#D0D0DC] hover:border-[#00D2FF]/45 hover:text-[#7DE2FF]"
+              }`}
+            >
+              <PenTool className="h-3.5 w-3.5 text-[#00D2FF]" />
+              <span className="hidden xl:inline">Buram</span>
+            </button>
+
+            {/* Comfortable Line Spacing Toggle */}
+            <button
+              type="button"
+              onClick={() => setComfortableSpacing((v) => !v)}
+              title={comfortableSpacing ? "Spasi Baris Normal" : "Spasi Baris Lega (Anti-Lelah)"}
+              className={`hidden items-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-medium transition-colors md:inline-flex ${
+                comfortableSpacing
+                  ? "border-[#00D2FF]/50 bg-[#00D2FF]/15 text-[#7DE2FF]"
+                  : isLight
+                    ? "border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    : "border-white/[0.1] bg-white/[0.04] text-[#D0D0DC] hover:bg-white/[0.08]"
+              }`}
+            >
+              <AlignJustify className="h-3.5 w-3.5" />
+            </button>
+
+            {/* Fullscreen Focus Mode Toggle */}
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              title={isFullscreen ? "Keluar Mode Layar Penuh" : "Mode Fokus Layar Penuh"}
+              className={`hidden items-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-medium transition-colors sm:inline-flex ${
+                isFullscreen
+                  ? "border-emerald-500/45 bg-emerald-500/15 text-emerald-300"
+                  : isLight
+                    ? "border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    : "border-white/[0.1] bg-white/[0.04] text-[#D0D0DC] hover:bg-white/[0.08]"
+              }`}
+            >
+              {isFullscreen ? <Minimize className="h-3.5 w-3.5" /> : <Maximize className="h-3.5 w-3.5" />}
+            </button>
+
             {/* Dark / Light CAT BKN Mode Toggle */}
             <button
               type="button"
@@ -632,16 +767,28 @@ export function ExamWorkspace({
           </p>
 
           {/* Answer Options A-E (Visual Image Grid for Figural OR Clean Text List) */}
+          <div className="mt-5 flex items-center justify-between text-[11px] opacity-70">
+            <span>Pilih satu jawaban terbaik</span>
+            <span className="inline-flex items-center gap-1">
+              <EyeOff className="h-3 w-3" />
+              Klik ikon coret / klik kanan untuk eliminasi pengecoh
+            </span>
+          </div>
           {currentQuestion.options.some((o) => Boolean(o.image_url)) ? (
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {currentQuestion.options.map((opt) => {
                 const isSelected = currentEntry.selectedKey === opt.key;
+                const isStruck = (struckOptions[currentQuestion.id] ?? []).includes(opt.key);
                 return (
                   <div
                     key={opt.key}
                     role="button"
                     tabIndex={0}
                     onClick={() => selectOption(opt.key)}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      toggleStrike(opt.key);
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
@@ -649,6 +796,8 @@ export function ExamWorkspace({
                       }
                     }}
                     className={`group relative flex cursor-pointer flex-col rounded-2xl border p-2.5 text-left transition-all ${
+                      isStruck && !isSelected ? "opacity-40 grayscale" : ""
+                    } ${
                       isSelected
                         ? isLight
                           ? "border-sky-500 bg-sky-50 ring-2 ring-sky-500/35 shadow-sm"
@@ -672,26 +821,45 @@ export function ExamWorkspace({
                       >
                         {opt.key}
                       </span>
-                      {opt.image_url && (
+                      <div className="flex items-center gap-0.5">
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setZoomImage({
-                              src: opt.image_url!,
-                              alt: `Pilihan ${opt.key} - Soal Nomor ${currentQuestion.order_number}`,
-                            });
+                            toggleStrike(opt.key);
                           }}
-                          title={`Perbesar Gambar ${opt.key}`}
+                          title={isStruck ? "Batalkan coret opsi" : "Coret opsi pengecoh"}
                           className={`rounded-md p-1 transition-colors ${
-                            isLight
-                              ? "text-slate-400 hover:bg-slate-200 hover:text-slate-800"
-                              : "text-[#7A7A8C] hover:bg-white/10 hover:text-white"
+                            isStruck
+                              ? "bg-rose-500/20 text-rose-300"
+                              : isLight
+                                ? "text-slate-400 hover:bg-slate-200 hover:text-slate-800"
+                                : "text-[#7A7A8C] hover:bg-white/10 hover:text-white"
                           }`}
                         >
-                          <Maximize2 className="h-3.5 w-3.5" />
+                          <EyeOff className="h-3.5 w-3.5" />
                         </button>
-                      )}
+                        {opt.image_url && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setZoomImage({
+                                src: opt.image_url!,
+                                alt: `Pilihan ${opt.key} - Soal Nomor ${currentQuestion.order_number}`,
+                              });
+                            }}
+                            title={`Perbesar Gambar ${opt.key}`}
+                            className={`rounded-md p-1 transition-colors ${
+                              isLight
+                                ? "text-slate-400 hover:bg-slate-200 hover:text-slate-800"
+                                : "text-[#7A7A8C] hover:bg-white/10 hover:text-white"
+                            }`}
+                          >
+                            <Maximize2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
                     </div>
                     {opt.image_url && (
                       <div className="overflow-hidden rounded-xl bg-[#090D16] p-1">
@@ -705,6 +873,8 @@ export function ExamWorkspace({
                     )}
                     <span
                       className={`mt-2 text-center text-[11px] font-semibold ${
+                        isStruck && !isSelected ? "line-through" : ""
+                      } ${
                         isSelected
                           ? isLight
                             ? "text-sky-700"
@@ -719,15 +889,20 @@ export function ExamWorkspace({
               })}
             </div>
           ) : (
-            <div className="mt-6 space-y-2.5">
+            <div className="mt-3 space-y-2.5">
               {currentQuestion.options.map((opt) => {
                 const isSelected = currentEntry.selectedKey === opt.key;
+                const isStruck = (struckOptions[currentQuestion.id] ?? []).includes(opt.key);
                 return (
-                  <button
+                  <div
                     key={opt.key}
-                    type="button"
-                    onClick={() => selectOption(opt.key)}
-                    className={`flex w-full items-start gap-3.5 rounded-xl border px-4 py-3.5 text-left transition-all ${textSizeClass} ${
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      toggleStrike(opt.key);
+                    }}
+                    className={`flex items-stretch gap-1.5 rounded-xl border transition-all ${
+                      isStruck && !isSelected ? "opacity-50" : ""
+                    } ${
                       isSelected
                         ? isLight
                           ? "border-sky-500 bg-sky-50 text-slate-950 shadow-sm"
@@ -737,21 +912,44 @@ export function ExamWorkspace({
                           : "border-white/[0.08] bg-white/[0.02] text-[#C8C8D4] hover:border-white/[0.18] hover:bg-white/[0.04]"
                     }`}
                   >
-                    <span
-                      className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
-                        isSelected
-                          ? isLight
-                            ? "bg-sky-600 text-white"
-                            : "bg-[#00D2FF] text-[#06090F]"
+                    <button
+                      type="button"
+                      onClick={() => selectOption(opt.key)}
+                      className={`flex flex-1 items-start gap-3.5 px-4 py-3.5 text-left ${textSizeClass}`}
+                    >
+                      <span
+                        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
+                          isSelected
+                            ? isLight
+                              ? "bg-sky-600 text-white"
+                              : "bg-[#00D2FF] text-[#06090F]"
+                            : isLight
+                              ? "border border-slate-300 bg-slate-100 text-slate-700"
+                              : "border border-white/15 bg-white/[0.05] text-[#9A9AA6]"
+                        }`}
+                      >
+                        {opt.key}
+                      </span>
+                      <span className={`flex-1 ${isStruck && !isSelected ? "line-through" : ""}`}>
+                        {opt.text}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleStrike(opt.key)}
+                      title={isStruck ? "Batalkan coret opsi" : "Coret opsi pengecoh"}
+                      aria-label={`Coret opsi ${opt.key}`}
+                      className={`flex shrink-0 items-center justify-center rounded-r-xl px-3 transition-colors ${
+                        isStruck
+                          ? "bg-rose-500/15 text-rose-400"
                           : isLight
-                            ? "border border-slate-300 bg-slate-100 text-slate-700"
-                            : "border border-white/15 bg-white/[0.05] text-[#9A9AA6]"
+                            ? "text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                            : "text-[#6E6E7E] hover:bg-white/[0.05] hover:text-white"
                       }`}
                     >
-                      {opt.key}
-                    </span>
-                    <span className="flex-1">{opt.text}</span>
-                  </button>
+                      <EyeOff className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 );
               })}
             </div>
@@ -962,6 +1160,12 @@ export function ExamWorkspace({
           </div>
         </div>
       )}
+      {/* Kertas Buram Digital (Scratchpad Canvas Modal) */}
+      <ScratchpadModal
+        open={scratchpadOpen}
+        onClose={() => setScratchpadOpen(false)}
+        questionLabel={`Kertas Buram — Soal No. ${currentQuestion.order_number} (${currentQuestion.subtest})`}
+      />
     </div>
   );
 }

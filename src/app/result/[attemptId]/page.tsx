@@ -11,13 +11,25 @@ import {
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { getAuthenticatedSession } from "@/lib/auth/session";
 import { hasFreeExplanationAccess } from "@/lib/config";
-import { getAttemptById, getQuestionsForPackageId } from "@/lib/exam/attempt-store";
+import { DRILL_TOPICS_BY_SUBTEST, matchesDrillTopic } from "@/lib/drilling/catalog";
+import {
+  getAttemptById,
+  getLeaderboardForPackage,
+  getQuestionsForPackageId,
+} from "@/lib/exam/attempt-store";
 import { calculateSkdScore } from "@/lib/exam/scoring";
-import type { OptionKey } from "@/lib/types/database";
+import type { OptionKey, SubtestType } from "@/lib/types/database";
 import {
   ResultReviewSection,
   type ReviewQuestionItem,
 } from "@/components/result/result-review-section";
+import { ShareScoreCard } from "@/components/result/share-score-card";
+import {
+  ResultInsightsPanel,
+  type SlowQuestionItem,
+  type WeakTopicRecipe,
+} from "@/components/result/result-insights-panel";
+import { FocusAudioToggle } from "@/components/learning/focus-audio-toggle";
 
 interface ResultPageProps {
   params: Promise<{ attemptId: string }>;
@@ -40,7 +52,11 @@ export default async function ResultPage({ params }: ResultPageProps) {
     redirect(`/exam/${attempt.id}`);
   }
 
-  const questions = await getQuestionsForPackageId(attempt.packageId);
+  const [questions, pkgLeaderboard] = await Promise.all([
+    getQuestionsForPackageId(attempt.packageId),
+    getLeaderboardForPackage(attempt.packageSlug),
+  ]);
+  const myRankEntry = pkgLeaderboard.entries.find((e) => e.userId === session.userId);
   const flatAnswers: Record<string, OptionKey | null> = {};
   for (const [qId, entry] of Object.entries(attempt.draftAnswers)) {
     flatAnswers[qId] = entry?.selectedKey ?? null;
@@ -51,6 +67,77 @@ export default async function ResultPage({ params }: ResultPageProps) {
     pg_tiu: attempt.pgTiu,
     pg_tkp: attempt.pgTkp,
   });
+
+  // 1) Hitung jumlah soal salah (TWK/TIU < 5, TKP <= 3) yang otomatis masuk Bank Salah
+  let mistakesAddedCount = 0;
+  for (const q of questions) {
+    const pts = breakdown.perQuestionPoints[q.id] ?? 0;
+    if (q.subtest === "TKP" ? pts <= 3 : pts < 5) {
+      mistakesAddedCount++;
+    }
+  }
+
+  // 2) Diagnosa 3 topik terlemah untuk Resep Belajar 1-Klik -> Drilling
+  const drillAgg = new Map<
+    string,
+    { subtest: SubtestType; drillTopicId: string; topicLabel: string; earned: number; max: number; count: number }
+  >();
+  for (const q of questions) {
+    const candidates = (DRILL_TOPICS_BY_SUBTEST[q.subtest] ?? []).filter(
+      (opt) => opt.id !== "ALL"
+    );
+    const matched = candidates.find((opt) => matchesDrillTopic(q.subtest, opt.id, q.topic));
+    const drillId = matched?.id ?? "ALL";
+    const drillLabel = matched?.label ?? `Semua Topik ${q.subtest}`;
+    const key = `${q.subtest}:${drillId}`;
+    const entry = drillAgg.get(key) ?? {
+      subtest: q.subtest,
+      drillTopicId: drillId,
+      topicLabel: drillLabel,
+      earned: 0,
+      max: 0,
+      count: 0,
+    };
+    entry.earned += breakdown.perQuestionPoints[q.id] ?? 0;
+    entry.max += 5;
+    entry.count += 1;
+    drillAgg.set(key, entry);
+  }
+  const weakRecipes: WeakTopicRecipe[] = Array.from(drillAgg.values())
+    .map((e) => ({
+      subtest: e.subtest,
+      topicLabel: e.topicLabel,
+      drillTopicId: e.drillTopicId,
+      accuracyPct: e.max > 0 ? Math.round((e.earned / e.max) * 100) : 0,
+      lostPoints: Math.max(0, e.max - e.earned),
+      questionCount: e.count,
+    }))
+    .filter((r) => r.accuracyPct < 80 && r.lostPoints > 0)
+    .sort((a, b) => b.lostPoints - a.lostPoints || a.accuracyPct - b.accuracyPct)
+    .slice(0, 3);
+
+  // 3) Radar Waktu Per Soal (jika draftAnswers menyimpan timeSpentSec)
+  const timedQuestions: SlowQuestionItem[] = [];
+  let totalTrackedSec = 0;
+  for (const q of questions) {
+    const sec = Number(attempt.draftAnswers[q.id]?.timeSpentSec ?? 0);
+    if (sec > 0) {
+      totalTrackedSec += sec;
+      timedQuestions.push({
+        orderNumber: q.order_number,
+        subtest: q.subtest,
+        topic: q.topic,
+        seconds: sec,
+        earnedPoints: breakdown.perQuestionPoints[q.id] ?? 0,
+      });
+    }
+  }
+  const avgSecondsPerQuestion =
+    timedQuestions.length > 0 ? Math.round(totalTrackedSec / timedQuestions.length) : null;
+  const overBudgetCount = timedQuestions.filter((t) => t.seconds > 75).length;
+  const slowQuestions = [...timedQuestions]
+    .sort((a, b) => b.seconds - a.seconds)
+    .slice(0, 5);
 
   const maxTwk = questions.filter((q) => q.subtest === "TWK").length * 5;
   const maxTiu = questions.filter((q) => q.subtest === "TIU").length * 5;
@@ -112,7 +199,10 @@ export default async function ResultPage({ params }: ResultPageProps) {
       <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0A0A0C]/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <BrandLogo href="/dashboard" />
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="hidden sm:block">
+              <FocusAudioToggle compact />
+            </div>
             <Link
               href={`/dashboard/leaderboard?pkg=${encodeURIComponent(attempt.packageSlug)}`}
               className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#D4D4E0] hover:border-white/[0.2] hover:text-white"
@@ -242,7 +332,43 @@ export default async function ResultPage({ params }: ResultPageProps) {
               );
             })}
           </div>
+          {/* Shareable Score Card (Gratis untuk semua peserta — viral IG Story / WA!) */}
+          <div className="relative mt-6 flex flex-col justify-between gap-3 border-t border-white/[0.08] pt-5 sm:flex-row sm:items-center">
+            <span className="text-xs text-[#9A9AA6]">
+              Bagikan pencapaian tryoutmu ke IG Story / Status WA:
+            </span>
+            <ShareScoreCard
+              participantName={session.fullName}
+              packageTitle={attempt.packageTitle}
+              scoreTwk={attempt.scoreTwk}
+              scoreTiu={attempt.scoreTiu}
+              scoreTkp={attempt.scoreTkp}
+              pgTwk={attempt.pgTwk}
+              pgTiu={attempt.pgTiu}
+              pgTkp={attempt.pgTkp}
+              totalScore={attempt.totalScore}
+              maxTotal={maxTotal}
+              passedPg={attempt.passedPg}
+              rank={myRankEntry?.rank ?? null}
+              totalParticipants={pkgLeaderboard.entries.length}
+            />
+          </div>
         </section>
+
+        {/* Zona Aman 3x Formasi + Resep Belajar 1-Klik + Radar Waktu + Komunitas WA */}
+        <ResultInsightsPanel
+          isPremium={canViewExplanations}
+          totalScore={attempt.totalScore}
+          passedPg={attempt.passedPg}
+          scoreTwk={attempt.scoreTwk}
+          scoreTiu={attempt.scoreTiu}
+          scoreTkp={attempt.scoreTkp}
+          weakRecipes={weakRecipes}
+          slowQuestions={slowQuestions}
+          avgSecondsPerQuestion={avgSecondsPerQuestion}
+          overBudgetCount={overBudgetCount}
+          mistakesAddedCount={mistakesAddedCount}
+        />
 
         {/* Topic Mastery Breakdown */}
         <section className="rounded-2xl border border-white/[0.08] bg-[#121215] p-6">
@@ -298,7 +424,7 @@ export default async function ResultPage({ params }: ResultPageProps) {
           </div>
         </section>
 
-        {/* Kunci Jawaban & Pembahasan (Gratis penuh di HOTS #01 2026; Server-Side Paywall di Paket #02–#10) */}
+        {/* Kunci Jawaban & Pembahasan (Gratis penuh di HOTS #01 2026 & 2027; Server-Side Paywall di Paket Lanjutan) */}
         <ResultReviewSection
           totalQuestions={questions.length}
           reviewQuestions={reviewQuestions}

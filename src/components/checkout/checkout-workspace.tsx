@@ -124,25 +124,38 @@ export function CheckoutWorkspace({
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-[#9A9AA6]">
           Invoice <span className="font-mono text-white">{orderId}</span> sebesar{" "}
-          <strong className="text-white">{formatRupiah(amount)}</strong> telah lunas. Seluruh
-          paket Tryout SKD lintas edisi CPNS beserta kunci jawaban dan pembahasan lengkap kini
-          terbuka untuk akun <strong className="text-white">{userEmail}</strong>.
+          <strong className="text-white">{formatRupiah(amount)}</strong> telah lunas. Seluruh 30
+          paket Tryout SKD (3.300 soal), Bank Salah Otomatis, 48 Flashcard Sakti, Radar Waktu, dan
+          Roadmap 30 Hari kini terbuka penuh untuk akun{" "}
+          <strong className="text-white">{userEmail}</strong>.
         </p>
 
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link
-            href="/dashboard/packages"
+            href="/dashboard/roadmap"
             className="btn-glow inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-6 py-3 text-sm font-semibold text-[#06090F] transition-all hover:brightness-110"
           >
-            Buka Semua Paket Tryout
+            Mulai Roadmap 30 Hari
             <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
-            href="/dashboard/history"
+            href="/dashboard/packages"
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.04] px-5 py-3 text-sm font-medium text-white hover:bg-white/[0.08]"
           >
-            Buka Pembahasan Riwayat
+            Buka 30 Paket Tryout
           </Link>
+        </div>
+
+        <div className="mt-5 border-t border-white/[0.08] pt-5">
+          <a
+            href={siteConfig.community.whatsappGroupUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-5 py-2.5 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/20"
+          >
+            <MessageCircle className="h-4 w-4 text-emerald-400" />
+            Gabung {siteConfig.community.channelName}
+          </a>
         </div>
       </div>
     );

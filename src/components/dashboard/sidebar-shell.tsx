@@ -17,9 +17,13 @@ import {
   CalendarRange,
   ShieldCheck,
   Zap,
+  BookX,
+  Layers,
+  CalendarCheck2,
+  MessageCircle,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import type { PlanType } from "@/lib/config";
+import { siteConfig, type PlanType } from "@/lib/config";
 
 interface SidebarShellProps {
   userName: string;
@@ -63,6 +67,30 @@ export function SidebarShell({
     { label: "Peringkat", href: "/dashboard/leaderboard", icon: Trophy },
   ];
 
+  const juaraNav = [
+    {
+      label: "Bank Salah",
+      href: "/dashboard/mistakes",
+      icon: BookX,
+      badge: isPremium ? "SR" : "PRO",
+      isProBadge: !isPremium,
+    },
+    {
+      label: "Flashcard Sakti",
+      href: "/dashboard/flashcards",
+      icon: Layers,
+      badge: isPremium ? "48" : "PRO",
+      isProBadge: !isPremium,
+    },
+    {
+      label: "Roadmap 30H",
+      href: "/dashboard/roadmap",
+      icon: CalendarCheck2,
+      badge: isPremium ? "30H" : "PRO",
+      isProBadge: !isPremium,
+    },
+  ];
+
   const accountNav = [
     { label: "Profil & Akses", href: "/dashboard/profile", icon: UserCircle2 },
     ...(userRole === "admin"
@@ -78,7 +106,7 @@ export function SidebarShell({
     .join("") || "TA";
 
   const activeTitle =
-    [...mainNav, ...accountNav].find((item) =>
+    [...mainNav, ...juaraNav, ...accountNav].find((item) =>
       item.href === "/dashboard"
         ? pathname === "/dashboard"
         : pathname.startsWith(item.href)
@@ -94,9 +122,9 @@ export function SidebarShell({
   function renderNavContent(closeDrawer?: () => void) {
     return (
       <div className="flex h-full flex-col justify-between">
-        <div>
+        <div className="flex min-h-0 flex-1 flex-col">
           {/* Sidebar Brand Header */}
-          <div className="flex h-14 items-center justify-between border-b border-white/[0.08] px-4">
+          <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.08] px-4">
             <BrandLogo href="/dashboard" />
             {closeDrawer && (
               <button
@@ -111,7 +139,7 @@ export function SidebarShell({
           </div>
 
           {/* Primary Menu */}
-          <div className="px-3 pt-5">
+          <div className="flex-1 overflow-y-auto px-3 py-4">
             <p className="px-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5E5E6C]">
               Menu Utama
             </p>
@@ -157,6 +185,59 @@ export function SidebarShell({
                 );
               })}
             </nav>
+
+            {/* Fitur Juara (Premium Learning Accelerator) */}
+            <div className="mt-5">
+              <div className="flex items-center justify-between px-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5E5E6C]">
+                  Fitur Juara
+                </p>
+                {!isPremium && (
+                  <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-amber-300">
+                    PRO
+                  </span>
+                )}
+              </div>
+              <nav className="mt-2 space-y-1" aria-label="Fitur juara belajar">
+                {juaraNav.map((item) => {
+                  const Icon = item.icon;
+                  const active = pathname.startsWith(item.href);
+
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={closeDrawer}
+                      className={`group flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition-all ${
+                        active
+                          ? "border border-white/[0.09] bg-white/[0.07] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                          : "border border-transparent text-[#9A9AA6] hover:bg-white/[0.04] hover:text-[#E4E4EC]"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Icon
+                          className={`h-4 w-4 transition-colors ${
+                            active ? "text-[#00D2FF]" : "text-[#70707E] group-hover:text-[#B8B8C6]"
+                          }`}
+                        />
+                        {item.label}
+                      </span>
+                      <span
+                        className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                          item.isProBadge
+                            ? "bg-amber-500/15 text-amber-300"
+                            : active
+                              ? "bg-[#00D2FF]/15 text-[#7DE2FF]"
+                              : "bg-white/[0.05] text-[#7E7E8E]"
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
 
             {/* Quick Edition Filter Shortcuts */}
             {editionYears.length > 0 && (
@@ -222,12 +303,26 @@ export function SidebarShell({
         </div>
 
         {/* Bottom User Profile & Subtle Access Link */}
-        <div className="border-t border-white/[0.08] p-3">
+        <div className="shrink-0 border-t border-white/[0.08] p-3">
+          <a
+            href={siteConfig.community.whatsappGroupUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={closeDrawer}
+            className="mb-2 flex items-center justify-between rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] px-3 py-2 text-xs transition-colors hover:border-emerald-400/45 hover:bg-emerald-500/15"
+          >
+            <span className="flex items-center gap-2 font-medium text-emerald-200">
+              <MessageCircle className="h-3.5 w-3.5 text-emerald-400" />
+              Grup WA Pejuang
+            </span>
+            <span className="text-[10px] font-semibold text-emerald-300">Gabung →</span>
+          </a>
+
           {!isPremium && (
             <Link
               href="/pricing"
               onClick={closeDrawer}
-              className="mb-3 flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-xs transition-colors hover:border-[#00D2FF]/35 hover:bg-[#00D2FF]/[0.06]"
+              className="mb-2.5 flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs transition-colors hover:border-[#00D2FF]/35 hover:bg-[#00D2FF]/[0.06]"
             >
               <span className="flex items-center gap-2 font-medium text-[#D4D4E0]">
                 <Sparkles className="h-3.5 w-3.5 text-[#00D2FF]" />

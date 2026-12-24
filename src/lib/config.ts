@@ -67,6 +67,22 @@ export const siteConfig = {
     ],
   },
 
+  /** Komunitas WhatsApp Pejuang TembusASN */
+  community: {
+    whatsappGroupUrl:
+      process.env.NEXT_PUBLIC_WA_COMMUNITY_URL ||
+      "https://wa.me/6281371758592?text=Halo%20Admin%20TembusASN%2C%20saya%20ingin%20bergabung%20ke%20Grup%20%2F%20Saluran%20WA%20Pejuang%20TembusASN%20untuk%20latihan%20soal%20HOTS%20harian!",
+    channelName: "Komunitas WA Pejuang TembusASN",
+  },
+
+  /** Target Zona Aman Perankingan 3x Formasi (di atas PG minimal 311) */
+  safeZoneTargets: {
+    total: 420,
+    TWK: 100,
+    TIU: 125,
+    TKP: 195,
+  },
+
   /** Standar default SKD CPNS BKN */
   skdDefaults: {
     totalQuestions: 110,

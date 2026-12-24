@@ -4,15 +4,19 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  Bookmark,
+  BookmarkCheck,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
+  EyeOff,
   Flame,
   Loader2,
   Lock,
   Maximize2,
   Moon,
+  PenTool,
   RotateCcw,
   SlidersHorizontal,
   Sparkles,
@@ -24,6 +28,8 @@ import {
   Zap,
 } from "lucide-react";
 import { RichExplanationCard } from "@/components/exam/rich-explanation-card";
+import { ScratchpadModal } from "@/components/exam/scratchpad-modal";
+import { FocusAudioToggle } from "@/components/learning/focus-audio-toggle";
 import type { DrillCheckedItem } from "@/app/api/drilling/check/route";
 import {
   DRILL_TOPICS_BY_SUBTEST,
@@ -31,11 +37,21 @@ import {
   type DrillSubtestFilter,
 } from "@/lib/drilling/catalog";
 import { formatRupiah, siteConfig } from "@/lib/config";
+import {
+  loadSavedNotes,
+  recordDailyPracticeIncrement,
+  removeSavedNote,
+  upsertSavedNote,
+  type SavedNoteItem,
+} from "@/lib/learning/notes-client";
 import type { OptionKey, PublicQuestion } from "@/lib/types/database";
 
 interface DrillingWorkspaceProps {
   isPremium: boolean;
   totalBankQuestions: number;
+  initialSubtest?: DrillSubtestFilter;
+  initialTopic?: string;
+  initialCount?: number;
 }
 
 type DrillStage = "setup" | "active" | "summary";
@@ -47,13 +63,19 @@ function formatTimer(seconds: number): string {
   return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
 }
 
-export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWorkspaceProps) {
+export function DrillingWorkspace({
+  isPremium,
+  totalBankQuestions,
+  initialSubtest = "TIU",
+  initialTopic = "ALL",
+  initialCount = 10,
+}: DrillingWorkspaceProps) {
   const [stage, setStage] = useState<DrillStage>("setup");
 
   // Setup state
-  const [subtest, setSubtest] = useState<DrillSubtestFilter>("TIU");
-  const [topicId, setTopicId] = useState<string>("ALL");
-  const [count, setCount] = useState<number>(10);
+  const [subtest, setSubtest] = useState<DrillSubtestFilter>(initialSubtest);
+  const [topicId, setTopicId] = useState<string>(initialTopic);
+  const [count, setCount] = useState<number>(initialCount);
   const [mode, setMode] = useState<DrillMode>("instant");
   const [loadingStart, setLoadingStart] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -75,6 +97,48 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [zoomImage, setZoomImage] = useState<{ src: string; alt: string } | null>(null);
+  const [scratchpadOpen, setScratchpadOpen] = useState(false);
+  const [struckOptions, setStruckOptions] = useState<Record<string, OptionKey[]>>({});
+  const [savedNotes, setSavedNotes] = useState<Record<string, SavedNoteItem>>(() =>
+    loadSavedNotes()
+  );
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState("");
+
+  function toggleStrike(qId: string, key: OptionKey) {
+    setStruckOptions((prev) => {
+      const cur = prev[qId] ?? [];
+      return {
+        ...prev,
+        [qId]: cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key],
+      };
+    });
+  }
+
+  function openNoteEditor(q: PublicQuestion) {
+    const existing = savedNotes[q.id];
+    setNoteDraft(existing?.note ?? "");
+    setEditingNoteId(editingNoteId === q.id ? null : q.id);
+  }
+
+  function saveQuestionNote(q: PublicQuestion, bestKey: string) {
+    const updated = upsertSavedNote({
+      questionId: q.id,
+      subtest: q.subtest,
+      topic: q.topic,
+      questionPreview: q.question_text.slice(0, 220),
+      bestKey,
+      note: noteDraft.trim() || "Tandai untuk diulang H-3 ujian",
+      updatedAt: new Date().toISOString(),
+    });
+    setSavedNotes(updated);
+    setEditingNoteId(null);
+  }
+
+  function deleteQuestionNote(qId: string) {
+    setSavedNotes(removeSavedNote(qId));
+    if (editingNoteId === qId) setEditingNoteId(null);
+  }
 
   const isLight = theme === "light";
   const topicOptions = DRILL_TOPICS_BY_SUBTEST[subtest];
@@ -138,6 +202,7 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
       const item = data.results?.[0];
       if (item) {
         setCheckedMap((prev) => ({ ...prev, [item.questionId]: item }));
+        recordDailyPracticeIncrement(1);
       }
     } finally {
       setChecking(false);
@@ -181,11 +246,15 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
       if (data.summary) {
         setSessionSummary(data.summary);
       }
+      if (mode === "sprint") {
+        const answeredCount = Object.values(selectedMap).filter(Boolean).length;
+        recordDailyPracticeIncrement(Math.max(1, answeredCount));
+      }
     } finally {
       setChecking(false);
     }
     setStage("summary");
-  }, [checking, questions, selectedMap]);
+  }, [checking, mode, questions, selectedMap]);
 
   // Sprint countdown timer (triggers auto-finish inside interval callback)
   const hasSprintTimer = secondsLeft !== null;
@@ -213,7 +282,7 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
         setZoomImage(null);
         return;
       }
-      if (zoomImage) return;
+      if (zoomImage || scratchpadOpen) return;
       const target = e.target as HTMLElement | null;
       if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
 
@@ -246,6 +315,7 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
     questions.length,
     mode,
     zoomImage,
+    scratchpadOpen,
     checkSingleInstant,
   ]);
 
@@ -293,17 +363,20 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
             </p>
           </div>
 
-          <div
-            className={`inline-flex items-center gap-2 self-start rounded-xl border px-3.5 py-2 text-xs font-medium sm:self-auto ${
-              isPremium
-                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                : "border-[#00D2FF]/30 bg-[#00D2FF]/10 text-[#7DE2FF]"
-            }`}
-          >
-            <Sparkles className="h-3.5 w-3.5 shrink-0" />
-            {isPremium
-              ? `Akses Penuh • Bank ${totalBankQuestions.toLocaleString("id-ID")} Soal + Pembahasan Instan`
-              : `Semua ${totalBankQuestions.toLocaleString("id-ID")} Soal Gratis • Pembahasan Gratis di HOTS #01`}
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <FocusAudioToggle compact />
+            <div
+              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium ${
+                isPremium
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                  : "border-[#00D2FF]/30 bg-[#00D2FF]/10 text-[#7DE2FF]"
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              {isPremium
+                ? `Akses Penuh • Bank ${totalBankQuestions.toLocaleString("id-ID")} Soal + Pembahasan Instan`
+                : `Semua ${totalBankQuestions.toLocaleString("id-ID")} Soal Gratis • Pembahasan Gratis di HOTS #01`}
+            </div>
           </div>
         </div>
 
@@ -878,6 +951,20 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
               {formatTimer(secondsLeft)}
             </span>
           )}
+          <FocusAudioToggle compact />
+          <button
+            type="button"
+            onClick={() => setScratchpadOpen(true)}
+            title="Buka Kertas Buram Digital"
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
+              isLight
+                ? "border-slate-200 bg-slate-100 text-slate-700"
+                : "border-white/[0.1] bg-white/[0.04] text-[#D0D0DC] hover:border-[#00D2FF]/45 hover:text-[#7DE2FF]"
+            }`}
+          >
+            <PenTool className="h-3.5 w-3.5 text-[#00D2FF]" />
+            <span className="hidden sm:inline">Buram</span>
+          </button>
           <button
             type="button"
             onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
@@ -990,6 +1077,7 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {currentQuestion.options.map((opt) => {
               const isSelected = currentSelected === opt.key;
+              const isStruck = !currentChecked && (struckOptions[currentQuestion.id] ?? []).includes(opt.key);
               const isBest = currentChecked?.explanationUnlocked ? currentChecked.bestKey === opt.key : false;
               const isWrongPick =
                 Boolean(currentChecked?.explanationUnlocked) && isSelected && !currentChecked?.isPerfect;
@@ -1016,33 +1104,55 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
                     if (currentChecked) return;
                     setSelectedMap((prev) => ({ ...prev, [currentQuestion.id]: opt.key }));
                   }}
+                  onContextMenu={(e) => {
+                    if (currentChecked) return;
+                    e.preventDefault();
+                    toggleStrike(currentQuestion.id, opt.key);
+                  }}
                   onKeyDown={(e) => {
                     if ((e.key === "Enter" || e.key === " ") && !currentChecked) {
                       e.preventDefault();
                       setSelectedMap((prev) => ({ ...prev, [currentQuestion.id]: opt.key }));
                     }
                   }}
-                  className={`flex cursor-pointer flex-col rounded-2xl border p-2.5 transition-all ${cardCls}`}
+                  className={`flex cursor-pointer flex-col rounded-2xl border p-2.5 transition-all ${
+                    isStruck && !isSelected ? "opacity-40 grayscale" : ""
+                  } ${cardCls}`}
                 >
                   <div className="mb-2 flex items-center justify-between">
                     <span className="flex h-6 w-6 items-center justify-center rounded-md bg-white/10 font-mono text-xs font-bold">
                       {opt.key}
                     </span>
-                    {opt.image_url && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setZoomImage({
-                            src: opt.image_url!,
-                            alt: `Pilihan ${opt.key} — Soal #${currentQuestion.order_number}`,
-                          });
-                        }}
-                        className="rounded p-1 opacity-70 hover:opacity-100"
-                      >
-                        <Maximize2 className="h-3.5 w-3.5" />
-                      </button>
-                    )}
+                    <div className="flex items-center gap-0.5">
+                      {!currentChecked && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleStrike(currentQuestion.id, opt.key);
+                          }}
+                          title="Coret opsi pengecoh"
+                          className={`rounded p-1 ${isStruck ? "bg-rose-500/20 text-rose-300" : "opacity-60 hover:opacity-100"}`}
+                        >
+                          <EyeOff className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                      {opt.image_url && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setZoomImage({
+                              src: opt.image_url!,
+                              alt: `Pilihan ${opt.key} — Soal #${currentQuestion.order_number}`,
+                            });
+                          }}
+                          className="rounded p-1 opacity-70 hover:opacity-100"
+                        >
+                          <Maximize2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                   {opt.image_url && (
                     <div className="overflow-hidden rounded-xl bg-[#090D16] p-1">
@@ -1062,6 +1172,7 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
           <div className="mt-6 space-y-2.5">
             {currentQuestion.options.map((opt) => {
               const isSelected = currentSelected === opt.key;
+              const isStruck = !currentChecked && (struckOptions[currentQuestion.id] ?? []).includes(opt.key);
               const isBest = currentChecked?.explanationUnlocked ? currentChecked.bestKey === opt.key : false;
               const isWrongPick =
                 Boolean(currentChecked?.explanationUnlocked) && isSelected && !currentChecked?.isPerfect;
@@ -1086,27 +1197,52 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
               }
 
               return (
-                <button
+                <div
                   key={opt.key}
-                  type="button"
-                  disabled={Boolean(currentChecked)}
-                  onClick={() =>
-                    setSelectedMap((prev) => ({ ...prev, [currentQuestion.id]: opt.key }))
-                  }
-                  className={`flex w-full items-start justify-between gap-3 rounded-xl border px-4 py-3 text-left text-xs leading-relaxed transition-all sm:text-sm ${rowCls}`}
+                  onContextMenu={(e) => {
+                    if (currentChecked) return;
+                    e.preventDefault();
+                    toggleStrike(currentQuestion.id, opt.key);
+                  }}
+                  className={`flex items-stretch rounded-xl border transition-all ${
+                    isStruck && !isSelected ? "opacity-45" : ""
+                  } ${rowCls}`}
                 >
-                  <div className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current/20 font-mono text-xs font-bold">
-                      {opt.key}
-                    </span>
-                    <span>{opt.text}</span>
-                  </div>
-                  {pts !== undefined && (
-                    <span className="shrink-0 rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] font-bold">
-                      {isBest ? `Kunci (${pts}pt)` : currentQuestion.subtest === "TKP" ? `${pts}pt` : ""}
-                    </span>
+                  <button
+                    type="button"
+                    disabled={Boolean(currentChecked)}
+                    onClick={() =>
+                      setSelectedMap((prev) => ({ ...prev, [currentQuestion.id]: opt.key }))
+                    }
+                    className="flex flex-1 items-start justify-between gap-3 px-4 py-3 text-left text-xs leading-relaxed sm:text-sm"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current/20 font-mono text-xs font-bold">
+                        {opt.key}
+                      </span>
+                      <span className={isStruck && !isSelected ? "line-through" : ""}>
+                        {opt.text}
+                      </span>
+                    </div>
+                    {pts !== undefined && (
+                      <span className="shrink-0 rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] font-bold">
+                        {isBest ? `Kunci (${pts}pt)` : currentQuestion.subtest === "TKP" ? `${pts}pt` : ""}
+                      </span>
+                    )}
+                  </button>
+                  {!currentChecked && (
+                    <button
+                      type="button"
+                      onClick={() => toggleStrike(currentQuestion.id, opt.key)}
+                      title="Coret opsi pengecoh"
+                      className={`flex shrink-0 items-center justify-center rounded-r-xl px-2.5 transition-colors ${
+                        isStruck ? "bg-rose-500/15 text-rose-400" : "opacity-55 hover:opacity-100"
+                      }`}
+                    >
+                      <EyeOff className="h-3.5 w-3.5" />
+                    </button>
                   )}
-                </button>
+                </div>
               );
             })}
           </div>
@@ -1159,6 +1295,62 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
                   explanation={currentChecked.explanation}
                   onZoomImage={setZoomImage}
                 />
+
+                {/* Bookmark & Catatan Pribadi H-3 */}
+                <div className="rounded-xl border border-white/[0.08] bg-[#0B0D14] p-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openNoteEditor(currentQuestion)}
+                      className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                        savedNotes[currentQuestion.id]
+                          ? "text-amber-300"
+                          : "text-[#9A9AA6] hover:text-white"
+                      }`}
+                    >
+                      {savedNotes[currentQuestion.id] ? (
+                        <BookmarkCheck className="h-4 w-4 text-amber-300" />
+                      ) : (
+                        <Bookmark className="h-4 w-4" />
+                      )}
+                      {savedNotes[currentQuestion.id]
+                        ? "Tersimpan di Catatan H-3 (Edit)"
+                        : "Simpan Soal & Tulis Catatan H-3"}
+                    </button>
+                    {savedNotes[currentQuestion.id] && (
+                      <button
+                        type="button"
+                        onClick={() => deleteQuestionNote(currentQuestion.id)}
+                        className="text-[11px] text-rose-300 hover:underline"
+                      >
+                        Hapus Bookmark
+                      </button>
+                    )}
+                  </div>
+                  {savedNotes[currentQuestion.id] && editingNoteId !== currentQuestion.id && (
+                    <p className="mt-2 text-xs text-amber-100/90">
+                      “{savedNotes[currentQuestion.id].note}”
+                    </p>
+                  )}
+                  {editingNoteId === currentQuestion.id && (
+                    <div className="mt-2.5 flex flex-col gap-2 sm:flex-row">
+                      <input
+                        type="text"
+                        value={noteDraft}
+                        onChange={(e) => setNoteDraft(e.target.value)}
+                        placeholder="Tulis pengingat singkat (misal: ingat balik tanda jika dikali minus)..."
+                        className="flex-1 rounded-lg border border-white/[0.12] bg-[#12141E] px-3 py-2 text-xs text-white placeholder:text-[#6E6E80] focus:border-[#00D2FF]/60 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => saveQuestionNote(currentQuestion, currentChecked.bestKey!)}
+                        className="rounded-lg bg-[#00D2FF] px-3.5 py-2 text-xs font-bold text-[#06090F]"
+                      >
+                        Simpan
+                      </button>
+                    </div>
+                  )}
+                </div>
               </>
             ) : (
               <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#00D2FF]/25 bg-[#0B101A] p-4 sm:flex-row sm:items-center">
@@ -1276,6 +1468,11 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
           </div>
         </div>
       )}
+      <ScratchpadModal
+        open={scratchpadOpen}
+        onClose={() => setScratchpadOpen(false)}
+        questionLabel={`Kertas Buram Drilling — Soal #${currentIdx + 1} (${currentQuestion.subtest})`}
+      />
     </div>
   );
 }

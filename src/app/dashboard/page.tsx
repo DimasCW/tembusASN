@@ -2,15 +2,20 @@ import Link from "next/link";
 import {
   ArrowRight,
   BookOpen,
+  BookX,
+  CalendarCheck2,
   CalendarRange,
   CheckCircle2,
   Clock,
+  Crown,
+  Layers,
+  MessageCircle,
   ShieldCheck,
   Trophy,
   Zap,
 } from "lucide-react";
 import { getDashboardContext } from "@/lib/dashboard/get-dashboard-context";
-import { hasFreeExplanationAccess } from "@/lib/config";
+import { hasFreeExplanationAccess, siteConfig } from "@/lib/config";
 import { PackageBrowser } from "@/components/dashboard/package-browser";
 
 export default async function DashboardOverviewPage() {
@@ -181,6 +186,99 @@ export default async function DashboardOverviewPage() {
           </div>
         </section>
       )}
+
+      {/* Fitur Juara Tembus NIP Strip */}
+      <section>
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-bold text-white">
+              Akselerator Belajar Tembus NIP
+            </h2>
+            <p className="text-xs text-[#8C8C9A]">
+              {ctx.isPremium
+                ? "Seluruh fitur Premium aktif penuh untuk mengejar Zona Aman ≥ 420."
+                : "Coba preview gratis Flashcard & Roadmap, atau aktifkan Premium mulai Rp 10rb."}
+            </p>
+          </div>
+          <a
+            href={siteConfig.community.whatsappGroupUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/20"
+          >
+            <MessageCircle className="h-3.5 w-3.5 text-emerald-400" />
+            {siteConfig.community.channelName}
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {[
+            {
+              href: "/dashboard/mistakes",
+              title: "Bank Salah Otomatis",
+              desc: "Kumpulkan semua soal keliru & tuntaskan dengan Spaced Repetition 2× benar berturut-turut.",
+              badge: ctx.isPremium ? "Aktif" : "Khusus PRO",
+              icon: BookX,
+              accent: "text-rose-300",
+              border: "border-rose-500/25 hover:border-rose-400/45",
+              cta: "Buka Bank Salah",
+            },
+            {
+              href: "/dashboard/flashcards",
+              title: "48 Flashcard & Cheat Sheet",
+              desc: "Kartu bolak-balik Jembatan Ingat TWK, Rumus Cepat TIU, & Pola Poin 5 TKP siap hafal 5 menit.",
+              badge: ctx.isPremium ? "48 Kartu" : "5 Gratis • PRO",
+              icon: Layers,
+              accent: "text-[#7DE2FF]",
+              border: "border-[#00D2FF]/25 hover:border-[#00D2FF]/50",
+              cta: "Buka Flashcard",
+            },
+            {
+              href: "/dashboard/roadmap",
+              title: "Roadmap 30 Hari + Streak",
+              desc: "Misi harian terstruktur dari Hari 1–30 dengan Meteran Kesiapan 0–100% agar anti bingung mulai.",
+              badge: ctx.isPremium ? "30 Misi" : "Hari 1–3 Gratis",
+              icon: CalendarCheck2,
+              accent: "text-amber-300",
+              border: "border-amber-500/25 hover:border-amber-400/45",
+              cta: "Lihat Roadmap",
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`group flex flex-col justify-between rounded-2xl border bg-[#121216] p-5 transition-all hover:-translate-y-0.5 ${item.border}`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.05]">
+                      <Icon className={`h-4 w-4 ${item.accent}`} />
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${
+                        ctx.isPremium
+                          ? "border border-emerald-500/30 bg-emerald-500/12 text-emerald-300"
+                          : "border border-amber-400/30 bg-amber-500/12 text-amber-200"
+                      }`}
+                    >
+                      {!ctx.isPremium && <Crown className="h-2.5 w-2.5" />}
+                      {item.badge}
+                    </span>
+                  </div>
+                  <h3 className="mt-3.5 text-sm font-bold text-white">{item.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#9A9AA6]">{item.desc}</p>
+                </div>
+                <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#7DE2FF]">
+                  {item.cta}
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Scalable Multi-Edition Catalog Table/Browser */}
       <section>

@@ -15,6 +15,8 @@ import {
 export type DraftAnswerEntry = {
   selectedKey: OptionKey | null;
   isFlagged: boolean;
+  /** Akumulasi waktu (detik) yang dihabiskan peserta pada soal ini (untuk Radar Waktu) */
+  timeSpentSec?: number;
 };
 
 export type DraftAnswersMap = Record<string, DraftAnswerEntry>;
