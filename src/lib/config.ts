@@ -7,7 +7,7 @@ export const siteConfig = {
   tagline: "Simulasi CAT SKD CPNS Super HOTS Berstandar BKN",
   description:
     "Uji kesiapan SKD CPNS gratis (110 soal TWK, TIU Figural bergambar, TKP skala 1–5) dengan timer 100 menit, Passing Grade otomatis, dan pembahasan ramah pemula lengkap dengan diagram visual & video.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://tembusasn.my.id",
   supportEmail: "halo@tembusasn.id",
 
   /** Aturan akses pembahasan akun gratis: hanya paket dalam daftar ini yang pembahasannya terbuka gratis */
