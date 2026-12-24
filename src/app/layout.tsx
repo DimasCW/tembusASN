@@ -21,24 +21,36 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 
+const seoTitle =
+  "TembusASN (Tembus ASN) — Try Out CPNS Gratis & Simulasi CAT SKD BKN 2026–2027";
+const seoDescription =
+  "Tembus ASN (TembusASN): platform Try Out CPNS gratis online berstandar CAT SKD BKN 2026–2027. Gratis kerjakan 30 paket (3.300 soal TWK, TIU Figural bergambar, TKP skala 1–5), Mode Drilling, Bank Salah, 48 Flashcard & Roadmap 30 Hari.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
+  applicationName: "TembusASN (Tembus ASN)",
   title: {
-    default: `${siteConfig.name} — ${siteConfig.tagline}`,
-    template: `%s | ${siteConfig.name}`,
+    default: seoTitle,
+    template: `%s | TembusASN (Tembus ASN)`,
   },
-  description: siteConfig.description,
+  description: seoDescription,
   keywords: [
+    "tembus asn",
+    "tembusasn",
+    "try out cpns",
+    "try out cpns gratis",
+    "tryout cpns",
     "tryout cpns gratis",
-    "tryout cpns 2026",
-    "tryout cpns 2027",
+    "try out skd cpns",
+    "try out cat bkn",
+    "try out cpns 2026",
+    "try out cpns 2027",
     "simulasi cat bkn",
     "soal skd cpns",
     "soal tiu figural",
     "twk tiu tkp",
     "passing grade cpns",
     "latihan soal cpns online",
-    "tembusasn",
   ],
   alternates: {
     canonical: "/",
@@ -47,14 +59,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "id_ID",
     url: siteConfig.url,
-    siteName: siteConfig.name,
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
-    description: siteConfig.description,
+    siteName: "TembusASN — Try Out CPNS Gratis",
+    title: seoTitle,
+    description: seoDescription,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
-    description: siteConfig.description,
+    title: seoTitle,
+    description: seoDescription,
   },
   robots: {
     index: true,
@@ -81,16 +93,32 @@ const jsonLdSchema = {
   "@graph": [
     {
       "@type": "WebSite",
-      name: siteConfig.name,
+      name: "TembusASN",
+      alternateName: ["Tembus ASN", "TembusASN CPNS", "Try Out CPNS TembusASN"],
       url: siteConfig.url,
-      description: siteConfig.description,
+      description: seoDescription,
       inLanguage: "id-ID",
     },
     {
       "@type": "EducationalOrganization",
-      name: siteConfig.name,
+      name: "TembusASN",
+      alternateName: "Tembus ASN",
       url: siteConfig.url,
-      description: siteConfig.description,
+      description: seoDescription,
+    },
+    {
+      "@type": "WebApplication",
+      name: "TembusASN — Try Out CPNS Gratis & CAT SKD BKN",
+      alternateName: "Tembus ASN",
+      url: siteConfig.url,
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "All",
+      inLanguage: "id-ID",
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "IDR",
+      },
     },
   ],
 };

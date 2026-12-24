@@ -84,8 +84,61 @@ export async function createCheckoutTransaction(params: {
   const baseAmount = getOfficialPlanAmount(params.planId);
   const safeDiscount = Math.max(0, Math.min(baseAmount - 1000, Math.floor(params.discountAmount ?? 0)));
   const amount = baseAmount - safeDiscount;
-  const merchantOrderId = generateMerchantOrderId();
   const provider = getPaymentProvider();
+  const reuseCutoffIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+  // Cegah invoice Pending ganda: pakai ulang invoice pending (< 24 jam) untuk paket & nominal yang sama
+  if (hasServiceRole()) {
+    const supabase = createServiceRoleClient();
+    const { data: existingPending } = await supabase
+      .from("transactions")
+      .select("*")
+      .eq("user_id", params.userId)
+      .eq("plan_purchased", params.planId)
+      .eq("amount", amount)
+      .eq("status", "pending")
+      .gte("created_at", reuseCutoffIso)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (existingPending) {
+      return {
+        id: existingPending.id,
+        userId: existingPending.user_id,
+        userEmail: params.userEmail,
+        merchantOrderId: existingPending.merchant_order_id,
+        provider: existingPending.provider,
+        providerRef: existingPending.provider_ref,
+        planPurchased: existingPending.plan_purchased,
+        amount: existingPending.amount,
+        status: existingPending.status,
+        paymentUrl:
+          existingPending.payment_url ?? `/checkout/${existingPending.merchant_order_id}`,
+        qrString: existingPending.qr_string,
+        expiresAt: new Date(
+          new Date(existingPending.created_at).getTime() + 60 * 60 * 1000
+        ).toISOString(),
+        paidAt: existingPending.paid_at,
+        createdAt: existingPending.created_at,
+      };
+    }
+  } else {
+    const existingList = await readLocalTransactions();
+    const existingPending = existingList.find(
+      (t) =>
+        t.userId === params.userId &&
+        t.planPurchased === params.planId &&
+        t.amount === amount &&
+        t.status === "pending" &&
+        t.createdAt >= reuseCutoffIso
+    );
+    if (existingPending) {
+      return existingPending;
+    }
+  }
+
+  const merchantOrderId = generateMerchantOrderId();
 
   const invoice = await provider.createInvoice({
     merchantOrderId,
@@ -241,7 +294,7 @@ export async function markTransactionPaidAndActivate(
     const supabase = createServiceRoleClient();
     const { data: tx } = await supabase
       .from("transactions")
-      .select("plan_purchased")
+      .select("user_id, plan_purchased")
       .eq("merchant_order_id", merchantOrderId)
       .maybeSingle();
 
@@ -256,6 +309,15 @@ export async function markTransactionPaidAndActivate(
     );
 
     if (error || !rpcOk) return { activated: false };
+
+    // Tutup otomatis semua invoice Pending lama milik user yang sama agar tidak dobel di Admin
+    await supabase
+      .from("transactions")
+      .update({ status: "expired" })
+      .eq("user_id", tx.user_id)
+      .eq("status", "pending")
+      .neq("merchant_order_id", merchantOrderId);
+
     await creditReferralCommissionForOrder(merchantOrderId);
     return {
       activated: true,
@@ -281,6 +343,15 @@ export async function markTransactionPaidAndActivate(
     providerRef: providerRef ?? current.providerRef,
     paidAt: new Date().toISOString(),
   };
+  for (let i = 0; i < list.length; i++) {
+    if (
+      i !== idx &&
+      list[i].userId === current.userId &&
+      list[i].status === "pending"
+    ) {
+      list[i] = { ...list[i], status: "expired" };
+    }
+  }
   await writeLocalTransactions(list);
   await creditReferralCommissionForOrder(merchantOrderId);
 

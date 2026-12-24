@@ -712,6 +712,198 @@ export const BELAJAR_ARTICLES: BelajarArticle[] = [
     drillHref: "/dashboard/drilling?subtest=TKP&count=15",
     drillLabel: "Drilling 15 Soal TKP BerAKHLAK (Bedah Poin 5→1)",
   },
+
+  // 7. TRY OUT CPNS GRATIS ONLINE (HIGH-INTENT SEO)
+  {
+    slug: "tryout-cpns-gratis-online-cat-bkn",
+    title: "Try Out CPNS Gratis Online (CAT SKD BKN 2026–2027): 30 Paket & Pembahasan",
+    shortTitle: "Try Out CPNS Gratis Online CAT BKN",
+    description:
+      "Cara ikut Try Out CPNS gratis online berstandar CAT BKN di TembusASN (Tembus ASN): 30 paket (3.300 soal TWK, TIU Figural, TKP), timer 100 menit, Passing Grade otomatis, Mode Drilling & Bank Salah.",
+    category: "Strategi",
+    readMinutes: 5,
+    publishedAt: "2026-12-25",
+    updatedAt: "2026-12-25",
+    keywords: [
+      "try out cpns gratis",
+      "tryout cpns gratis online",
+      "try out skd cpns",
+      "try out cat bkn gratis",
+      "tembus asn",
+      "tembusasn",
+    ],
+    quickFormula: {
+      label: "Alur Latihan Try Out CPNS Paling Efektif",
+      formula: "Try Out Diagnostik #01 → Cek Radar Waktu → Drilling Topik Lemah → Bank Salah 2× Tuntas",
+      tip: "Jangan hanya kejar jumlah paket try out. Bedah 1 paket dengan tuntas hingga tahu penyebab salah di setiap subtes jauh lebih cepat menaikkan skor ke 420+.",
+    },
+    sections: [
+      {
+        heading: "Kenapa Latihan Try Out CAT BKN Wajib Sejak Dini?",
+        paragraphs: [
+          "Banyak peserta CPNS gagal bukan karena tidak paham materi, melainkan belum terbiasa menjawab 110 soal TWK, TIU, dan TKP dalam tekanan waktu 100 menit. Simulasi Try Out CPNS online membantu melatih stamina fokus, manajemen 54 detik per soal, dan ketenangan menghadapi soal pengecoh.",
+          "Di TembusASN (Tembus ASN), seluruh 30 paket Try Out SKD Super HOTS lintas edisi 2026 dan 2027 (3.300 soal) bisa langsung dikerjakan gratis melalui browser HP maupun laptop tanpa perlu instal aplikasi.",
+        ],
+        bullets: [
+          "Komposisi standar resmi BKN: 30 TWK (PG 65), 35 TIU termasuk 6 soal Figural visual A–E (PG 80), dan 45 TKP skala 1–5 (PG 166).",
+          "Dilengkapi timer sinkron server 100 menit, auto-save anti-hilang, kertas coretan digital (Scratchpad), coret opsi, serta Mode Gelap & Terang.",
+          "Bonus kunci jawaban & pembahasan lengkap 5 lapis (konsep dasar, cara cepat, diagram visual, bedah jebakan, video YouTube) gratis di Paket HOTS #01 (2026 & 2027).",
+        ],
+      },
+      {
+        heading: "Fitur Pelengkap Try Out yang Membantu Tembus Zona Aman 420+",
+        paragraphs: [
+          "Lulus Passing Grade minimal (311) baru syarat awal agar tidak gugur langsung. Untuk masuk perankingan 3× formasi menuju SKB, target skor aman berada di kisaran ≥ 420 poin.",
+        ],
+        bullets: [
+          "Mode Drilling 18 Topik: latih khusus topik lemah (Figural, Silogisme, Deret, UUD 1945, TKP) dalam 5–25 soal kilat.",
+          "Bank Salah Otomatis (Spaced Repetition): soal yang keliru dikumpulkan otomatis sampai kamu jawab benar 2× berturut-turut.",
+          "48 Flashcard Sakti & Roadmap 30 Hari: jadwal belajar harian lengkap dengan Jembatan Ingat 3 detik siap baca di HP.",
+        ],
+        callout:
+          "Mulai dari Paket Pembuka HOTS #01 (Gratis + Pembahasan Penuh) untuk memetakan skor awal dan 3 topik terlemahmu hari ini juga.",
+      },
+    ],
+    quiz: [
+      {
+        id: "to-1",
+        question:
+          "Berapa total jumlah soal dan durasi resmi dalam simulasi Try Out CAT SKD CPNS BKN?",
+        options: {
+          A: "100 soal dalam 90 menit",
+          B: "110 soal dalam 100 menit",
+          C: "110 soal dalam 120 menit",
+          D: "100 soal dalam 100 menit",
+          E: "120 soal dalam 100 menit",
+        },
+        correctKey: "B",
+        explanation:
+          "Format resmi CAT SKD BKN terdiri dari 110 soal (30 TWK + 35 TIU + 45 TKP) dengan durasi tepat 100 menit (rata-rata ±54 detik per soal).",
+      },
+      {
+        id: "to-2",
+        question:
+          "Jika dua peserta SKD CPNS memiliki total skor yang persis sama dan keduanya lulus PG, urutan prioritas penentu peringkat (tie-breaker BKN) adalah...",
+        options: {
+          A: "TWK → TIU → TKP",
+          B: "TIU → TKP → TWK",
+          C: "TKP → TIU → TWK",
+          D: "Waktu submit tercepat lebih dulu",
+          E: "Usia pelamar termuda lebih dulu",
+        },
+        correctKey: "C",
+        explanation:
+          "Sesuai aturan BKN, saat total skor sama maka pemenang ditentukan dari skor TKP tertinggi terlebih dahulu, lalu TIU, baru terakhir TWK.",
+      },
+    ],
+    faqs: [
+      {
+        question: "Apakah Try Out CPNS di TembusASN benar-benar bisa dikerjakan gratis?",
+        answer:
+          "Ya, semua 30 paket Try Out SKD (3.300 soal) bisa dikerjakan gratis, termasuk fitur Mode Drilling, Bank Salah, 48 Flashcard, dan Roadmap 30 Hari. Pembahasan penuh gratis tersedia di Paket HOTS #01 (2026 & 2027).",
+      },
+    ],
+    drillHref: "/dashboard/packages",
+    drillLabel: "Mulai Try Out CPNS Gratis Sekarang (30 Paket)",
+  },
+
+  // 8. LATIHAN SOAL TWK UUD 1945 PILAR NEGARA
+  {
+    slug: "latihan-soal-twk-uud-1945-pilar-negara",
+    title: "Latihan Soal TWK CPNS: Trik Hafal UUD 1945 & Kewenangan Lembaga Negara",
+    shortTitle: "Trik TWK UUD 1945 & Pilar Negara",
+    description:
+      "Kumpulan jembatan ingat TWK CPNS Pilar Negara yang paling sering jadi jebakan: alur impeachment Pasal 7B, hak prerogatif Presiden (GR-MA, AM-DPR), uji materi MK vs MA, hingga batas kewenangan DPD & KY.",
+    category: "TWK",
+    readMinutes: 6,
+    publishedAt: "2026-12-25",
+    updatedAt: "2026-12-25",
+    keywords: [
+      "latihan soal twk cpns",
+      "soal twk uud 1945",
+      "pilar negara twk cpns",
+      "kewenangan mk dan ma cpns",
+      "trik twk cpns",
+    ],
+    quickFormula: {
+      label: "3 Jembatan Ingat Emas TWK Pilar Negara",
+      formula: "GR–MA, AM–DPR | UU → MK, Di Bawah UU → MA | Impeachment: 2/3 – 90 – 30 – 3/4 – 2/3",
+      tip: "90% soal jebakan Pilar Negara menukar kewenangan MA vs MK atau mengira DPD ikut mengetok pengesahan RUU. Kuasai 3 rumus ini untuk langsung aman di atas PG TWK 65.",
+    },
+    sections: [
+      {
+        heading: "1. Hak Prerogatif Presiden (Pasal 14 UUD 1945): GR–MA & AM–DPR",
+        paragraphs: [
+          "Soal TWK sangat sering menguji lembaga mana yang memberi pertimbangan kepada Presiden saat memberikan Grasi, Rehabilitasi, Amnesti, dan Abolisi.",
+        ],
+        bullets: [
+          "Grasi & Rehabilitasi (ingat huruf R–M): dengan pertimbangan Mahkamah Agung (MA).",
+          "Amnesti & Abolisi (ingat huruf A–D): dengan pertimbangan Dewan Perwakilan Rakyat (DPR).",
+          "Bedanya: Grasi = ringankan/ubah hukuman terpidana; Rehabilitasi = pulihkan nama baik; Amnesti = hapuskan akibat pidana; Abolisi = hentikan penuntutan.",
+        ],
+      },
+      {
+        heading: "2. Uji Materi (Judicial Review): UU ke MK, Di Bawah UU ke MA",
+        paragraphs: [
+          "Ini jebakan nomor satu di soal studi kasus TWK. Jika soal menyebut Peraturan Presiden (Perpres), Peraturan Pemerintah (PP), atau Peraturan Daerah (Perda) bertentangan dengan Undang-Undang, maka pengujinya adalah Mahkamah Agung (MA), bukan Mahkamah Konstitusi (MK).",
+        ],
+        bullets: [
+          "MK (Pasal 24C): menguji Undang-Undang (UU) terhadap UUD 1945. Putusannya final dan mengikat.",
+          "MA (Pasal 24A): menguji peraturan perundang-undangan di bawah UU (PP, Perpres, Permen, Perda) terhadap UU.",
+          "Komisi Yudisial (KY): hanya mengawasi etika/perilaku hakim di lingkungan MA, tidak boleh membatalkan isi putusan dan tidak mengawasi hakim MK.",
+        ],
+      },
+      {
+        heading: "3. Alur Impeachment Presiden/Wapres (Pasal 7B UUD 1945)",
+        paragraphs: [
+          "Hafalkan deret angka 2/3 — 90 — 30 — 3/4 — 2/3. DPR mengusulkan (hadir min. 2/3, setuju min. 2/3) → MK memutus paling lama 90 hari → MPR wajib sidang paling lama 30 hari (hadir min. 3/4, setuju min. 2/3).",
+        ],
+        callout:
+          "Jebakan klasik: Putusan MK hanya membuktikan pelanggaran secara hukum, BUKAN otomatis memberhentikan Presiden. Keputusan akhir tetap melalui voting di sidang MPR!",
+      },
+    ],
+    quiz: [
+      {
+        id: "twk-pilar-1",
+        question:
+          "Sebuah Peraturan Daerah (Perda) dinilai bertentangan dengan Undang-Undang yang lebih tinggi. Lembaga negara yang berwenang melakukan uji materi terhadap Perda tersebut adalah...",
+        options: {
+          A: "Mahkamah Konstitusi (MK)",
+          B: "Mahkamah Agung (MA)",
+          C: "Komisi Yudisial (KY)",
+          D: "Dewan Perwakilan Daerah (DPD)",
+          E: "Kementerian Dalam Negeri",
+        },
+        correctKey: "B",
+        explanation:
+          "Ingat rumus UU → MK, Di Bawah UU → MA. Karena Perda berada di bawah Undang-Undang, uji materinya adalah kewenangan Mahkamah Agung (Pasal 24A UUD 1945).",
+      },
+      {
+        id: "twk-pilar-2",
+        question:
+          "Dalam memberikan Amnesti dan Abolisi, Presiden wajib memperhatikan pertimbangan dari...",
+        options: {
+          A: "Mahkamah Agung (MA)",
+          B: "Mahkamah Konstitusi (MK)",
+          C: "Dewan Perwakilan Rakyat (DPR)",
+          D: "Majelis Permusyawaratan Rakyat (MPR)",
+          E: "Dewan Pertimbangan Presiden",
+        },
+        correctKey: "C",
+        explanation:
+          "Ingat jembatan huruf GR–MA, AM–DPR: Grasi & Rehabilitasi butuh pertimbangan MA, sedangkan Amnesti & Abolisi butuh pertimbangan DPR (Pasal 14 ayat 2 UUD 1945).",
+      },
+    ],
+    faqs: [
+      {
+        question: "Apakah soal TWK CPNS sekarang masih hafalan pasal mentah?",
+        answer:
+          "Mayoritas soal TWK modern berbentuk studi kasus penalaran. Namun mengetahui inti kewenangan lembaga negara dan nilai Pancasila membuatmu cepat membedakan opsi benar dan jebakan.",
+      },
+    ],
+    drillHref: "/dashboard/drilling?subtest=TWK&topic=pilar&count=15",
+    drillLabel: "Drilling 15 Soal TWK Pilar Negara & UUD 1945",
+  },
 ];
 
 export function getBelajarArticleBySlug(slug: string): BelajarArticle | null {
