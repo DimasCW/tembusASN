@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { ScratchpadModal } from "@/components/exam/scratchpad-modal";
+import { applyAppTheme, readStoredTheme } from "@/components/ui/theme-toggle";
 import type { DraftAnswersMap } from "@/lib/exam/attempt-store";
 import { recordDailyPracticeIncrement } from "@/lib/learning/notes-client";
 import type { OptionKey, PublicQuestion, SubtestType } from "@/lib/types/database";
@@ -77,7 +78,8 @@ export function ExamWorkspace({
   const [theme, setTheme] = useState<"dark" | "light">(() => {
     if (typeof window === "undefined") return "dark";
     const saved = window.localStorage.getItem("tembusasn_exam_theme");
-    return saved === "light" ? "light" : "dark";
+    if (saved === "light" || saved === "dark") return saved;
+    return readStoredTheme();
   });
   const [fontSize, setFontSize] = useState<"sm" | "base" | "lg">("base");
   const [comfortableSpacing, setComfortableSpacing] = useState(false);
@@ -163,11 +165,7 @@ export function ExamWorkspace({
   function toggleTheme() {
     setTheme((prev) => {
       const next = prev === "dark" ? "light" : "dark";
-      try {
-        window.localStorage.setItem("tembusasn_exam_theme", next);
-      } catch {
-        // ignore
-      }
+      applyAppTheme(next);
       return next;
     });
   }

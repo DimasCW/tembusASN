@@ -8,11 +8,9 @@ import {
   BookX,
   CheckCircle2,
   Clock,
-  Lock,
   Maximize2,
   Play,
   RotateCcw,
-  Sparkles,
   Trophy,
   X,
   XCircle,
@@ -140,111 +138,6 @@ export function MistakesWorkspace({
     void saveMastery(nextMap);
     recordDailyPracticeIncrement(1);
     setChecked(true);
-  }
-
-  // ===================== PAYWALL ONLY IF FREE HAS NO HOTS #01 MISTAKES YET BUT HAS LOCKED ONES =====================
-  if (!isPremium && items.length === 0 && bank.lockedMistakesCount > 0) {
-    return (
-      <div className="space-y-6">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/35 bg-purple-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-200">
-            <Sparkles className="h-3 w-3" />
-            Fitur Eksklusif Akses Penuh
-          </span>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            Bank Salah Otomatis &amp; Pengulangan Pintar
-          </h1>
-          <p className="mt-1 text-sm text-[#9A9AA6]">
-            Setiap soal yang salah dijawab (atau TKP ≤ 3) otomatis tersimpan di sini agar kamu
-            tidak mengulang kesalahan pola yang sama saat hari H ujian.
-          </p>
-        </div>
-
-        {/* Stat Preview */}
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {[
-            { label: "Soal Salah Terdeteksi", value: `${bank.totalMistakes}`, accent: "text-rose-300" },
-            { label: "Salah TWK", value: `${bank.bySubtest.TWK}`, accent: "text-[#00D2FF]" },
-            { label: "Salah TIU", value: `${bank.bySubtest.TIU}`, accent: "text-[#A78BFA]" },
-            { label: "TKP Poin ≤ 3", value: `${bank.bySubtest.TKP}`, accent: "text-amber-300" },
-          ].map((s) => (
-            <div key={s.label} className="rounded-2xl border border-white/[0.08] bg-[#121215] p-4">
-              <div className="text-xs text-[#8C8C9A]">{s.label}</div>
-              <div className={`mt-2 font-mono text-2xl font-bold ${s.accent}`}>{s.value}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Locked Preview Box */}
-        <div className="relative overflow-hidden rounded-3xl border border-[#00D2FF]/35 bg-[#121215] p-6 sm:p-8">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 left-1/2 h-56 w-[520px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,210,255,0.16),rgba(139,92,246,0.12)_50%,transparent_75%)] blur-3xl"
-          />
-
-          {bank.previewTopics.length > 0 && (
-            <div className="mb-6 space-y-2 opacity-65">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9A9AA6]">
-                Contoh topik salah yang sudah terekam dari riwayat tryoutmu:
-              </p>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {bank.previewTopics.slice(0, 4).map((p, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#0B0B0E] px-3.5 py-2.5 text-xs"
-                  >
-                    <span className="truncate text-white">
-                      <span className="mr-1.5 font-mono text-[10px] text-[#7DE2FF]">
-                        {p.subtest}
-                      </span>
-                      {p.topic}
-                    </span>
-                    <span className="shrink-0 font-mono text-[11px] text-rose-300">
-                      Poin {p.lastEarnedPoints}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="relative mx-auto max-w-xl text-center">
-            <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[#00D2FF]/35 bg-[#00D2FF]/15 text-[#7DE2FF]">
-              <Lock className="h-5 w-5" />
-            </div>
-            <h2 className="mt-4 text-xl font-bold text-white">
-              Putus Rantai Salah Berulang — Buka Bank Salah Otomatis
-            </h2>
-            <p className="mt-2 text-xs leading-relaxed text-[#9A9AA6] sm:text-sm">
-              Dengan Akses Penuh (mulai{" "}
-              <strong className="text-white">{formatRupiah(siteConfig.plans.yearly.price)}/tahun</strong>{" "}
-              atau{" "}
-              <strong className="text-[#7DE2FF]">
-                {formatRupiah(siteConfig.plans.lifetime.price)} selamanya
-              </strong>
-              ), kamu bisa melatih ulang seluruh soal salahmu dengan sistem{" "}
-              <strong className="text-white">Mastery 2× Benar = Tuntas</strong>, lengkap dengan
-              Cara Jawab Cepat, Diagram Visual, Flashcard Sakti, Radar Waktu &amp; Roadmap 30 Hari!
-            </p>
-            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link
-                href="/pricing"
-                className="btn-glow inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-6 py-3 text-xs font-bold text-[#06090F]"
-              >
-                Aktifkan Akses Penuh Sekarang
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/dashboard/packages"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.04] px-5 py-3 text-xs font-semibold text-white hover:bg-white/[0.08]"
-              >
-                Kembali ke Katalog Tryout
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
   }
 
   // ===================== ACTIVE PRACTICE MODE (SPACED REPETITION) =====================
@@ -504,24 +397,24 @@ export function MistakesWorkspace({
         </div>
       </div>
 
-      {/* Free Bonus / Locked Remaining Banner for Free Users */}
+      {/* Free Scope Banner for Free Users */}
       {!isPremium && (
         <div className="flex flex-col justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/[0.09] via-[#111520] to-[#00D2FF]/[0.07] p-4 sm:flex-row sm:items-center">
           <div className="space-y-1 text-xs">
             <p className="font-bold text-emerald-300">
-              Gratis di Paket Pembuka HOTS #01 • Sistem Mastery 2× Benar = Tuntas
+              Bank Salah Aktif Gratis untuk Soal Gratis (HOTS #01 2026 &amp; 2027)
             </p>
             <p className="text-[#C8D4E0]">
               {bank.lockedMistakesCount > 0
-                ? `Kamu bisa melatih ${items.length} soal salah dari Paket HOTS #01 secara gratis. Masih ada ${bank.lockedMistakesCount} soal salah dari Paket #02+ yang siap dibuka lewat Akses Penuh.`
-                : "Kerjakan Paket HOTS #01 (Gratis + Pembahasan) untuk mencoba fitur Bank Salah & Spaced Repetition secara penuh tanpa biaya."}
+                ? `Kamu dapat melatih ulang ${items.length} soal salah dari Paket Gratis HOTS #01 di sini. Masih ada ${bank.lockedMistakesCount} soal salah dari Paket #02+ yang otomatis terbuka jika kamu mengaktifkan Premium mulai ${formatRupiah(siteConfig.plans.yearly.price)}/tahun.`
+                : "Seluruh fitur Bank Salah & Spaced Repetition (2× benar = Tuntas) terbuka penuh untuk soal gratis Paket HOTS #01 (2026 & 2027)."}
             </p>
           </div>
           <Link
             href="/pricing"
             className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-xl border border-[#00D2FF]/45 bg-[#00D2FF]/15 px-3.5 py-2 text-xs font-bold text-[#7DE2FF] hover:bg-[#00D2FF]/25 sm:self-center"
           >
-            Buka Semua Paket
+            Buka Semua 30 Paket
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -620,14 +513,16 @@ export function MistakesWorkspace({
           </p>
           <p className="mt-1 text-xs text-[#8C8C9A]">
             {items.length === 0
-              ? "Kerjakan minimal 1 paket Tryout SKD agar sistem otomatis mengumpulkan soal salahmu di sini."
+              ? !isPremium
+                ? "Kerjakan Paket Gratis HOTS #01 (2026 atau 2027) agar soal salahmu otomatis terkumpul & siap dilatih ulang di sini."
+                : "Kerjakan minimal 1 paket Tryout SKD agar sistem otomatis mengumpulkan soal salahmu di sini."
               : "Coba ubah filter subtes/status atau kerjakan paket tryout baru untuk menguji kemampuanmu."}
           </p>
           <Link
-            href="/dashboard/packages"
+            href={!isPremium && items.length === 0 ? "/dashboard/packages?access=free" : "/dashboard/packages"}
             className="btn-glow mt-4 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-4 py-2 text-xs font-bold text-[#06090F]"
           >
-            Buka Katalog Tryout
+            {!isPremium && items.length === 0 ? "Kerjakan Paket Gratis HOTS #01" : "Buka Katalog Tryout"}
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>

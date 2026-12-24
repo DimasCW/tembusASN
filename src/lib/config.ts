@@ -26,7 +26,7 @@ export const siteConfig = {
       periodLabel: "Selamanya",
       durationDays: null,
       description:
-        "Coba simulasi CAT SKD & Mode Drilling gratis, termasuk pembahasan penuh Paket HOTS #01 (2026 & 2027).",
+        "Gratis kerjakan seluruh 30 Paket Tryout & pakai semua fitur belajar (CAT SKD, Drilling, Bank Salah, 48 Flashcard, Roadmap 30 Hari) dengan pembahasan gratis di Paket HOTS #01 (2026 & 2027).",
     },
     yearly: {
       id: "yearly" as const,
@@ -71,7 +71,7 @@ export const siteConfig = {
   community: {
     whatsappGroupUrl:
       process.env.NEXT_PUBLIC_WA_COMMUNITY_URL ||
-      "https://wa.me/6281371758592?text=Halo%20Admin%20TembusASN%2C%20saya%20ingin%20bergabung%20ke%20Grup%20%2F%20Saluran%20WA%20Pejuang%20TembusASN%20untuk%20latihan%20soal%20HOTS%20harian!",
+      "https://chat.whatsapp.com/GVyFyfwVh7o3dU5N0ISAdp?s=cl&p=a&iam=2",
     channelName: "Komunitas WA Pejuang TembusASN",
   },
 

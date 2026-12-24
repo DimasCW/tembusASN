@@ -380,12 +380,21 @@ export async function getUserMistakeBank(params: {
     return b.lastAttemptAt.localeCompare(a.lastAttemptAt);
   });
 
+  const unlockedItems = params.includeFullQuestions
+    ? allMistakes
+    : allMistakes.filter((m) => hasFreeExplanationAccess(m.packageSlug));
+  const lockedMistakes = params.includeFullQuestions
+    ? []
+    : allMistakes.filter((m) => !hasFreeExplanationAccess(m.packageSlug));
+
   const bySubtest: Record<SubtestType, number> = { TWK: 0, TIU: 0, TKP: 0 };
   let masteredCount = 0;
   let dueForReviewCount = 0;
   const nowIso = new Date().toISOString();
 
-  for (const m of allMistakes) {
+  // Hitung statistik & filter subtes murni dari soal yang dapat diakses user
+  // (Akun gratis: khusus soal gratis HOTS #01; Premium/Admin: seluruh paket)
+  for (const m of unlockedItems) {
     bySubtest[m.subtest]++;
     if (m.masteryStreak >= 2) {
       masteredCount++;
@@ -394,20 +403,13 @@ export async function getUserMistakeBank(params: {
     }
   }
 
-  const unlockedItems = params.includeFullQuestions
-    ? allMistakes
-    : allMistakes.filter((m) => hasFreeExplanationAccess(m.packageSlug));
-  const lockedMistakes = params.includeFullQuestions
-    ? []
-    : allMistakes.filter((m) => !hasFreeExplanationAccess(m.packageSlug));
-
   return {
-    totalMistakes: allMistakes.length,
+    totalMistakes: unlockedItems.length,
     lockedMistakesCount: lockedMistakes.length,
     masteredCount,
     dueForReviewCount,
     bySubtest,
-    previewTopics: (lockedMistakes.length > 0 ? lockedMistakes : allMistakes)
+    previewTopics: (lockedMistakes.length > 0 ? lockedMistakes : unlockedItems)
       .slice(0, 6)
       .map((m) => ({
         subtest: m.subtest,

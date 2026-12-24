@@ -11,6 +11,7 @@ import {
   SunMoon,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { getAuthenticatedSession } from "@/lib/auth/session";
 import { hasFreeExplanationAccess } from "@/lib/config";
 import { getPackageBySlug } from "@/lib/exam/attempt-store";
@@ -34,7 +35,7 @@ export default async function TryoutIntroPage({ params }: TryoutIntroPageProps) 
     notFound();
   }
 
-  const canStart = pkg.is_free || session.isPremium;
+  const canStart = pkg.is_free || session.isPremium || session.role === "admin";
   const freeExplain = hasFreeExplanationAccess(pkg.slug);
   const twkCount = pkg.questions.filter((q) => q.subtest === "TWK").length;
   const tiuCount = pkg.questions.filter((q) => q.subtest === "TIU").length;
@@ -45,13 +46,16 @@ export default async function TryoutIntroPage({ params }: TryoutIntroPageProps) 
       <header className="border-b border-white/[0.08] bg-[#0A0A0C]/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 sm:px-6">
           <BrandLogo href="/dashboard" />
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9A9AA6] hover:text-white"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Kembali ke Dashboard
-          </Link>
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9A9AA6] hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Kembali ke Dashboard
+            </Link>
+          </div>
         </div>
       </header>
 

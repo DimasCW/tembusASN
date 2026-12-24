@@ -24,6 +24,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { siteConfig, type PlanType } from "@/lib/config";
 
 interface SidebarShellProps {
@@ -80,8 +81,8 @@ export function SidebarShell({
       label: "Flashcard Sakti",
       href: "/dashboard/flashcards",
       icon: Layers,
-      badge: isPremium ? "48" : "5 Free",
-      isProBadge: !isPremium,
+      badge: "48",
+      isProBadge: false,
     },
     {
       label: "Catatan H-3",
@@ -94,8 +95,8 @@ export function SidebarShell({
       label: "Roadmap 30H",
       href: "/dashboard/roadmap",
       icon: CalendarCheck2,
-      badge: isPremium ? "30H" : "H1–3",
-      isProBadge: !isPremium,
+      badge: "30H",
+      isProBadge: false,
     },
   ];
 
@@ -406,6 +407,7 @@ export function SidebarShell({
           </div>
 
           <div className="flex items-center gap-2.5">
+            <ThemeToggle />
             <span className="hidden items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-[#9A9AA6] sm:inline-flex">
               <CalendarRange className="h-3 w-3 text-[#00D2FF]" />
               {editionRangeLabel}

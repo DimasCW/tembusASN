@@ -1,21 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import {
-  ArrowRight,
   BookOpen,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Layers,
-  Lock,
   RotateCw,
   Shuffle,
-  Sparkles,
   Zap,
 } from "lucide-react";
-import { formatRupiah, siteConfig } from "@/lib/config";
 import { FocusAudioToggle } from "@/components/learning/focus-audio-toggle";
 import { FLASHCARDS_BANK, type FlashcardItem } from "@/lib/learning/flashcards-data";
 import { recordDailyPracticeIncrement } from "@/lib/learning/notes-client";
@@ -41,7 +36,6 @@ function loadClientKnown(serverIds: string[]): string[] {
 }
 
 export function FlashcardsWorkspace({
-  isPremium,
   initialKnownIds,
 }: FlashcardsWorkspaceProps) {
   const [knownIds, setKnownIds] = useState<string[]>(() =>
@@ -72,7 +66,6 @@ export function FlashcardsWorkspace({
 
   const safeIdx = Math.min(currentIdx, Math.max(0, visibleDeck.length - 1));
   const activeCard = visibleDeck[safeIdx] ?? null;
-  const isCardUnlocked = Boolean(activeCard && (isPremium || activeCard.freePreview));
   const knownCount = knownIds.filter((id) =>
     FLASHCARDS_BANK.some((c) => c.id === id)
   ).length;
@@ -93,7 +86,7 @@ export function FlashcardsWorkspace({
   }
 
   function markCard(known: boolean) {
-    if (!activeCard || !isCardUnlocked) return;
+    if (!activeCard) return;
     const next = known
       ? Array.from(new Set([...knownIds, activeCard.id]))
       : knownIds.filter((id) => id !== activeCard.id);
@@ -231,11 +224,9 @@ export function FlashcardsWorkspace({
               style={{ width: `${masteryPct}%` }}
             />
           </div>
-          {!isPremium && (
-            <span className="shrink-0 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-200">
-              Preview: 5/48 Kartu Gratis
-            </span>
-          )}
+          <span className="shrink-0 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+            48 Kartu Terbuka Gratis
+          </span>
         </div>
       </div>
 
@@ -256,91 +247,67 @@ export function FlashcardsWorkspace({
               )}
             </div>
 
-            {isCardUnlocked ? (
-              <div
-                onClick={() => setFlipped((f) => !f)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === " " || e.key === "Enter") {
-                    e.preventDefault();
-                    setFlipped((f) => !f);
-                  }
-                }}
-                className={`group min-h-[290px] cursor-pointer rounded-3xl border p-6 transition-all sm:p-8 ${
-                  flipped
-                    ? "border-emerald-500/40 bg-gradient-to-b from-[#0E1E1B] to-[#121215]"
-                    : "border-[#00D2FF]/35 bg-gradient-to-b from-[#121926] to-[#121215] hover:border-[#00D2FF]/60"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.05] px-3 py-1 text-[11px] font-bold text-[#7DE2FF]">
-                    {activeCard.subtest} • {activeCard.topic}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#8C8C9A]">
-                    <RotateCw className="h-3.5 w-3.5" />
-                    {flipped ? "Sisi Jawaban" : "Klik untuk balik"}
-                  </span>
-                </div>
-
-                {!flipped ? (
-                  <div className="mt-8 space-y-3 text-center">
-                    <h2 className="text-xl font-bold text-white sm:text-2xl">
-                      {activeCard.frontTitle}
-                    </h2>
-                    <p className="mx-auto max-w-lg text-sm leading-relaxed text-[#B4B4C4]">
-                      {activeCard.frontPrompt}
-                    </p>
-                    <p className="pt-6 text-xs font-semibold text-[#7DE2FF]">
-                      Tap kartu untuk melihat Jembatan Ingat 3 Detik →
-                    </p>
-                  </div>
-                ) : (
-                  <div className="mt-6 space-y-4">
-                    <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-3">
-                      <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-200">
-                        <Zap className="h-3.5 w-3.5" />
-                        Jembatan Ingat
-                      </div>
-                      <div className="mt-1 text-base font-extrabold text-white sm:text-lg">
-                        {activeCard.formulaTitle}
-                      </div>
-                    </div>
-
-                    <p className="text-sm leading-relaxed text-[#E8E8F0]">
-                      {activeCard.backAnswer}
-                    </p>
-
-                    <div className="rounded-xl border border-white/[0.07] bg-[#0B0B0E] px-4 py-3 text-xs leading-relaxed text-[#9A9AA6]">
-                      <strong className="text-emerald-300">Tips Hari H:</strong>{" "}
-                      {activeCard.exampleTip}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="min-h-[290px] rounded-3xl border border-purple-500/35 bg-[#121215] p-8 text-center">
-                <span className="inline-flex rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-[11px] font-semibold text-[#C4B5FD]">
+            <div
+              onClick={() => setFlipped((f) => !f)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === " " || e.key === "Enter") {
+                  e.preventDefault();
+                  setFlipped((f) => !f);
+                }
+              }}
+              className={`group min-h-[290px] cursor-pointer rounded-3xl border p-6 transition-all sm:p-8 ${
+                flipped
+                  ? "border-emerald-500/40 bg-gradient-to-b from-[#0E1E1B] to-[#121215]"
+                  : "border-[#00D2FF]/35 bg-gradient-to-b from-[#121926] to-[#121215] hover:border-[#00D2FF]/60"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.05] px-3 py-1 text-[11px] font-bold text-[#7DE2FF]">
                   {activeCard.subtest} • {activeCard.topic}
                 </span>
-                <div className="mx-auto mt-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-purple-400/40 bg-purple-500/15 text-purple-200">
-                  <Lock className="h-5 w-5" />
-                </div>
-                <h2 className="mt-4 text-lg font-bold text-white">{activeCard.frontTitle}</h2>
-                <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#9A9AA6]">
-                  Kartu ini termasuk dalam 43 Flashcard Jembatan Ingat eksklusif Akses Penuh.
-                  Upgrade mulai {formatRupiah(siteConfig.plans.yearly.price)}/tahun untuk membuka
-                  seluruh 48 Flashcard + Cheat Sheet 1 Halaman!
-                </p>
-                <Link
-                  href="/pricing"
-                  className="btn-glow mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-5 py-2.5 text-xs font-bold text-[#06090F]"
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Buka Semua 48 Flashcard
-                </Link>
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#8C8C9A]">
+                  <RotateCw className="h-3.5 w-3.5" />
+                  {flipped ? "Sisi Jawaban" : "Klik untuk balik"}
+                </span>
               </div>
-            )}
+
+              {!flipped ? (
+                <div className="mt-8 space-y-3 text-center">
+                  <h2 className="text-xl font-bold text-white sm:text-2xl">
+                    {activeCard.frontTitle}
+                  </h2>
+                  <p className="mx-auto max-w-lg text-sm leading-relaxed text-[#B4B4C4]">
+                    {activeCard.frontPrompt}
+                  </p>
+                  <p className="pt-6 text-xs font-semibold text-[#7DE2FF]">
+                    Tap kartu untuk melihat Jembatan Ingat 3 Detik →
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-6 space-y-4">
+                  <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-3">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-200">
+                      <Zap className="h-3.5 w-3.5" />
+                      Jembatan Ingat
+                    </div>
+                    <div className="mt-1 text-base font-extrabold text-white sm:text-lg">
+                      {activeCard.formulaTitle}
+                    </div>
+                  </div>
+
+                  <p className="text-sm leading-relaxed text-[#E8E8F0]">
+                    {activeCard.backAnswer}
+                  </p>
+
+                  <div className="rounded-xl border border-white/[0.07] bg-[#0B0B0E] px-4 py-3 text-xs leading-relaxed text-[#9A9AA6]">
+                    <strong className="text-emerald-300">Tips Hari H:</strong>{" "}
+                    {activeCard.exampleTip}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Controls */}
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -357,24 +324,22 @@ export function FlashcardsWorkspace({
                 Sebelumnya
               </button>
 
-              {isCardUnlocked && (
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => markCard(false)}
-                    className="rounded-xl border border-amber-500/35 bg-amber-500/12 px-4 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-500/20"
-                  >
-                    Ulangi Lagi
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => markCard(true)}
-                    className="rounded-xl border border-emerald-500/40 bg-emerald-500/20 px-4 py-2.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/30"
-                  >
-                    Sudah Hafal ✓
-                  </button>
-                </div>
-              )}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => markCard(false)}
+                  className="rounded-xl border border-amber-500/35 bg-amber-500/12 px-4 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-500/20"
+                >
+                  Ulangi Lagi
+                </button>
+                <button
+                  type="button"
+                  onClick={() => markCard(true)}
+                  className="rounded-xl border border-emerald-500/40 bg-emerald-500/20 px-4 py-2.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/30"
+                >
+                  Sudah Hafal ✓
+                </button>
+              </div>
 
               <button
                 type="button"
@@ -407,61 +372,28 @@ export function FlashcardsWorkspace({
       ) : (
         /* MODE 2: CHEAT SHEET 1 HALAMAN */
         <div className="space-y-4">
-          {!isPremium && (
-            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#00D2FF]/35 bg-[#121822] p-4 sm:flex-row sm:items-center">
-              <div className="text-xs text-[#C8D8E8]">
-                <strong className="text-white">Mode Preview Cheat Sheet:</strong> 5 rumus cepat
-                terbuka gratis. Aktifkan Akses Penuh untuk membuka seluruh 48 rumus sakti!
-              </div>
-              <Link
-                href="/pricing"
-                className="btn-glow inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-4 py-2 text-xs font-bold text-[#06090F]"
-              >
-                Buka 48 Rumus
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          )}
-
           <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-            {visibleDeck.map((card) => {
-              const unlocked = isPremium || card.freePreview;
-              return (
-                <div
-                  key={card.id}
-                  className="rounded-2xl border border-white/[0.08] bg-[#121215] p-4"
-                >
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="rounded bg-[#00D2FF]/15 px-1.5 py-0.5 font-mono font-bold text-[#7DE2FF]">
-                      {card.subtest}
-                    </span>
-                    <span className="truncate text-[#8C8C9A]">{card.topic}</span>
-                  </div>
-                  <h3 className="mt-2 text-sm font-bold text-white">{card.frontTitle}</h3>
-
-                  {unlocked ? (
-                    <>
-                      <div className="mt-2 rounded-lg border border-amber-400/25 bg-amber-500/[0.08] px-3 py-1.5 text-xs font-bold text-amber-200">
-                        {card.formulaTitle}
-                      </div>
-                      <p className="mt-2 text-xs leading-relaxed text-[#A8A8B6]">
-                        {card.backAnswer}
-                      </p>
-                    </>
-                  ) : (
-                    <div className="mt-3 flex items-center justify-between rounded-lg border border-white/[0.07] bg-[#0B0B0E] px-3 py-2 text-[11px] text-[#787886]">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Lock className="h-3 w-3 text-[#A78BFA]" />
-                        Khusus Akses Penuh
-                      </span>
-                      <Link href="/pricing" className="font-semibold text-[#7DE2FF] hover:underline">
-                        Buka →
-                      </Link>
-                    </div>
-                  )}
+            {visibleDeck.map((card) => (
+              <div
+                key={card.id}
+                className="rounded-2xl border border-white/[0.08] bg-[#121215] p-4"
+              >
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="rounded bg-[#00D2FF]/15 px-1.5 py-0.5 font-mono font-bold text-[#7DE2FF]">
+                    {card.subtest}
+                  </span>
+                  <span className="truncate text-[#8C8C9A]">{card.topic}</span>
                 </div>
-              );
-            })}
+                <h3 className="mt-2 text-sm font-bold text-white">{card.frontTitle}</h3>
+
+                <div className="mt-2 rounded-lg border border-amber-400/25 bg-amber-500/[0.08] px-3 py-1.5 text-xs font-bold text-amber-200">
+                  {card.formulaTitle}
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-[#A8A8B6]">
+                  {card.backAnswer}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       )}

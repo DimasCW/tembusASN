@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Paket tryout tidak ditemukan." }, { status: 404 });
   }
 
-  if (!pkg.is_free && !session.isPremium) {
+  if (!pkg.is_free && !session.isPremium && session.role !== "admin") {
     return NextResponse.json(
       { error: "Paket ini memerlukan Akses Penuh.", upgradeUrl: "/pricing" },
       { status: 403 }

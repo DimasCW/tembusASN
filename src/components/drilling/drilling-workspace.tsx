@@ -30,6 +30,7 @@ import {
 import { RichExplanationCard } from "@/components/exam/rich-explanation-card";
 import { ScratchpadModal } from "@/components/exam/scratchpad-modal";
 import { FocusAudioToggle } from "@/components/learning/focus-audio-toggle";
+import { applyAppTheme, readStoredTheme } from "@/components/ui/theme-toggle";
 import type { DrillCheckedItem } from "@/app/api/drilling/check/route";
 import {
   DRILL_TOPICS_BY_SUBTEST,
@@ -95,7 +96,18 @@ export function DrillingWorkspace({
   } | null>(null);
   const [checking, setChecking] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light">(() => readStoredTheme());
+
+  useEffect(() => {
+    const sync = (e: Event) => {
+      const detail = (e as CustomEvent<"dark" | "light">).detail;
+      if (detail === "light" || detail === "dark") {
+        setTheme(detail);
+      }
+    };
+    window.addEventListener("tembusasn-theme-change", sync);
+    return () => window.removeEventListener("tembusasn-theme-change", sync);
+  }, []);
   const [zoomImage, setZoomImage] = useState<{ src: string; alt: string } | null>(null);
   const [scratchpadOpen, setScratchpadOpen] = useState(false);
   const [struckOptions, setStruckOptions] = useState<Record<string, OptionKey[]>>({});
@@ -600,12 +612,12 @@ export function DrillingWorkspace({
                   Bank Soal {totalBankQuestions.toLocaleString("id-ID")} Soal Super HOTS!
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-[#9A9AA8]">
-                  Akun Reguler dapat berlatih di paket gratis &amp; melihat skor akurasi akhir,
-                  plus bonus pembahasan gratis di{" "}
-                  <strong className="text-emerald-300">Paket HOTS #01 (2026 &amp; 2027)</strong>.
+                  Akun Gratis dapat memakai seluruh fitur Drilling (Instan &amp; Sprint lengkap
+                  kunci + pembahasan) menggunakan{" "}
+                  <strong className="text-emerald-300">220 soal gratis Paket HOTS #01 (2026 &amp; 2027)</strong>.
                   Aktifkan Akses Penuh mulai{" "}
                   <strong className="text-white">{formatRupiah(siteConfig.plans.yearly.price)}</strong>{" "}
-                  untuk membuka seluruh{" "}
+                  untuk melatih seluruh{" "}
                   <strong className="text-white">{totalBankQuestions.toLocaleString("id-ID")} soal</strong>{" "}
                   (30 paket) beserta kunci &amp; cara jawab cepat!
                 </p>
@@ -967,7 +979,13 @@ export function DrillingWorkspace({
           </button>
           <button
             type="button"
-            onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+            onClick={() =>
+              setTheme((t) => {
+                const next = t === "dark" ? "light" : "dark";
+                applyAppTheme(next);
+                return next;
+              })
+            }
             className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
               isLight
                 ? "border-slate-200 bg-slate-100 text-slate-700"

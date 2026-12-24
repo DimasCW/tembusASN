@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 interface AdminShellProps {
   adminName: string;
@@ -148,9 +149,12 @@ export function AdminShell({ adminName, adminEmail, children }: AdminShellProps)
             <h2 className="text-sm font-semibold text-white">{activeTitle}</h2>
           </div>
 
-          <span className="rounded-full border border-[#8B5CF6]/35 bg-[#8B5CF6]/10 px-2.5 py-1 text-[11px] font-semibold text-[#C4B5FD]">
-            Mode Pengelola
-          </span>
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <span className="rounded-full border border-[#8B5CF6]/35 bg-[#8B5CF6]/10 px-2.5 py-1 text-[11px] font-semibold text-[#C4B5FD]">
+              Mode Pengelola
+            </span>
+          </div>
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 sm:px-6 lg:px-8">

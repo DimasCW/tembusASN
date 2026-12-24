@@ -11,7 +11,7 @@ const faqs = [
   },
   {
     q: "Apa saja yang didapat di akun Gratis (Rp 0)?",
-    a: "Akun gratis langsung bisa mengerjakan Paket Tryout bertanda Gratis & Mode Drilling, melihat skor akhir TWK/TIU/TKP, status Passing Grade, Ranking Nasional, download Kartu Skor Shareable 9:16 (IG Story/WA), preview 5 Flashcard & Roadmap Hari 1–3 — plus BONUS Kunci Jawaban & Pembahasan Penuh di Paket Super HOTS #01 (2026 & 2027).",
+    a: "Akun gratis langsung bisa mengerjakan SEMUA 30 Paket Tryout (3.300 soal CPNS 2026 & 2027) secara gratis serta memakai seluruh fitur TembusASN: Resep Belajar 1-Klik, Radar Waktu, 48 Flashcard & Cheat Sheet, Catatan H-3, Roadmap 30 Hari, Ranking Nasional, dan Kartu Skor 9:16 — plus BONUS Kunci Jawaban, Pembahasan Penuh, Mode Drilling, dan Bank Salah di Paket HOTS #01 (2026 & 2027). Upgrade Premium membuka kunci & pembahasan seluruh 3.300 soal di semua 30 paket.",
   },
   {
     q: "Kalau saya beli paket 1 Tahun dulu, bisakah nanti upgrade ke Selamanya?",

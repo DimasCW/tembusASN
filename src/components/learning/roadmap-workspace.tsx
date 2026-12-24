@@ -9,7 +9,6 @@ import {
   Circle,
   Clock,
   Flame,
-  Lock,
   Sparkles,
   Target,
   Trophy,
@@ -67,7 +66,6 @@ export function RoadmapWorkspace({
   }, [completedCount, bestScore, completedTryoutsCount]);
 
   function toggleDay(day: number) {
-    if (!isPremium && day > 3) return;
     const next = completedSet.has(day)
       ? completedDays.filter((d) => d !== day)
       : [...completedDays, day].sort((a, b) => a - b);
@@ -170,21 +168,22 @@ export function RoadmapWorkspace({
         </div>
       </div>
 
-      {/* Preview Notice for Free Users */}
+      {/* Info Banner for Free Users */}
       {!isPremium && (
-        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-purple-500/35 bg-gradient-to-r from-purple-500/[0.12] via-[#121215] to-[#121215] p-4 sm:flex-row sm:items-center">
-          <div className="text-xs leading-relaxed text-[#D4D0E8]">
-            <strong className="text-white">Preview Roadmap 30 Hari:</strong> Hari 1–3 terbuka
-            gratis agar kamu merasakan alurnya. Aktifkan Akses Penuh (mulai{" "}
-            {formatRupiah(siteConfig.plans.yearly.price)}/tahun) untuk membuka seluruh Hari 4–30 +
-            30 Paket Tryout + Bank Salah + Flashcard!
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/[0.09] via-[#121215] to-[#121215] p-4 sm:flex-row sm:items-center">
+          <div className="text-xs leading-relaxed text-[#D0E2DC]">
+            <strong className="text-emerald-300">Seluruh Roadmap 30 Hari &amp; 30 Paket Tryout Terbuka Gratis:</strong>{" "}
+            Kamu bisa menjalankan checklist Hari 1–30, mengerjakan semua 30 paket soal, Drilling,
+            48 Flashcard, dan Bank Salah gratis (pembahasan gratis di Paket HOTS #01). Aktifkan
+            Premium mulai {formatRupiah(siteConfig.plans.yearly.price)}/tahun untuk membuka seluruh
+            3.300 kunci &amp; pembahasan!
           </div>
           <Link
             href="/pricing"
             className="btn-glow inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-4 py-2 text-xs font-bold text-[#06090F]"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            Buka Hari 4–30
+            Buka 3.300 Pembahasan
           </Link>
         </div>
       )}
@@ -228,7 +227,6 @@ export function RoadmapWorkspace({
         </div>
 
         {phaseDays.map((item) => {
-          const locked = !isPremium && item.day > 3;
           const done = completedSet.has(item.day);
 
           return (
@@ -237,23 +235,18 @@ export function RoadmapWorkspace({
               className={`rounded-2xl border p-5 transition-all ${
                 done
                   ? "border-emerald-500/35 bg-emerald-500/[0.05]"
-                  : locked
-                    ? "border-white/[0.07] bg-[#121215]/70"
-                    : "border-white/[0.09] bg-[#121215]"
+                  : "border-white/[0.09] bg-[#121215]"
               }`}
             >
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                 <div className="flex items-start gap-3.5">
                   <button
                     type="button"
-                    disabled={locked}
                     onClick={() => toggleDay(item.day)}
                     aria-label={`Tandai Hari ${item.day} selesai`}
-                    className="mt-0.5 shrink-0 text-[#8C8C9A] transition-colors hover:text-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-0.5 shrink-0 text-[#8C8C9A] transition-colors hover:text-emerald-300"
                   >
-                    {locked ? (
-                      <Lock className="h-5 w-5 text-[#A78BFA]" />
-                    ) : done ? (
+                    {done ? (
                       <CheckCircle2 className="h-5 w-5 text-emerald-400" />
                     ) : (
                       <Circle className="h-5 w-5" />
@@ -292,23 +285,13 @@ export function RoadmapWorkspace({
                 </div>
 
                 <div className="shrink-0 sm:pl-4">
-                  {locked ? (
-                    <Link
-                      href="/pricing"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-purple-400/35 bg-purple-500/15 px-3.5 py-2 text-xs font-semibold text-purple-200 hover:bg-purple-500/25"
-                    >
-                      <Lock className="h-3.5 w-3.5" />
-                      Buka Akses
-                    </Link>
-                  ) : (
-                    <Link
-                      href={item.action.href}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#00D2FF]/40 bg-[#00D2FF]/12 px-4 py-2 text-xs font-bold text-[#7DE2FF] transition-colors hover:bg-[#00D2FF]/20 hover:text-white"
-                    >
-                      {item.action.label}
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  )}
+                  <Link
+                    href={item.action.href}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#00D2FF]/40 bg-[#00D2FF]/12 px-4 py-2 text-xs font-bold text-[#7DE2FF] transition-colors hover:bg-[#00D2FF]/20 hover:text-white"
+                  >
+                    {item.action.label}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
                 </div>
               </div>
             </div>

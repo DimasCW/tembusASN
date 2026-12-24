@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { getAuthenticatedSession } from "@/lib/auth/session";
 import { getTransactionByOrderId } from "@/lib/payment/transaction-store";
 import { CheckoutWorkspace } from "@/components/checkout/checkout-workspace";
@@ -28,13 +29,16 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
       <header className="border-b border-white/[0.08] bg-[#0A0A0C]/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <BrandLogo href="/dashboard" />
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9A9AA6] hover:text-white"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Kembali ke Dashboard
-          </Link>
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9A9AA6] hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Kembali ke Dashboard
+            </Link>
+          </div>
         </div>
       </header>
 

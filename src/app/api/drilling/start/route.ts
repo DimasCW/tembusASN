@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAuthenticatedSession } from "@/lib/auth/session";
+import { hasFreeExplanationAccess, siteConfig } from "@/lib/config";
 import {
   matchesDrillTopic,
   type DrillMode,
@@ -48,23 +49,47 @@ export async function POST(request: NextRequest) {
   if (isSupabaseServerConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     const supabase = createServiceRoleClient();
 
-    // Fetch allowed package IDs (Free users: strictly is_free=true; Premium/Admin: all published)
-    let pkgQuery = supabase
-      .from("tryout_packages")
-      .select("id")
-      .eq("is_published", true);
-    if (!canAccessAllPackages) {
-      pkgQuery = pkgQuery.eq("is_free", true);
-    }
-    const { data: pkgs, error: pkgErr } = await pkgQuery;
-    if (pkgErr) {
-      return NextResponse.json(
-        { error: "Gagal memuat paket soal untuk drilling." },
-        { status: 500 }
-      );
+    // Fetch allowed package IDs:
+    // - Premium/Admin: semua paket published
+    // - Akun Gratis: khusus paket soal gratis lengkap pembahasan (HOTS #01 2026 & 2027) agar 100% soal drilling bisa dicek & dibahas langsung
+    let packageIds: string[] = [];
+    if (canAccessAllPackages) {
+      const { data: pkgs, error: pkgErr } = await supabase
+        .from("tryout_packages")
+        .select("id")
+        .eq("is_published", true);
+      if (pkgErr) {
+        return NextResponse.json(
+          { error: "Gagal memuat paket soal untuk drilling." },
+          { status: 500 }
+        );
+      }
+      packageIds = (pkgs ?? []).map((p) => p.id);
+    } else {
+      const { data: freeExplainPkgs, error: pkgErr } = await supabase
+        .from("tryout_packages")
+        .select("id")
+        .eq("is_published", true)
+        .in("slug", [...siteConfig.freeExplanationSlugs]);
+      if (pkgErr) {
+        return NextResponse.json(
+          { error: "Gagal memuat paket soal gratis untuk drilling." },
+          { status: 500 }
+        );
+      }
+      packageIds = (freeExplainPkgs ?? []).map((p) => p.id);
+
+      // Fallback bila slug default belum ada di DB: gunakan paket is_free=true
+      if (packageIds.length === 0) {
+        const { data: fallbackPkgs } = await supabase
+          .from("tryout_packages")
+          .select("id")
+          .eq("is_published", true)
+          .eq("is_free", true);
+        packageIds = (fallbackPkgs ?? []).map((p) => p.id);
+      }
     }
 
-    const packageIds = (pkgs ?? []).map((p) => p.id);
     if (packageIds.length === 0) {
       return NextResponse.json(
         { error: "Belum ada paket soal aktif yang tersedia." },
@@ -111,7 +136,12 @@ export async function POST(request: NextRequest) {
       }));
   } else {
     // Local seed fallback when Supabase isn't configured
-    const allowedPkgs = SEED_PACKAGES.filter((p) => canAccessAllPackages || p.is_free);
+    const freeExplainSeeds = SEED_PACKAGES.filter((p) => hasFreeExplanationAccess(p.slug));
+    const allowedPkgs = canAccessAllPackages
+      ? SEED_PACKAGES
+      : freeExplainSeeds.length > 0
+        ? freeExplainSeeds
+        : SEED_PACKAGES.filter((p) => p.is_free);
     candidateQuestions = allowedPkgs
       .flatMap((p) => p.questions)
       .filter(

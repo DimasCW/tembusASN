@@ -9,6 +9,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { getAuthenticatedSession } from "@/lib/auth/session";
 import { hasFreeExplanationAccess } from "@/lib/config";
 import { DRILL_TOPICS_BY_SUBTEST, matchesDrillTopic } from "@/lib/drilling/catalog";
@@ -200,6 +201,7 @@ export default async function ResultPage({ params }: ResultPageProps) {
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <BrandLogo href="/dashboard" />
           <div className="flex items-center gap-2.5 sm:gap-3">
+            <ThemeToggle />
             <div className="hidden sm:block">
               <FocusAudioToggle compact />
             </div>
@@ -357,7 +359,7 @@ export default async function ResultPage({ params }: ResultPageProps) {
 
         {/* Zona Aman 3x Formasi + Resep Belajar 1-Klik + Radar Waktu + Komunitas WA */}
         <ResultInsightsPanel
-          isPremium={canViewExplanations}
+          canShowQuestionPoints={canViewExplanations}
           totalScore={attempt.totalScore}
           passedPg={attempt.passedPg}
           scoreTwk={attempt.scoreTwk}

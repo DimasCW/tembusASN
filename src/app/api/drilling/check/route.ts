@@ -48,6 +48,7 @@ export async function POST(request: NextRequest) {
     id: string;
     package_id: string;
     package_slug: string;
+    is_free_seed?: boolean;
     subtest: SubtestType;
     answer_key: Record<OptionKey, number>;
     explanation: string;
@@ -104,6 +105,7 @@ export async function POST(request: NextRequest) {
             id: q.id,
             package_id: pkg.id,
             package_slug: pkg.slug,
+            is_free_seed: pkg.is_free,
             subtest: q.subtest,
             answer_key: q.answer_key,
             explanation: q.explanation,
@@ -133,7 +135,7 @@ export async function POST(request: NextRequest) {
     totalMax += maxPoints;
     if (isPerfect) perfectCount++;
 
-    const isFreeBonusPkg = hasFreeExplanationAccess(q.package_slug);
+    const isFreeBonusPkg = hasFreeExplanationAccess(q.package_slug) || Boolean(q.is_free_seed);
     const explanationUnlocked = hasFullPlan || isFreeBonusPkg;
 
     if (explanationUnlocked) {

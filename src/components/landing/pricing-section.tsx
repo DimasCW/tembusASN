@@ -22,12 +22,12 @@ const pricingCards = [
     ctaLabel: "Mulai Akun Gratis",
     highlighted: false,
     features: [
-      { label: "Gratis kerjakan Paket Pembuka 2026 & 2027 + Mode Drilling", included: true },
-      { label: "Bonus Kunci & Pembahasan Penuh di Paket HOTS #01 (2026 & 2027)", included: true },
-      { label: "Skor Passing Grade BKN, Ranking & Kartu Skor Shareable 9:16 (IG/WA)", included: true },
-      { label: "Preview 5 Flashcard Jembatan Ingat & Roadmap Hari 1–3", included: true },
+      { label: "Gratis kerjakan seluruh 30 Paket Tryout (3.300 soal CPNS 2026 & 2027)", included: true },
+      { label: "Bonus Kunci & Pembahasan Penuh + Drilling + Bank Salah di Paket HOTS #01 (2026 & 2027)", included: true },
+      { label: "Resep Belajar 1-Klik, Radar Waktu, Zona Aman 3× Formasi & Kartu Skor 9:16", included: true },
+      { label: "48 Flashcard & Cheat Sheet, Catatan H-3, & Roadmap 30 Hari penuh", included: true },
       {
-        label: "Bank Salah Spaced Repetition, Resep 1-Klik, Radar Waktu, 48 Flashcard & Roadmap 30 Hari",
+        label: "Kunci jawaban, Cara Jawab Cepat & pembahasan penuh 28 Paket Lanjutan (Paket #02–#20)",
         included: false,
       },
     ],

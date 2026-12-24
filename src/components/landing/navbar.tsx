@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Menu, X, ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 const navLinks = [
   { label: "Simulasi CAT", href: "/#simulasi" },
@@ -35,7 +36,8 @@ export function Navbar() {
         </nav>
 
         {/* Auth Actions — Semua paket wajib login, paket #01 gratis */}
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2.5 md:flex">
+          <ThemeToggle />
           <Link
             href="/login"
             className="rounded-lg px-3.5 py-2 text-sm font-medium text-[#C8C8D2] transition-colors hover:bg-white/[0.05] hover:text-white"
@@ -52,14 +54,17 @@ export function Navbar() {
         </div>
 
         {/* Mobile menu trigger */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-[#C8C8D2] md:hidden"
-          aria-label="Toggle menu navigasi"
-        >
-          {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle compact />
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-[#C8C8D2]"
+            aria-label="Toggle menu navigasi"
+          >
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Drawer */}

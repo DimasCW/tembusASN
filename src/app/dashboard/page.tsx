@@ -210,8 +210,8 @@ export default async function DashboardOverviewPage() {
             </h2>
             <p className="text-xs text-[#8C8C9A]">
               {ctx.isPremium
-                ? "Seluruh fitur Premium aktif penuh untuk mengejar Zona Aman ≥ 420."
-                : "Coba preview gratis Flashcard & Roadmap, atau aktifkan Premium mulai Rp 15rb."}
+                ? "Seluruh fitur & 30 paket soal aktif penuh untuk mengejar Zona Aman ≥ 420."
+                : "Semua fitur belajar terbuka gratis untuk soal gratis (HOTS #01). Upgrade mulai Rp 15rb untuk membuka 30 paket penuh."}
             </p>
           </div>
           <a
@@ -242,8 +242,8 @@ export default async function DashboardOverviewPage() {
               href: "/dashboard/flashcards",
               title: "48 Flashcard & Cheat Sheet",
               desc: "Kartu bolak-balik Jembatan Ingat TWK, Rumus Cepat TIU, & Pola Poin 5 TKP siap hafal 5 menit.",
-              badge: ctx.isPremium ? "48 Kartu" : "5 Gratis • PRO",
-              isFreeFriendly: false,
+              badge: "48 Kartu",
+              isFreeFriendly: true,
               icon: Layers,
               accent: "text-[#7DE2FF]",
               border: "border-[#00D2FF]/25 hover:border-[#00D2FF]/50",
@@ -264,8 +264,8 @@ export default async function DashboardOverviewPage() {
               href: "/dashboard/roadmap",
               title: "Roadmap 30 Hari + Streak",
               desc: "Misi harian terstruktur dari Hari 1–30 dengan Meteran Kesiapan 0–100% agar anti bingung mulai.",
-              badge: ctx.isPremium ? "30 Misi" : "Hari 1–3 Gratis",
-              isFreeFriendly: false,
+              badge: "30 Misi",
+              isFreeFriendly: true,
               icon: CalendarCheck2,
               accent: "text-amber-300",
               border: "border-amber-500/25 hover:border-amber-400/45",

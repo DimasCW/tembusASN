@@ -3,14 +3,12 @@ import {
   ArrowRight,
   Clock,
   Flame,
-  Lock,
   MessageCircle,
-  Sparkles,
   Target,
   TrendingUp,
   Zap,
 } from "lucide-react";
-import { formatRupiah, siteConfig } from "@/lib/config";
+import { siteConfig } from "@/lib/config";
 import type { SubtestType } from "@/lib/types/database";
 
 export interface WeakTopicRecipe {
@@ -31,7 +29,7 @@ export interface SlowQuestionItem {
 }
 
 interface ResultInsightsPanelProps {
-  isPremium: boolean;
+  canShowQuestionPoints: boolean;
   totalScore: number;
   passedPg: boolean;
   scoreTwk: number;
@@ -52,7 +50,7 @@ function formatDuration(sec: number): string {
 }
 
 export function ResultInsightsPanel({
-  isPremium,
+  canShowQuestionPoints,
   totalScore,
   passedPg,
   scoreTwk,
@@ -166,7 +164,7 @@ export function ResultInsightsPanel({
         </div>
       </section>
 
-      {/* 2. Resep Belajar 1-Klik + Radar Waktu Per Soal (Eksklusif Paket Berbayar, Teaser untuk Gratis) */}
+      {/* 2. Resep Belajar 1-Klik + Radar Waktu Per Soal (Terbuka untuk semua peserta!) */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Resep Belajar 1-Klik */}
         <section className="relative overflow-hidden rounded-2xl border border-purple-500/25 bg-[#121215] p-5 sm:p-6">
@@ -175,102 +173,76 @@ export function ResultInsightsPanel({
               <TrendingUp className="h-4 w-4 text-[#A78BFA]" />
               Resep Belajar 1-Klik (Diagnosa Kelemahan)
             </h2>
-            <span className="rounded-full border border-[#A78BFA]/35 bg-[#A78BFA]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#D8B4FE]">
-              Akses Penuh
+            <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+              Aktif
             </span>
           </div>
 
-          {isPremium ? (
-            <div className="mt-4 space-y-3">
-              {weakRecipes.length === 0 ? (
-                <p className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-4 text-xs text-emerald-200">
-                  Luar biasa! Seluruh topikmu sudah kuat di atas 80%. Lanjutkan simulasi pada
-                  paket berikutnya atau jaga ketajaman di Flashcard Sakti!
-                </p>
-              ) : (
-                weakRecipes.map((rec) => (
-                  <div
-                    key={`${rec.subtest}-${rec.drillTopicId}`}
-                    className="flex flex-col justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#0B0B0E] p-3.5 sm:flex-row sm:items-center"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="rounded bg-[#00D2FF]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#7DE2FF]">
-                          {rec.subtest}
-                        </span>
-                        <span className="truncate text-xs font-bold text-white">
-                          {rec.topicLabel}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-[11px] text-[#9A9AA6]">
-                        Akurasi{" "}
-                        <strong className="text-rose-300">{rec.accuracyPct}%</strong> • Potensi
-                        tambahan{" "}
-                        <strong className="text-emerald-300">+{rec.lostPoints} poin</strong> jika
-                        dituntaskan!
-                      </p>
+          <div className="mt-4 space-y-3">
+            {weakRecipes.length === 0 ? (
+              <p className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-4 text-xs text-emerald-200">
+                Luar biasa! Seluruh topikmu sudah kuat di atas 80%. Lanjutkan simulasi pada paket
+                berikutnya atau jaga ketajaman di Flashcard Sakti!
+              </p>
+            ) : (
+              weakRecipes.map((rec) => (
+                <div
+                  key={`${rec.subtest}-${rec.drillTopicId}`}
+                  className="flex flex-col justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#0B0B0E] p-3.5 sm:flex-row sm:items-center"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="rounded bg-[#00D2FF]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#7DE2FF]">
+                        {rec.subtest}
+                      </span>
+                      <span className="truncate text-xs font-bold text-white">
+                        {rec.topicLabel}
+                      </span>
                     </div>
-                    <Link
-                      href={`/dashboard/drilling?subtest=${rec.subtest}&topic=${encodeURIComponent(rec.drillTopicId)}&count=15`}
-                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-purple-400/40 bg-purple-500/20 px-3 py-2 text-[11px] font-bold text-purple-100 transition-colors hover:bg-purple-500/30 hover:text-white"
-                    >
-                      <Zap className="h-3.5 w-3.5" />
-                      Drilling 15 Soal
-                    </Link>
+                    <p className="mt-1 text-[11px] text-[#9A9AA6]">
+                      Akurasi <strong className="text-rose-300">{rec.accuracyPct}%</strong> •
+                      Potensi tambahan{" "}
+                      <strong className="text-emerald-300">+{rec.lostPoints} poin</strong> jika
+                      dituntaskan!
+                    </p>
                   </div>
-                ))
-              )}
-
-              {mistakesAddedCount > 0 && (
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-[#00D2FF]/25 bg-[#00D2FF]/[0.06] px-3.5 py-3 text-xs">
-                  <span className="text-[#C8D8E8]">
-                    <strong className="text-white">{mistakesAddedCount} soal salah</strong> dari
-                    sesi ini otomatis masuk ke <strong>Bank Salahku</strong>.
-                  </span>
                   <Link
-                    href="/dashboard/mistakes"
-                    className="inline-flex shrink-0 items-center gap-1 font-bold text-[#7DE2FF] hover:text-white"
+                    href={`/dashboard/drilling?subtest=${rec.subtest}&topic=${encodeURIComponent(rec.drillTopicId)}&count=15`}
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-purple-400/40 bg-purple-500/20 px-3 py-2 text-[11px] font-bold text-purple-100 transition-colors hover:bg-purple-500/30 hover:text-white"
                   >
-                    Bedah Sekarang
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <Zap className="h-3.5 w-3.5" />
+                    Drilling 15 Soal
                   </Link>
                 </div>
-              )}
-            </div>
-          ) : (
-            <div className="mt-4 space-y-3">
-              <p className="text-xs leading-relaxed text-[#9A9AA6]">
-                Sistem mendeteksi{" "}
-                <strong className="text-white">
-                  {weakRecipes.length} topik prioritas terlemah
-                </strong>{" "}
-                dan{" "}
-                <strong className="text-rose-300">{mistakesAddedCount} soal salah</strong> yang
-                bisa langsung mendongkrak skormu ke Zona Aman {safeTarget}+.
-              </p>
-              <div className="space-y-2 opacity-60 blur-[1.5px] select-none pointer-events-none">
-                {(weakRecipes.length > 0 ? weakRecipes.slice(0, 2) : [
-                  { subtest: "TIU", topicLabel: "Silogisme & Figural Visual", accuracyPct: 40, lostPoints: 35, drillTopicId: "silogisme", questionCount: 10 },
-                  { subtest: "TWK", topicLabel: "Pilar Negara & UUD 1945", accuracyPct: 50, lostPoints: 20, drillTopicId: "pilar", questionCount: 8 },
-                ]).map((r, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#0B0B0E] p-3 text-xs"
-                  >
-                    <span className="text-white">{r.subtest} • {r.topicLabel}</span>
-                    <span className="font-mono text-emerald-300">+{r.lostPoints} poin</span>
-                  </div>
-                ))}
+              ))
+            )}
+
+            {mistakesAddedCount > 0 && (
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-[#00D2FF]/25 bg-[#00D2FF]/[0.06] px-3.5 py-3 text-xs">
+                <span className="text-[#C8D8E8]">
+                  {canShowQuestionPoints ? (
+                    <>
+                      <strong className="text-white">{mistakesAddedCount} soal salah</strong> dari
+                      sesi ini otomatis masuk ke <strong>Bank Salahku</strong>.
+                    </>
+                  ) : (
+                    <>
+                      <strong className="text-white">{mistakesAddedCount} soal salah</strong>{" "}
+                      terdeteksi (Bank Salah gratis aktif untuk soal HOTS #01; paket #02+ khusus
+                      Premium).
+                    </>
+                  )}
+                </span>
+                <Link
+                  href="/dashboard/mistakes"
+                  className="inline-flex shrink-0 items-center gap-1 font-bold text-[#7DE2FF] hover:text-white"
+                >
+                  Buka Bank Salah
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
-              <Link
-                href="/pricing"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-purple-400/40 bg-purple-500/15 px-4 py-2.5 text-xs font-bold text-purple-100 transition-colors hover:bg-purple-500/25"
-              >
-                <Lock className="h-3.5 w-3.5" />
-                Buka Resep Belajar 1-Klik &amp; Bank Salah (Mulai {formatRupiah(siteConfig.plans.yearly.price)})
-              </Link>
-            </div>
-          )}
+            )}
+          </div>
         </section>
 
         {/* Radar Waktu Per Soal */}
@@ -280,73 +252,73 @@ export function ResultInsightsPanel({
               <Clock className="h-4 w-4 text-amber-300" />
               Radar Waktu Per Soal (Batas Ideal 54 dtk)
             </h2>
-            <span className="rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-200">
-              Akses Penuh
+            <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+              Aktif
             </span>
           </div>
 
-          {isPremium ? (
-            <div className="mt-4 space-y-3">
-              {slowQuestions.length === 0 ? (
-                <div className="rounded-xl border border-white/[0.07] bg-[#0B0B0E] p-4 text-xs leading-relaxed text-[#9A9AA6]">
-                  Data durasi per soal otomatis terekam pada percobaan tryout terbaru. Mulai
-                  kerjakan tryout berikutnya untuk melihat{" "}
-                  <strong className="text-white">5 Soal Penyedot Waktumu</strong> dibanding batas
-                  ideal 54 detik/soal!
-                </div>
-              ) : (
-                <>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div className="rounded-xl border border-white/[0.07] bg-[#0B0B0E] p-3">
-                      <div className="text-[11px] text-[#8C8C9A]">Rata-Rata / Soal</div>
-                      <div
-                        className={`mt-0.5 font-mono text-lg font-bold ${
-                          (avgSecondsPerQuestion ?? 0) <= 54
-                            ? "text-emerald-300"
-                            : "text-amber-300"
-                        }`}
-                      >
-                        {avgSecondsPerQuestion ?? 0} detik
-                      </div>
-                    </div>
-                    <div className="rounded-xl border border-white/[0.07] bg-[#0B0B0E] p-3">
-                      <div className="text-[11px] text-[#8C8C9A]">Soal Lambat (&gt; 75 dtk)</div>
-                      <div
-                        className={`mt-0.5 font-mono text-lg font-bold ${
-                          overBudgetCount === 0 ? "text-emerald-300" : "text-rose-300"
-                        }`}
-                      >
-                        {overBudgetCount} soal
-                      </div>
+          <div className="mt-4 space-y-3">
+            {slowQuestions.length === 0 ? (
+              <div className="rounded-xl border border-white/[0.07] bg-[#0B0B0E] p-4 text-xs leading-relaxed text-[#9A9AA6]">
+                Data durasi per soal otomatis terekam pada percobaan tryout terbaru. Mulai kerjakan
+                tryout berikutnya untuk melihat{" "}
+                <strong className="text-white">5 Soal Penyedot Waktumu</strong> dibanding batas
+                ideal 54 detik/soal!
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="rounded-xl border border-white/[0.07] bg-[#0B0B0E] p-3">
+                    <div className="text-[11px] text-[#8C8C9A]">Rata-Rata / Soal</div>
+                    <div
+                      className={`mt-0.5 font-mono text-lg font-bold ${
+                        (avgSecondsPerQuestion ?? 0) <= 54
+                          ? "text-emerald-300"
+                          : "text-amber-300"
+                      }`}
+                    >
+                      {avgSecondsPerQuestion ?? 0} detik
                     </div>
                   </div>
+                  <div className="rounded-xl border border-white/[0.07] bg-[#0B0B0E] p-3">
+                    <div className="text-[11px] text-[#8C8C9A]">Soal Lambat (&gt; 75 dtk)</div>
+                    <div
+                      className={`mt-0.5 font-mono text-lg font-bold ${
+                        overBudgetCount === 0 ? "text-emerald-300" : "text-rose-300"
+                      }`}
+                    >
+                      {overBudgetCount} soal
+                    </div>
+                  </div>
+                </div>
 
-                  <div className="space-y-2">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8C8C9A]">
-                      5 Soal Penyedot Waktumu:
-                    </p>
-                    {slowQuestions.map((sq) => {
-                      const isOver = sq.seconds > 75;
-                      return (
-                        <div
-                          key={sq.orderNumber}
-                          className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-[#0B0B0E] px-3 py-2 text-xs"
-                        >
-                          <div className="min-w-0 truncate text-[#D4D4E0]">
-                            <span className="mr-1.5 font-mono font-bold text-[#7DE2FF]">
-                              #{sq.orderNumber}
-                            </span>
-                            <span className="mr-1.5 text-[10px] font-semibold text-[#8C8C9A]">
-                              [{sq.subtest}]
-                            </span>
-                            {sq.topic}
-                          </div>
-                          <div className="flex shrink-0 items-center gap-2 font-mono">
-                            <span
-                              className={`font-bold ${isOver ? "text-rose-300" : "text-amber-300"}`}
-                            >
-                              {formatDuration(sq.seconds)}
-                            </span>
+                <div className="space-y-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8C8C9A]">
+                    5 Soal Penyedot Waktumu:
+                  </p>
+                  {slowQuestions.map((sq) => {
+                    const isOver = sq.seconds > 75;
+                    return (
+                      <div
+                        key={sq.orderNumber}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-[#0B0B0E] px-3 py-2 text-xs"
+                      >
+                        <div className="min-w-0 truncate text-[#D4D4E0]">
+                          <span className="mr-1.5 font-mono font-bold text-[#7DE2FF]">
+                            #{sq.orderNumber}
+                          </span>
+                          <span className="mr-1.5 text-[10px] font-semibold text-[#8C8C9A]">
+                            [{sq.subtest}]
+                          </span>
+                          {sq.topic}
+                        </div>
+                        <div className="flex shrink-0 items-center gap-2 font-mono">
+                          <span
+                            className={`font-bold ${isOver ? "text-rose-300" : "text-amber-300"}`}
+                          >
+                            {formatDuration(sq.seconds)}
+                          </span>
+                          {canShowQuestionPoints && (
                             <span
                               className={`rounded px-1.5 py-0.5 text-[10px] ${
                                 sq.earnedPoints >= 4
@@ -356,40 +328,15 @@ export function ResultInsightsPanel({
                             >
                               +{sq.earnedPoints}
                             </span>
-                          </div>
+                          )}
                         </div>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-            </div>
-          ) : (
-            <div className="mt-4 space-y-3">
-              <p className="text-xs leading-relaxed text-[#9A9AA6]">
-                Banyak peserta pintar gugur karena kehabisan waktu di 100 menit CAT BKN. Aktifkan
-                Akses Penuh untuk melihat <strong className="text-white">Radar Waktu Per Soal</strong>{" "}
-                dan daftar soal yang paling menguras waktumu.
-              </p>
-              <div className="space-y-2 opacity-60 blur-[1.5px] select-none pointer-events-none">
-                <div className="flex items-center justify-between rounded-lg border border-white/[0.08] bg-[#0B0B0E] px-3 py-2 text-xs">
-                  <span className="text-white">#42 [TIU] Penalaran Analitis</span>
-                  <span className="font-mono text-rose-300">2 mnt 48 dtk</span>
+                      </div>
+                    );
+                  })}
                 </div>
-                <div className="flex items-center justify-between rounded-lg border border-white/[0.08] bg-[#0B0B0E] px-3 py-2 text-xs">
-                  <span className="text-white">#58 [TIU] Figural Matriks XOR</span>
-                  <span className="font-mono text-amber-300">1 mnt 52 dtk</span>
-                </div>
-              </div>
-              <Link
-                href="/pricing"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-100 transition-colors hover:bg-amber-500/25"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                Aktifkan Radar Waktu &amp; Fitur Juara ({formatRupiah(siteConfig.plans.yearly.price)}/thn)
-              </Link>
-            </div>
-          )}
+              </>
+            )}
+          </div>
         </section>
       </div>
 

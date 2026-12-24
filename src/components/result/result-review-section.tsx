@@ -202,8 +202,8 @@ export function ResultReviewSection({
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#D8E6F2] sm:text-sm">
                 Seluruh <strong className="text-white">{totalQuestions} kunci jawaban, Cara Jawab Cepat, Diagram Visual &amp; Video YouTube</strong>{" "}
-                pada paket ini terbuka gratis untukmu! Paket lanjutan juga gratis dikerjakan, dan
-                seluruh pembahasannya bisa dibuka sekaligus lewat Akses Penuh mulai{" "}
+                pada paket ini terbuka gratis untukmu! Seluruh 28 paket lanjutan juga gratis
+                dikerjakan, dan semua 3.300 pembahasannya bisa dibuka lewat Akses Penuh mulai{" "}
                 <strong className="text-white">{formatRupiah(siteConfig.plans.yearly.price)}</strong>.
               </p>
             </div>

@@ -25,7 +25,10 @@ export function BrandLogo({
       aria-label="TembusASN — Beranda"
       className={cn("group inline-flex items-center gap-2.5 select-none", className)}
     >
-      <span className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-gradient-to-br from-[#00D2FF]/20 via-[#121215] to-[#8B5CF6]/25 shadow-[0_0_20px_-4px_rgba(0,210,255,0.5)] transition-transform duration-200 group-hover:scale-105">
+      <span
+        data-preserve-dark="true"
+        className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-gradient-to-br from-[#00D2FF]/20 via-[#121215] to-[#8B5CF6]/25 shadow-[0_0_20px_-4px_rgba(0,210,255,0.5)] transition-transform duration-200 group-hover:scale-105"
+      >
         <svg
           width="20"
           height="20"
