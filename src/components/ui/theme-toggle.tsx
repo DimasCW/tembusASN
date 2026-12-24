@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export type AppTheme = "dark" | "light";
 
@@ -86,9 +87,11 @@ export function ThemeToggle({ compact = false, className = "" }: ThemeToggleProp
       onClick={handleToggle}
       title={isLight ? "Beralih ke Mode Gelap" : "Beralih ke Mode Terang"}
       aria-label={isLight ? "Beralih ke Mode Gelap" : "Beralih ke Mode Terang"}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.04] text-xs font-medium text-[#D4D4E0] transition-colors hover:border-[#00D2FF]/40 hover:text-white ${
-        compact ? "h-8 w-8 p-0" : "h-8 px-2.5 sm:px-3"
-      } ${className}`}
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.04] text-xs font-medium text-[#D4D4E0] transition-colors hover:border-[#00D2FF]/40 hover:text-white",
+        compact ? "h-8 w-8 p-0" : "h-8 px-2.5 sm:px-3",
+        className
+      )}
     >
       {isLight ? (
         <Moon className="h-3.5 w-3.5 shrink-0 text-[#00D2FF]" />
