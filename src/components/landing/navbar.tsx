@@ -9,8 +9,8 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 const navLinks = [
   { label: "Simulasi", href: "/#simulasi" },
   { label: "Program", href: "/#program" },
+  { label: "Referral", href: "/#referral" },
   { label: "Panduan", href: "/belajar" },
-  { label: "Perbandingan", href: "/#perbandingan" },
   { label: "FAQ", href: "/#faq" },
 ];
 

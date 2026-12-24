@@ -25,6 +25,10 @@ const faqs = [
     a: "Sangat nyaman. Seluruh 180 soal TIU Figural dirancang dengan gambar vektor tajam yang responsif di layar HP maupun laptop, lengkap dengan pilihan jawaban bergambar A–E, tombol Perbesar (zoom), Scratchpad coretan digital, coret opsi, serta pilihan Mode Gelap dan Mode Terang di seluruh website.",
   },
   {
+    q: "Bagaimana cara kerja Program Referral & Bagi Hasil TembusASN?",
+    a: "Setiap akun (termasuk akun Gratis) langsung mendapat link & kode referral unik di dashboard. Teman yang upgrade lewat linkmu otomatis dapat diskon Rp 2.000 (1 Tahun jadi Rp 13.000) atau Rp 3.000 (Selamanya jadi Rp 32.000), sementara kamu menerima komisi Rp 4.000 atau Rp 10.000 per teman. Saldo komisi bisa dicairkan tunai ke DANA/GoPay/ShopeePay/SeaBank/BRI/BNI (min. Rp 25.000) atau ditukar langsung menjadi Akses Premium Gratis!",
+  },
+  {
     q: "Apakah akun ini bisa dipakai lagi untuk seleksi CPNS periode berikutnya?",
     a: "Ya. Dashboard TembusASN dibangun dengan sistem multi-edisi CPNS (2026, 2027+) sehingga akun, riwayat progres, Catatan H-3, dan bank soal yang terus diperbarui tetap tersimpan rapi dalam satu tempat.",
   },

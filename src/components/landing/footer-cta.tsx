@@ -86,6 +86,9 @@ export function FinalCtaAndFooter() {
             <Link href="/#program" className="transition-colors hover:text-white">
               Program Belajar
             </Link>
+            <Link href="/#referral" className="text-emerald-300 transition-colors hover:text-emerald-200">
+              Referral Komisi
+            </Link>
             <Link href="/#fitur" className="transition-colors hover:text-white">
               Keunggulan
             </Link>

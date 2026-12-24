@@ -6,6 +6,7 @@ import { FeaturesBento } from "@/components/landing/features-bento";
 import { ProgramsShowcase } from "@/components/landing/programs-showcase";
 import { ExplanationShowcase } from "@/components/landing/explanation-showcase";
 import { ComparisonSection } from "@/components/landing/comparison-section";
+import { ReferralSection } from "@/components/landing/referral-section";
 import { HowItWorksSection } from "@/components/landing/how-it-works-section";
 import { TestimonialsSection } from "@/components/landing/testimonials-section";
 import { FaqSection } from "@/components/landing/faq-section";
@@ -23,6 +24,7 @@ export default function HomePage() {
         <ProgramsShowcase />
         <ExplanationShowcase />
         <ComparisonSection />
+        <ReferralSection />
         <HowItWorksSection />
         <TestimonialsSection />
         <FaqSection />
