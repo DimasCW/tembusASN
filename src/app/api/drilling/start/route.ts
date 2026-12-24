@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
     // STRICT SECURITY: Select ONLY public question columns (NEVER answer_key / explanation!)
     // Paginate in 1,000-row chunks so Supabase PostgREST's default 1,000-row cap never cuts off packages
     const allRows: Array<Record<string, unknown>> = [];
-    for (let offset = 0; offset < 5000; offset += 1000) {
+    for (let offset = 0; offset < 10000; offset += 1000) {
       let qQuery = supabase
         .from("questions")
         .select("id, package_id, order_number, subtest, topic, question_text, image_url, options")

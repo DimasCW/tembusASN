@@ -22,8 +22,8 @@ const pricingCards = [
     ctaLabel: "Mulai Akun Gratis",
     highlighted: false,
     features: [
-      { label: "Gratis kerjakan SEMUA 10 Paket Tryout (1.100 Soal Super HOTS)", included: true },
-      { label: "Gratis Mode Drilling semua 18 topik (1.100 soal)", included: true },
+      { label: "Gratis kerjakan Paket Pembuka 2026 & 2027 + Mode Drilling", included: true },
+      { label: "Bonus pembahasan lengkap di Paket HOTS #01 (2026 & 2027)", included: true },
       { label: "Gratis Kunci & Pembahasan Penuh khusus Paket HOTS #01 (2026)", included: true },
       { label: "Skor akhir, status Passing Grade BKN & Ranking Nasional", included: true },
       { label: "Kunci, Cara Jawab Cepat & Pembahasan Paket #02–#10 + Drilling Instan", included: false },
@@ -38,9 +38,9 @@ const pricingCards = [
     ctaLabel: "Pilih Paket 1 Tahun",
     highlighted: false,
     features: [
-      { label: "Buka kunci jawaban & pembahasan lengkap seluruh 10 Paket (1.100 Soal)", included: true },
+      { label: "Buka seluruh 30 Paket Tryout 2026 & 2027 (3.300 Soal Super HOTS)", included: true },
       { label: "Blok Cara Jawab Cepat (Jembatan Ingat) & Konsep dari Nol di semua soal", included: true },
-      { label: "159 Diagram Visual, Bedah TKP Poin 5→1 & 1.100 Video YouTube", included: true },
+      { label: "547 Diagram Visual, Bedah TKP Poin 5→1 & 3.300 Video YouTube", included: true },
       { label: "Mode Drilling Instan terbuka penuh di seluruh 18 topik", included: true },
       { label: "Masa aktif penuh selama 365 hari (Transfer BRI / BNI)", included: true },
     ],
@@ -56,7 +56,7 @@ const pricingCards = [
     highlighted: true,
     features: [
       { label: "Fitur 100% sama dengan paket Premium 1 Tahun", included: true },
-      { label: "Buka seluruh 1.100 pembahasan + Cara Jawab Cepat & Diagram Visual", included: true },
+      { label: "Buka seluruh 3.300 pembahasan + Cara Jawab Cepat & Diagram Visual", included: true },
       { label: "Mode Drilling Instan & bedah TKP 1–5 lintas periode CPNS", included: true },
       { label: "Gratis seluruh update pembahasan & paket Tryout SKD baru", included: true },
       { label: "Aktif selamanya — cukup bayar sekali (Transfer BRI / BNI)", included: true },
@@ -132,11 +132,11 @@ export function PricingSection({
             </span>
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#9A9AA6] sm:text-base">
-            Semua 10 paket soal (1.100 soal) + Mode Drilling gratis dikerjakan, termasuk pembahasan
-            penuh Paket HOTS #01 (2026). Upgrade ke{" "}
+            30 Paket Super HOTS edisi 2026 &amp; 2027 (3.300 soal) + Mode Drilling — gratis coba
+            lengkap dengan pembahasan penuh di Paket HOTS #01 (2026 &amp; 2027). Upgrade ke{" "}
             <strong className="text-white">Rp 10.000/tahun</strong> atau{" "}
             <strong className="text-white">Rp 25.000 selamanya</strong> (fitur 100% sama) untuk
-            membuka kunci jawaban, Cara Jawab Cepat &amp; pembahasan seluruh Paket #02–#10!
+            membuka kunci jawaban, Cara Jawab Cepat &amp; pembahasan seluruh 30 paket!
           </p>
         </div>
 

@@ -63,7 +63,7 @@ export function FeaturesBento() {
                 <Eye className="h-5 w-5" />
               </div>
               <span className="rounded-full border border-[#00D2FF]/30 bg-[#00D2FF]/10 px-2.5 py-1 text-[11px] font-semibold text-[#7DE2FF]">
-                60 Soal Figural Bergambar A–E
+                180 Soal Figural Bergambar A–E
               </span>
             </div>
 
@@ -71,8 +71,9 @@ export function FeaturesBento() {
               Bank Soal Super HOTS + Figural Visual Modern (Bukan Gambar Kaku)
             </h3>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#9A9AA6]">
-              Terdiri dari 10 paket penuh (1.100 soal: 300 TWK, 350 TIU, 450 TKP) termasuk{" "}
-              <strong className="text-[#E2E2EE]">60 soal TIU Figural beropsi gambar A–E</strong>{" "}
+              Terdiri dari 30 paket penuh lintas edisi 2026 &amp; 2027 (3.300 soal: 900 TWK, 1.050
+              TIU, 1.350 TKP) termasuk{" "}
+              <strong className="text-[#E2E2EE]">180 soal TIU Figural beropsi gambar A–E</strong>{" "}
               dengan motif organik luwes — rotasi bertingkat, matriks 9 kotak XOR, pencerminan,
               hingga lipatan kertas origami lengkap dengan fitur zoom.
             </p>
@@ -80,21 +81,21 @@ export function FeaturesBento() {
             <div className="mt-6 grid grid-cols-1 gap-3 rounded-xl border border-white/[0.07] bg-[#0B0D14] p-4 sm:grid-cols-3">
               <div className="rounded-lg border border-white/[0.06] bg-[#121622] p-3">
                 <div className="text-[11px] font-semibold text-[#7DE2FF]">TWK Penalaran</div>
-                <div className="mt-1 font-mono text-lg font-bold text-white">300 Soal</div>
+                <div className="mt-1 font-mono text-lg font-bold text-white">900 Soal</div>
                 <p className="mt-1 text-[11px] leading-snug text-[#8E9EB5]">
                   Studi kasus UUD 1945, Putusan MK, integritas &amp; EYD V.
                 </p>
               </div>
               <div className="rounded-lg border border-purple-500/25 bg-purple-500/[0.06] p-3">
                 <div className="text-[11px] font-semibold text-[#C4B5FD]">TIU &amp; Figural</div>
-                <div className="mt-1 font-mono text-lg font-bold text-white">350 Soal</div>
+                <div className="mt-1 font-mono text-lg font-bold text-white">1.050 Soal</div>
                 <p className="mt-1 text-[11px] leading-snug text-[#B4A7D6]">
-                  Silogisme 3–5 premis, analitis, deret, numerik &amp; 60 Figural visual.
+                  Silogisme 3–5 premis, analitis, deret, numerik &amp; 180 Figural visual.
                 </p>
               </div>
               <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/[0.06] p-3">
                 <div className="text-[11px] font-semibold text-emerald-300">TKP Skala 1–5</div>
-                <div className="mt-1 font-mono text-lg font-bold text-white">450 Soal</div>
+                <div className="mt-1 font-mono text-lg font-bold text-white">1.350 Soal</div>
                 <p className="mt-1 text-[11px] leading-snug text-[#A7D3C2]">
                   Dilema layanan, jejaring kerja, TIK &amp; anti-radikalisme BerAKHLAK.
                 </p>

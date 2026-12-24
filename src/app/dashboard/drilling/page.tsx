@@ -11,7 +11,7 @@ export default async function DashboardDrillingPage() {
   return (
     <DrillingWorkspace
       isPremium={ctx.isPremium || ctx.userRole === "admin"}
-      totalBankQuestions={totalBankQuestions || 1100}
+      totalBankQuestions={totalBankQuestions || 3300}
     />
   );
 }

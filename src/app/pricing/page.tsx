@@ -7,11 +7,11 @@ import { HelpCircle } from "lucide-react";
 const faqs = [
   {
     q: "Apa bedanya paket Rp 10.000/tahun dan Rp 25.000 selamanya?",
-    a: "Fiturnya 100% sama: membuka penuh kunci jawaban, Cara Jawab Cepat (Jembatan Ingat), 159 diagram visual, rincian bobot poin 1–5 TKP, video YouTube, serta Mode Drilling Instan untuk seluruh 10 paket (1.100 soal) lintas edisi CPNS. Bedanya hanya di masa berlaku: Rp 10.000 aktif 365 hari, sedangkan Rp 25.000 aktif selamanya tanpa perpanjangan.",
+    a: "Fiturnya 100% sama: membuka penuh kunci jawaban, Cara Jawab Cepat (Jembatan Ingat), 547 diagram visual, rincian bobot poin 1–5 TKP, video YouTube, serta Mode Drilling Instan untuk seluruh 30 paket (3.300 soal: 10 paket CPNS 2026 + 20 paket CPNS 2027). Bedanya hanya di masa berlaku: Rp 10.000 aktif 365 hari, sedangkan Rp 25.000 aktif selamanya tanpa perpanjangan.",
   },
   {
     q: "Apa saja yang didapat di akun Gratis (Rp 0)?",
-    a: "Akun gratis langsung bisa mengerjakan SEMUA 10 Paket Tryout SKD Super HOTS (1.100 soal) dan Mode Drilling semua topik, melihat skor akhir TWK/TIU/TKP, status Passing Grade, dan Ranking Nasional — plus BONUS Kunci Jawaban & Pembahasan Penuh untuk Paket Super HOTS #01 (2026). Pembahasan Paket #02–#10 terbuka setelah mengaktifkan Akses Penuh.",
+    a: "Akun gratis langsung bisa mengerjakan Paket Tryout SKD bertanda Gratis serta Mode Drilling, melihat skor akhir TWK/TIU/TKP, status Passing Grade, dan Ranking Nasional — plus BONUS Kunci Jawaban & Pembahasan Penuh untuk Paket Super HOTS #01 (2026 & 2027). Seluruh 30 paket (3.300 soal) beserta pembahasan terbuka penuh setelah mengaktifkan Akses Penuh.",
   },
   {
     q: "Kalau saya beli paket 1 Tahun dulu, bisakah nanti upgrade ke Selamanya?",

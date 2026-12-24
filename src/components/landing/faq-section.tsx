@@ -5,8 +5,8 @@ import { ChevronDown, HelpCircle } from "lucide-react";
 
 const faqs = [
   {
-    q: "Apakah benar semua 10 paket soal dan Mode Drilling gratis dikerjakan?",
-    a: "Benar! Seluruh 10 Paket SKD Super HOTS (1.100 soal: TWK, TIU termasuk 60 Figural bergambar, dan TKP) plus Mode Drilling 18 topik dapat kamu kerjakan 100% gratis cukup dengan login Google atau email — bahkan Paket Super HOTS #01 (2026) sudah termasuk kunci jawaban & pembahasan lengkap secara gratis!",
+    q: "Apa saja yang bisa dicoba gratis di TembusASN?",
+    a: "Kamu bisa langsung mencoba Paket Super HOTS #01 (edisi 2026 & 2027) lengkap dengan kunci jawaban & pembahasan penuh secara gratis, plus Mode Drilling topik cukup dengan login Google atau email — dan total bank soal kini mencapai 30 Paket Super HOTS (3.300 soal termasuk 180 Figural bergambar A–E)!",
   },
   {
     q: "Kenapa paket gratis tetap harus login akun terlebih dahulu?",
@@ -18,7 +18,7 @@ const faqs = [
   },
   {
     q: "Apakah soal Figural dan tampilan ujiannya nyaman dibuka dari HP?",
-    a: "Sangat nyaman. Seluruh 60 soal TIU Figural dirancang dengan gambar vektor tajam yang responsif di layar HP maupun laptop, lengkap dengan pilihan jawaban bergambar A–E, tombol Perbesar (zoom), serta pilihan Mode Gelap dan Mode Terang CAT BKN.",
+    a: "Sangat nyaman. Seluruh 180 soal TIU Figural dirancang dengan gambar vektor tajam yang responsif di layar HP maupun laptop, lengkap dengan pilihan jawaban bergambar A–E, tombol Perbesar (zoom), serta pilihan Mode Gelap dan Mode Terang CAT BKN.",
   },
   {
     q: "Apakah akun ini bisa dipakai lagi untuk seleksi CPNS periode berikutnya?",

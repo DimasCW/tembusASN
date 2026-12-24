@@ -2,11 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { FullQuestion, OptionKey } from "@/lib/types/database";
 import { calculateSkdScore, type ScoreBreakdown } from "@/lib/exam/scoring";
-import {
-  findSeedPackageBySlug,
-  SEED_PACKAGES,
-  type SeedPackageDefinition,
-} from "@/lib/exam/seed-packages";
+import type { SeedPackageDefinition } from "@/lib/exam/seed-packages";
 import {
   getManagedPackageById,
   getManagedPackageBySlug,
@@ -57,6 +53,38 @@ export interface LeaderboardEntry {
   totalScore: number;
   passedPg: boolean;
   submittedAt: string;
+  attemptsCount?: number;
+  packageSlug?: string;
+  packageTitle?: string;
+  editionYear?: number;
+}
+
+export type LeaderboardMode = "best" | "first";
+export type LeaderboardScope = "package" | "global";
+
+export interface LeaderboardSnapshot {
+  scope: LeaderboardScope;
+  mode: LeaderboardMode;
+  selectedSlug: string | null;
+  selectedYear: number | "all";
+  packageTitle: string;
+  packageEdition: number | null;
+  thresholds: {
+    pgTwk: number;
+    pgTiu: number;
+    pgTkp: number;
+  };
+  packageParticipantCounts: Record<string, number>;
+  mostActiveSlug: string | null;
+  entries: LeaderboardEntry[];
+  stats: {
+    totalParticipants: number;
+    passedPgCount: number;
+    passRate: number;
+    highestScore: number;
+    averageScore: number;
+    excludedZeroCount: number;
+  };
 }
 
 const LOCAL_DATA_DIR = path.join(process.cwd(), ".local-data");
@@ -428,162 +456,330 @@ export async function listUserAttemptsLocal(userId: string): Promise<StoredAttem
     );
 }
 
+interface RawSubmittedAttemptRow {
+  userId: string;
+  participantName: string;
+  packageSlug: string;
+  packageTitle: string;
+  editionYear: number;
+  pgTwk: number;
+  pgTiu: number;
+  pgTkp: number;
+  scoreTwk: number;
+  scoreTiu: number;
+  scoreTkp: number;
+  totalScore: number;
+  passedPg: boolean;
+  submittedAt: string;
+}
+
+function compareBknRank(
+  a: {
+    passedPg: boolean;
+    totalScore: number;
+    scoreTkp: number;
+    scoreTiu: number;
+    scoreTwk: number;
+    submittedAt: string;
+  },
+  b: {
+    passedPg: boolean;
+    totalScore: number;
+    scoreTkp: number;
+    scoreTiu: number;
+    scoreTwk: number;
+    submittedAt: string;
+  }
+): number {
+  if (a.passedPg !== b.passedPg) return a.passedPg ? -1 : 1;
+  if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+  if (b.scoreTkp !== a.scoreTkp) return b.scoreTkp - a.scoreTkp;
+  if (b.scoreTiu !== a.scoreTiu) return b.scoreTiu - a.scoreTiu;
+  if (b.scoreTwk !== a.scoreTwk) return b.scoreTwk - a.scoreTwk;
+  return new Date(a.submittedAt).getTime() - new Date(b.submittedAt).getTime();
+}
+
+async function fetchAllSubmittedAttemptRows(): Promise<RawSubmittedAttemptRow[]> {
+  if (hasServiceRoleConfigured()) {
+    const supabase = createServiceRoleClient();
+    const allRows: RawSubmittedAttemptRow[] = [];
+
+    for (let offset = 0; offset < 5000; offset += 1000) {
+      const { data, error } = await supabase
+        .from("exam_attempts")
+        .select(
+          "user_id, score_twk, score_tiu, score_tkp, total_score, passed_pg, submitted_at, started_at, tryout_packages(slug, title, edition_year, pg_twk, pg_tiu, pg_tkp), profiles(full_name, email)"
+        )
+        .eq("status", "submitted")
+        .order("submitted_at", { ascending: true })
+        .range(offset, offset + 999);
+
+      if (error || !data || data.length === 0) break;
+
+      for (const row of data) {
+        const pkgRel = Array.isArray(row.tryout_packages)
+          ? row.tryout_packages[0]
+          : row.tryout_packages;
+        const profRel = Array.isArray(row.profiles)
+          ? row.profiles[0]
+          : row.profiles;
+        if (!pkgRel?.slug) continue;
+
+        const fallbackName =
+          profRel?.email?.split("@")[0]?.replace(/[._-]+/g, " ") || "Peserta TembusASN";
+
+        allRows.push({
+          userId: row.user_id,
+          participantName: (profRel?.full_name ?? "").trim() || fallbackName,
+          packageSlug: pkgRel.slug,
+          packageTitle: pkgRel.title ?? pkgRel.slug,
+          editionYear: pkgRel.edition_year ?? 2026,
+          pgTwk: pkgRel.pg_twk ?? 65,
+          pgTiu: pkgRel.pg_tiu ?? 80,
+          pgTkp: pkgRel.pg_tkp ?? 166,
+          scoreTwk: Number(row.score_twk ?? 0),
+          scoreTiu: Number(row.score_tiu ?? 0),
+          scoreTkp: Number(row.score_tkp ?? 0),
+          totalScore: Number(row.total_score ?? 0),
+          passedPg: Boolean(row.passed_pg),
+          submittedAt: row.submitted_at ?? row.started_at,
+        });
+      }
+
+      if (data.length < 1000) break;
+    }
+
+    return allRows;
+  }
+
+  // Fallback mode lokal
+  const localAttempts = (await readLocalAttempts()).filter(
+    (a) => a.status === "submitted"
+  );
+  return localAttempts.map((a) => ({
+    userId: a.userId,
+    participantName: a.userName || "Peserta TembusASN",
+    packageSlug: a.packageSlug,
+    packageTitle: a.packageTitle,
+    editionYear: a.editionYear ?? 2026,
+    pgTwk: a.pgTwk,
+    pgTiu: a.pgTiu,
+    pgTkp: a.pgTkp,
+    scoreTwk: a.scoreTwk,
+    scoreTiu: a.scoreTiu,
+    scoreTkp: a.scoreTkp,
+    totalScore: a.totalScore,
+    passedPg: a.passedPg,
+    submittedAt: a.submittedAt ?? a.startedAt,
+  }));
+}
+
+export async function getLeaderboardSnapshot(params: {
+  scope?: LeaderboardScope;
+  packageSlug?: string | null;
+  year?: number | "all";
+  mode?: LeaderboardMode;
+  availablePackages: Array<{
+    slug: string;
+    title: string;
+    edition_year: number;
+    pg_twk: number;
+    pg_tiu: number;
+    pg_tkp: number;
+  }>;
+}): Promise<LeaderboardSnapshot> {
+  const mode: LeaderboardMode = params.mode === "first" ? "first" : "best";
+  const selectedYear: number | "all" = params.year ?? "all";
+  const allRows = await fetchAllSubmittedAttemptRows();
+
+  // Hitung peserta unik valid (skor > 0) di tiap paket
+  const perPkgUsers = new Map<string, Set<string>>();
+  for (const row of allRows) {
+    if (row.totalScore <= 0) continue;
+    let set = perPkgUsers.get(row.packageSlug);
+    if (!set) {
+      set = new Set<string>();
+      perPkgUsers.set(row.packageSlug, set);
+    }
+    set.add(row.userId);
+  }
+
+  const packageParticipantCounts: Record<string, number> = {};
+  for (const pkg of params.availablePackages) {
+    packageParticipantCounts[pkg.slug] = perPkgUsers.get(pkg.slug)?.size ?? 0;
+  }
+
+  // Paket paling aktif (paling banyak peserta valid) sebagai smart default
+  let mostActiveSlug: string | null = null;
+  let maxParticipants = -1;
+  for (const pkg of params.availablePackages) {
+    const cnt = packageParticipantCounts[pkg.slug] ?? 0;
+    if (cnt > maxParticipants) {
+      maxParticipants = cnt;
+      mostActiveSlug = pkg.slug;
+    }
+  }
+  if (maxParticipants <= 0) {
+    mostActiveSlug = params.availablePackages[0]?.slug ?? null;
+  }
+
+  const scope: LeaderboardScope = params.scope === "global" ? "global" : "package";
+  const requestedSlug = params.packageSlug?.trim() || null;
+  const resolvedSlug =
+    scope === "global"
+      ? null
+      : requestedSlug && params.availablePackages.some((p) => p.slug === requestedSlug)
+        ? requestedSlug
+        : mostActiveSlug;
+
+  const selectedPkgMeta = resolvedSlug
+    ? params.availablePackages.find((p) => p.slug === resolvedSlug) ?? null
+    : null;
+
+  // Filter rows sesuai scope & tahun
+  const scopedRows = allRows.filter((row) => {
+    if (scope === "package") {
+      return row.packageSlug === resolvedSlug;
+    }
+    if (selectedYear !== "all") {
+      return row.editionYear === selectedYear;
+    }
+    return true;
+  });
+
+  // Pisahkan submit kosong (skor 0 = tidak menjawab soal sama sekali)
+  const validRows = scopedRows.filter((r) => r.totalScore > 0);
+  const validUserIds = new Set(validRows.map((r) => r.userId));
+  const zeroOnlyUserIds = new Set(
+    scopedRows
+      .filter((r) => r.totalScore <= 0 && !validUserIds.has(r.userId))
+      .map((r) => r.userId)
+  );
+
+  // Agregasi 1 baris per user sesuai mode ("best" vs "first")
+  const byUser = new Map<
+    string,
+    { chosen: RawSubmittedAttemptRow; attemptsCount: number }
+  >();
+
+  for (const row of validRows) {
+    const existing = byUser.get(row.userId);
+    if (!existing) {
+      byUser.set(row.userId, { chosen: row, attemptsCount: 1 });
+      continue;
+    }
+    existing.attemptsCount += 1;
+    if (mode === "best") {
+      if (compareBknRank(row, existing.chosen) < 0) {
+        existing.chosen = row;
+      }
+    } else {
+      // Percobaan pertama valid (paling awal submittedAt)
+      if (
+        new Date(row.submittedAt).getTime() <
+        new Date(existing.chosen.submittedAt).getTime()
+      ) {
+        existing.chosen = row;
+      }
+    }
+  }
+
+  const ranked = Array.from(byUser.values())
+    .sort((a, b) => compareBknRank(a.chosen, b.chosen))
+    .map((item, idx): LeaderboardEntry => ({
+      rank: idx + 1,
+      userId: item.chosen.userId,
+      participantName: item.chosen.participantName,
+      scoreTwk: item.chosen.scoreTwk,
+      scoreTiu: item.chosen.scoreTiu,
+      scoreTkp: item.chosen.scoreTkp,
+      totalScore: item.chosen.totalScore,
+      passedPg: item.chosen.passedPg,
+      submittedAt: item.chosen.submittedAt,
+      attemptsCount: item.attemptsCount,
+      packageSlug: item.chosen.packageSlug,
+      packageTitle: item.chosen.packageTitle,
+      editionYear: item.chosen.editionYear,
+    }));
+
+  const totalParticipants = ranked.length;
+  const passedPgCount = ranked.filter((r) => r.passedPg).length;
+  const passRate =
+    totalParticipants > 0
+      ? Math.round((passedPgCount / totalParticipants) * 100)
+      : 0;
+  const highestScore = totalParticipants > 0 ? ranked[0].totalScore : 0;
+  const averageScore =
+    totalParticipants > 0
+      ? Math.round(
+          ranked.reduce((sum, r) => sum + r.totalScore, 0) / totalParticipants
+        )
+      : 0;
+
+  return {
+    scope,
+    mode,
+    selectedSlug: resolvedSlug,
+    selectedYear:
+      scope === "package"
+        ? selectedPkgMeta?.edition_year ?? "all"
+        : selectedYear,
+    packageTitle:
+      scope === "global"
+        ? selectedYear === "all"
+          ? "Peringkat Nasional — Semua Paket (2026 & 2027)"
+          : `Peringkat Nasional — Edisi CPNS ${selectedYear}`
+        : selectedPkgMeta?.title ?? "Belum ada paket terpilih",
+    packageEdition:
+      scope === "package"
+        ? selectedPkgMeta?.edition_year ?? null
+        : selectedYear === "all"
+          ? null
+          : selectedYear,
+    thresholds: {
+      pgTwk: selectedPkgMeta?.pg_twk ?? 65,
+      pgTiu: selectedPkgMeta?.pg_tiu ?? 80,
+      pgTkp: selectedPkgMeta?.pg_tkp ?? 166,
+    },
+    packageParticipantCounts,
+    mostActiveSlug,
+    entries: ranked,
+    stats: {
+      totalParticipants,
+      passedPgCount,
+      passRate,
+      highestScore,
+      averageScore,
+      excludedZeroCount: zeroOnlyUserIds.size,
+    },
+  };
+}
+
 export async function getLeaderboardForPackage(packageSlug: string): Promise<{
   packageTitle: string;
   entries: LeaderboardEntry[];
 }> {
-  const seedPkg = findSeedPackageBySlug(packageSlug) ?? SEED_PACKAGES[0];
-
-  if (hasServiceRoleConfigured()) {
-    const supabase = createServiceRoleClient();
-    const { data: pkg } = await supabase
-      .from("tryout_packages")
-      .select("id, title")
-      .eq("slug", packageSlug)
-      .maybeSingle();
-
-    if (pkg) {
-      const { data: rows } = await supabase
-        .from("package_leaderboard")
-        .select("*")
-        .eq("package_id", pkg.id)
-        .order("rank_position", { ascending: true })
-        .limit(50);
-
-      return {
-        packageTitle: pkg.title,
-        entries: (rows ?? []).map((r) => ({
-          rank: Number(r.rank_position),
-          userId: r.user_id,
-          participantName: r.participant_name,
-          scoreTwk: r.score_twk,
-          scoreTiu: r.score_tiu,
-          scoreTkp: r.score_tkp,
-          totalScore: r.total_score,
-          passedPg: r.passed_pg,
-          submittedAt: r.submitted_at,
-        })),
-      };
-    }
-
-    return {
-      packageTitle: "Belum ada paket terpilih",
-      entries: [],
-    };
-  }
-
-  // Gabungkan percobaan pertama user lokal + baseline peserta contoh agar papan peringkat langsung hidup
-  const localAttempts = (await readLocalAttempts()).filter(
-    (a) => a.packageSlug === seedPkg.slug && a.status === "submitted"
-  );
-
-  const firstByUser = new Map<string, StoredAttempt>();
-  for (const a of [...localAttempts].sort(
-    (x, y) =>
-      new Date(x.submittedAt ?? x.startedAt).getTime() -
-      new Date(y.submittedAt ?? y.startedAt).getTime()
-  )) {
-    if (!firstByUser.has(a.userId)) {
-      firstByUser.set(a.userId, a);
-    }
-  }
-
-  const baselineMax = seedPkg.total_questions <= 20;
-  const baselineEntries: Omit<LeaderboardEntry, "rank">[] = baselineMax
-    ? [
-        {
-          userId: "sample-1",
-          participantName: "Nadia Pratama",
-          scoreTwk: 30,
-          scoreTiu: 30,
-          scoreTkp: 28,
-          totalScore: 88,
-          passedPg: true,
-          submittedAt: "2026-12-20T09:15:00.000Z",
-        },
-        {
-          userId: "sample-2",
-          participantName: "Rizky Mahendra",
-          scoreTwk: 25,
-          scoreTiu: 30,
-          scoreTkp: 27,
-          totalScore: 82,
-          passedPg: true,
-          submittedAt: "2026-12-20T10:30:00.000Z",
-        },
-        {
-          userId: "sample-3",
-          participantName: "Aulia Rahma",
-          scoreTwk: 25,
-          scoreTiu: 25,
-          scoreTkp: 26,
-          totalScore: 76,
-          passedPg: true,
-          submittedAt: "2026-12-21T08:05:00.000Z",
-        },
-      ]
-    : [
-        {
-          userId: "sample-1",
-          participantName: "Nadia Pratama",
-          scoreTwk: 120,
-          scoreTiu: 150,
-          scoreTkp: 198,
-          totalScore: 468,
-          passedPg: true,
-          submittedAt: "2026-12-20T09:15:00.000Z",
-        },
-        {
-          userId: "sample-2",
-          participantName: "Rizky Mahendra",
-          scoreTwk: 115,
-          scoreTiu: 145,
-          scoreTkp: 199,
-          totalScore: 459,
-          passedPg: true,
-          submittedAt: "2026-12-20T10:30:00.000Z",
-        },
-        {
-          userId: "sample-3",
-          participantName: "Aulia Rahma",
-          scoreTwk: 110,
-          scoreTiu: 145,
-          scoreTkp: 196,
-          totalScore: 451,
-          passedPg: true,
-          submittedAt: "2026-12-21T08:05:00.000Z",
-        },
-      ];
-
-  const combined: Omit<LeaderboardEntry, "rank">[] = [
-    ...baselineEntries,
-    ...Array.from(firstByUser.values()).map((a) => ({
-      userId: a.userId,
-      participantName: a.userName,
-      scoreTwk: a.scoreTwk,
-      scoreTiu: a.scoreTiu,
-      scoreTkp: a.scoreTkp,
-      totalScore: a.totalScore,
-      passedPg: a.passedPg,
-      submittedAt: a.submittedAt ?? a.startedAt,
-    })),
-  ];
-
-  // Tie-breaker resmi BKN: Status PG -> Total -> TKP -> TIU -> TWK -> Waktu Submit
-  combined.sort((a, b) => {
-    if (a.passedPg !== b.passedPg) return a.passedPg ? -1 : 1;
-    if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
-    if (b.scoreTkp !== a.scoreTkp) return b.scoreTkp - a.scoreTkp;
-    if (b.scoreTiu !== a.scoreTiu) return b.scoreTiu - a.scoreTiu;
-    if (b.scoreTwk !== a.scoreTwk) return b.scoreTwk - a.scoreTwk;
-    return new Date(a.submittedAt).getTime() - new Date(b.submittedAt).getTime();
+  const pkg = await getPackageBySlug(packageSlug);
+  const snapshot = await getLeaderboardSnapshot({
+    scope: "package",
+    packageSlug,
+    mode: "best",
+    availablePackages: pkg
+      ? [
+          {
+            slug: pkg.slug,
+            title: pkg.title,
+            edition_year: pkg.edition_year,
+            pg_twk: pkg.pg_twk,
+            pg_tiu: pkg.pg_tiu,
+            pg_tkp: pkg.pg_tkp,
+          },
+        ]
+      : [],
   });
 
   return {
-    packageTitle: seedPkg.title,
-    entries: combined.map((entry, idx) => ({
-      ...entry,
-      rank: idx + 1,
-    })),
+    packageTitle: snapshot.packageTitle,
+    entries: snapshot.entries,
   };
 }

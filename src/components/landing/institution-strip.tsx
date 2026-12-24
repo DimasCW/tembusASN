@@ -13,9 +13,9 @@ const targetInstitutions = [
 ];
 
 const realStats = [
-  { value: "1.100", label: "Soal Super HOTS (10 Paket)" },
-  { value: "60", label: "TIU Figural Opsi Gambar A–E" },
-  { value: "159", label: "Diagram Visual Pembahasan" },
+  { value: "3.300", label: "Soal Super HOTS (30 Paket: 2026 & 2027)" },
+  { value: "180", label: "TIU Figural Opsi Gambar A–E" },
+  { value: "547", label: "Diagram Visual Pembahasan" },
   { value: "100%", label: "Dilengkapi Video YouTube" },
 ];
 

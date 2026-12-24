@@ -19,6 +19,7 @@ export default async function DashboardOverviewPage() {
   const featuredPackage =
     ctx.packages.find((p) => hasFreeExplanationAccess(p.slug)) ?? freePackages[0] ?? null;
   const editionCount = new Set(ctx.packages.map((p) => p.edition_year)).size;
+  const totalBankQuestions = ctx.packages.reduce((s, p) => s + (p.total_questions || 110), 0);
 
   return (
     <div className="space-y-8">
@@ -73,7 +74,7 @@ export default async function DashboardOverviewPage() {
             label: "Status Akses",
             value: ctx.isPremium ? "Akses Penuh" : "Reguler",
             sub: ctx.isPremium
-              ? "Semua edisi & 1.100 pembahasan"
+              ? `Semua edisi & ${totalBankQuestions.toLocaleString("id-ID")} pembahasan`
               : `${freePackages.length} paket gratis • bahas gratis di HOTS #01`,
             icon: ctx.isPremium ? ShieldCheck : CalendarRange,
             accent: ctx.isPremium ? "text-emerald-400" : "text-[#A78BFA]",
@@ -102,7 +103,7 @@ export default async function DashboardOverviewPage() {
           <div className="mb-3.5 flex items-center justify-between">
             <h2 className="text-base font-bold text-white">Rekomendasi Mulai Sekarang</h2>
             <span className="text-xs text-emerald-300">
-              Semua 10 Paket Gratis Dikerjakan • HOTS #01 + Pembahasan Gratis
+              {ctx.packages.length} Paket ({totalBankQuestions.toLocaleString("id-ID")} Soal) • HOTS #01 + Pembahasan Gratis
             </span>
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

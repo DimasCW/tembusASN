@@ -524,16 +524,17 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
               <div className="rounded-2xl border border-[#00D2FF]/30 bg-gradient-to-b from-[#111926] to-[#111216] p-5">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#7DE2FF]">
                   <Sparkles className="h-4 w-4" />
-                  Semua 1.100 Soal Gratis Dikerjakan!
+                  Bank Soal {totalBankQuestions.toLocaleString("id-ID")} Soal Super HOTS!
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-[#9A9AA8]">
-                  Akun Reguler bebas drilling seluruh{" "}
-                  <strong className="text-white">1.100 soal (10 paket)</strong> dan melihat skor
-                  akurasi akhir, plus bonus pembahasan gratis untuk soal dari{" "}
-                  <strong className="text-emerald-300">Paket HOTS #01 (2026)</strong>. Aktifkan
-                  Akses Penuh mulai{" "}
+                  Akun Reguler dapat berlatih di paket gratis &amp; melihat skor akurasi akhir,
+                  plus bonus pembahasan gratis di{" "}
+                  <strong className="text-emerald-300">Paket HOTS #01 (2026 &amp; 2027)</strong>.
+                  Aktifkan Akses Penuh mulai{" "}
                   <strong className="text-white">{formatRupiah(siteConfig.plans.yearly.price)}</strong>{" "}
-                  untuk membuka kunci &amp; cara jawab cepat seluruh 1.100 soal!
+                  untuk membuka seluruh{" "}
+                  <strong className="text-white">{totalBankQuestions.toLocaleString("id-ID")} soal</strong>{" "}
+                  (30 paket) beserta kunci &amp; cara jawab cepat!
                 </p>
                 <Link
                   href="/pricing"
@@ -620,14 +621,15 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
                     <Lock className="h-5 w-5" />
                   </div>
                   <h2 className="mt-4 text-lg font-bold text-white">
-                    {lockedCount} Soal dari Paket #02–#10 Menunggu Pembahasannya Dibuka
+                    {lockedCount} Soal dari Paket Lanjutan Menunggu Pembahasannya Dibuka
                   </h2>
                   <p className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-[#9A9AA8] sm:text-sm">
                     Skor akurasi totalmu sudah terhitung ({liveStats.accuracy}%). Pembahasan gratis
                     terbuka penuh untuk soal dari{" "}
-                    <strong className="text-emerald-300">Paket HOTS #01 (2026)</strong>; aktifkan
-                    Akses Penuh untuk membuka kunci jawaban, Cara Jawab Cepat, Diagram Visual &amp;
-                    Video YouTube di seluruh 1.100 soal!
+                    <strong className="text-emerald-300">Paket HOTS #01 (2026 &amp; 2027)</strong>;
+                    aktifkan Akses Penuh untuk membuka kunci jawaban, Cara Jawab Cepat, Diagram
+                    Visual &amp; Video YouTube di seluruh{" "}
+                    {totalBankQuestions.toLocaleString("id-ID")} soal!
                   </p>
                   <div className="mt-5 flex justify-center">
                     <Link
@@ -1166,9 +1168,10 @@ export function DrillingWorkspace({ isPremium, totalBankQuestions }: DrillingWor
                     <strong className="text-white">
                       Jawaban dicatat untuk skor akurasi akhir!
                     </strong>{" "}
-                    Soal ini berasal dari Paket #02–#10 (pembahasan gratis tersedia di Paket HOTS
-                    #01). Aktifkan Akses Penuh untuk langsung melihat kunci, Cara Jawab Cepat,
-                    Diagram Visual &amp; Video YouTube di seluruh 1.100 soal.
+                    Soal ini berasal dari Paket Lanjutan (pembahasan gratis tersedia di Paket HOTS
+                    #01 edisi 2026 &amp; 2027). Aktifkan Akses Penuh untuk langsung melihat kunci,
+                    Cara Jawab Cepat, Diagram Visual &amp; Video YouTube di seluruh{" "}
+                    {totalBankQuestions.toLocaleString("id-ID")} soal.
                   </span>
                 </div>
                 <Link

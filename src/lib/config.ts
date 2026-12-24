@@ -12,7 +12,10 @@ export const siteConfig = {
 
   /** Aturan akses pembahasan akun gratis: hanya paket dalam daftar ini yang pembahasannya terbuka gratis */
   freeTeaserQuestionCount: 0,
-  freeExplanationSlugs: ["tryout-skd-super-hots-2026-paket-01"] as readonly string[],
+  freeExplanationSlugs: [
+    "tryout-skd-super-hots-2026-paket-01",
+    "tryout-skd-super-hots-2027-paket-01",
+  ] as readonly string[],
 
   /** Harga & periode paket berlangganan */
   plans: {
@@ -23,7 +26,7 @@ export const siteConfig = {
       periodLabel: "Selamanya",
       durationDays: null,
       description:
-        "Kerjakan semua 10 paket (1.100 soal) + Mode Drilling gratis, termasuk pembahasan penuh Paket HOTS #01 (2026).",
+        "Coba simulasi CAT SKD & Mode Drilling gratis, termasuk pembahasan penuh Paket HOTS #01 (2026 & 2027).",
     },
     yearly: {
       id: "yearly" as const,
@@ -32,7 +35,7 @@ export const siteConfig = {
       periodLabel: "/ tahun",
       durationDays: 365,
       description:
-        "Buka kunci jawaban, cara jawab cepat & pembahasan lengkap seluruh 10 paket (1.100 soal) + Drilling Instan selama 1 tahun.",
+        "Buka kunci jawaban, cara jawab cepat & pembahasan lengkap seluruh 30 paket (3.300 soal: CPNS 2026 & 2027) + Drilling Instan selama 1 tahun.",
     },
     lifetime: {
       id: "lifetime" as const,

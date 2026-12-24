@@ -18,7 +18,7 @@ const comparisonRows: ComparisonRow[] = [
     aspect: "Fokus & Format Latihan",
     aspectSub: "Kedalaman soal & pengalaman fokus",
     tembusAsn:
-      "Simulator CAT SKD Super HOTS murni (10 paket / 1.100 soal) bebas iklan & bebas distraksi",
+      "Simulator CAT SKD Super HOTS murni (30 paket / 3.300 soal edisi 2026 & 2027) bebas iklan & bebas distraksi",
     alFaiz: {
       text: "Bimbel intensif (kelas + modul) disertai paket tryout HOTS",
       tone: "neutral",
@@ -36,7 +36,7 @@ const comparisonRows: ComparisonRow[] = [
     aspect: "TIU Figural Visual & Zoom",
     aspectSub: "Kejelasan pola gambar di HP & laptop",
     tembusAsn:
-      "60 soal Figural vektor organik HD (anti-pecah), pilihan jawaban gambar A–E & tombol Zoom",
+      "180 soal Figural vektor organik HD (anti-pecah), pilihan jawaban gambar A–E & tombol Zoom",
     alFaiz: {
       text: "Tersedia di modul & kelas pembahasan mentor",
       tone: "partial",
@@ -54,7 +54,7 @@ const comparisonRows: ComparisonRow[] = [
     aspect: "Struktur Pembahasan Pemula",
     aspectSub: "Kemudahan dipahami dari nol",
     tembusAsn:
-      "5 Lapis dari Nol: Konsep Dasar + 159 Diagram Visual + Langkah 1-2-3 + Bedah Jebakan & TKP 5→1 + Video YouTube",
+      "5 Lapis dari Nol: Konsep Dasar + 547 Diagram Visual + Langkah 1-2-3 + Bedah Jebakan & TKP 5→1 + Video YouTube",
     alFaiz: {
       text: "Kuat di trik cepat & rekaman penjelasan tutor",
       tone: "neutral",
@@ -90,7 +90,7 @@ const comparisonRows: ComparisonRow[] = [
     aspect: "Akses Awal & Fleksibilitas",
     aspectSub: "Uji coba gratis & pemakaian jangka panjang",
     tembusAsn:
-      "SEMUA 10 Paket (1.100 Soal) + Mode Drilling GRATIS dikerjakan · Bonus Pembahasan Penuh di HOTS #01 (2026)",
+      "Paket Pembuka 2026 & 2027 + Pembahasan Penuh GRATIS · 30 Paket (3.300 Soal) + Mode Drilling lintas edisi",
     alFaiz: {
       text: "Umumnya bundel kelas/program per periode seleksi",
       tone: "partial",

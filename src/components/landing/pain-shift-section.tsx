@@ -12,7 +12,7 @@ const shifts = [
       "Skor latihan sering tinggi, tapi begitu ketemu soal penalaran pasal, silogisme 3 premis, dan figural pola ganda di hari H langsung panik & habis waktu.",
     solutionLabel: "Pendekatan TembusASN",
     solutionText:
-      "Ditempa sejak awal dengan 10 paket SKD Super HOTS (1.100 soal) + 60 Figural visual opsi gambar A–E agar mental & logika terbiasa menghadapi level tersulit.",
+      "Ditempa sejak awal dengan 30 paket SKD Super HOTS 2026 & 2027 (3.300 soal) + 180 Figural visual opsi gambar A–E agar mental & logika terbiasa menghadapi level tersulit.",
   },
   {
     icon: Compass,
