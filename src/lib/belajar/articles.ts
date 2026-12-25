@@ -45,20 +45,21 @@ export interface BelajarArticle {
 export const BELAJAR_ARTICLES: BelajarArticle[] = [
   {
     slug: "kisi-kisi-passing-grade-skd-cpns-2027",
-    title: "Kisi-Kisi & Passing Grade SKD CPNS 2027 + Target Skor Aman 3× Formasi",
-    shortTitle: "Kisi-Kisi & Passing Grade SKD CPNS 2027",
+    title: "Kisi-Kisi & Passing Grade SKD CPNS 2026–2027 (KepmenPANRB 674/2026) + Target Skor Aman",
+    shortTitle: "Kisi-Kisi & Passing Grade SKD (674/2026)",
     description:
-      "Panduan lengkap jumlah soal, durasi 100 menit, nilai ambang batas (Passing Grade) BKN untuk TWK, TIU, TKP, serta strategi tembus Zona Aman 420+ agar lolos perankingan 3× formasi.",
+      "Panduan resmi KepmenPANRB No. 674 Tahun 2026: Passing Grade Umum & Khusus, perubahan kisi-kisi TIU (Penalaran Induktif & Matriks) dan TKP (Adaptasi TIK), jadwal SKD 2–21 Feb 2027, serta strategi tembus Zona Aman 420+.",
     category: "Strategi",
-    readMinutes: 6,
+    readMinutes: 7,
     publishedAt: "2026-12-20",
-    updatedAt: "2026-12-24",
+    updatedAt: "2026-12-25",
     keywords: [
-      "passing grade cpns 2027",
+      "kepmenpanrb 674 tahun 2026",
+      "passing grade cpns 2026 2027",
       "kisi-kisi skd cpns 2027",
+      "penalaran induktif matriks tiu",
       "nilai ambang batas skd bkn",
       "skor aman skd cpns",
-      "twk tiu tkp cpns",
     ],
     quickFormula: {
       label: "Rumus Manajemen Waktu 100 Menit (110 Soal)",
@@ -67,15 +68,15 @@ export const BELAJAR_ARTICLES: BelajarArticle[] = [
     },
     sections: [
       {
-        heading: "Struktur Resmi SKD CPNS: 110 Soal dalam 100 Menit",
+        heading: "Struktur Resmi SKD CPNS (KepmenPANRB No. 674 Tahun 2026)",
         paragraphs: [
-          "Seleksi Kompetensi Dasar (SKD) CPNS menggunakan sistem Computer Assisted Test (CAT) BKN dengan total 110 butir soal dan durasi tepat 100 menit (sekitar 54,5 detik per soal). Tidak ada sistem pengurangan nilai (minus) untuk jawaban salah, sehingga dilarang keras membiarkan nomor kosong.",
+          "Berdasarkan Keputusan Menteri PANRB Nomor 674 Tahun 2026 (ditetapkan 20 November 2026), Seleksi Kompetensi Dasar (SKD) CPNS memakai sistem CAT BKN dengan total 110 butir soal dan durasi 100 menit (khusus disabilitas sensorik netra 130 menit). Sesuai Surat Kepala BKN No. 9002/B-KS.04.01/SD/K/2026, pelaksanaan SKD CPNS 2026–2027 dijadwalkan berlangsung pada 2–21 Februari 2027.",
         ],
         bullets: [
           "TWK (Tes Wawasan Kebangsaan): 30 soal — Benar +5, Salah 0 — Maksimal 150 — Passing Grade Umum: 65.",
-          "TIU (Tes Intelegensia Umum): 35 soal — Benar +5, Salah 0 — Maksimal 175 — Passing Grade Umum: 80.",
+          "TIU (Tes Inteligensia Umum): 35 soal — Benar +5, Salah 0 — Maksimal 175 — Passing Grade Umum: 80.",
           "TKP (Tes Karakteristik Pribadi): 45 soal — Skala poin 1 sampai 5 — Maksimal 225 — Passing Grade Umum: 166.",
-          "Total SKD: 110 soal — Skor Maksimal 550 — Akumulasi Passing Grade minimal: 311.",
+          "Kebutuhan Khusus: Cumlaude & Diaspora (Total ≥ 311, TIU ≥ 85); Disabilitas & Putra/Putri Papua (Total ≥ 286, TIU ≥ 60); Olahragawan Berprestasi (mengikuti nilai terendah kelompoknya).",
         ],
       },
       {
@@ -93,14 +94,14 @@ export const BELAJAR_ARTICLES: BelajarArticle[] = [
           "Kunci lolos perankingan ada di TIU & TKP: 1 soal TIU bernilai 5 poin pasti (objektif), sedangkan TKP menyumbang 41% bobot total skor SKD (225 dari 550 poin).",
       },
       {
-        heading: "Kisi-Kisi Materi HOTS SKD CPNS Terbaru",
+        heading: "Pembaruan Penting Kisi-Kisi SKD di KepmenPANRB 674/2026",
         paragraphs: [
-          "Soal SKD modern tidak lagi menguji hafalan tanggal semata, melainkan penalaran kasus nyata (HOTS) yang menuntut pemahaman konteks kebangsaan, ketelitian logika, dan etika pelayanan ASN.",
+          "Dibandingkan tahun-tahun sebelumnya, KepmenPANRB Nomor 674 Tahun 2026 membawa penyesuaian substansial pada subtes TIU dan TKP agar selaras dengan tantangan birokrasi digital. Analogi Kata dan Ketidaksamaan Gambar resmi dihapus dan digantikan oleh Penalaran Induktif serta Penalaran Matriks.",
         ],
         bullets: [
-          "TWK HOTS: Nasionalisme, Integritas, Bela Negara, Pilar Negara (Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika), dan Bahasa Negara (kalimat efektif & gagasan utama).",
-          "TIU HOTS: Analogi kalimat, Silogisme 2–3 premis, Penalaran Analitis (posisi duduk/jadwal), Deret Angka & Perbandingan Kuantitatif, Soal Cerita, serta Figural (rotasi, cerminan, serial, ketidaksamaan).",
-          "TKP BerAKHLAK: Pelayanan Publik, Jejaring Kerja, Sosial Budaya, TIK, Profesionalisme, dan Anti Radikalisme.",
+          "TWK HOTS: Nasionalisme, Integritas, Bela Negara, Empat Konsensus Kebangsaan (Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika), dan Bahasa Negara.",
+          "TIU Terbaru (674/2026): Silogisme, Penalaran Induktif (baru!), Penalaran Analitis, Berhitung, Deret Angka, Perbandingan Kuantitatif 2–3 Data (diperluas!), Soal Cerita, serta Figural: Analogi Gambar, Serial, dan Penalaran Matriks (baru!).",
+          "TKP BerAKHLAK + Adaptasi TIK (674/2026): Pelayanan Publik, Jejaring Kerja, Sosial Budaya, Profesionalisme, Anti Radikalisme, dan penekanan khusus Adaptasi Perkembangan TIK (SPBE/INA Digital, etika AI, mitigasi phishing/deepfake & perlindungan data pribadi).",
         ],
       },
     ],
@@ -153,9 +154,14 @@ export const BELAJAR_ARTICLES: BelajarArticle[] = [
     ],
     faqs: [
       {
-        question: "Apakah Passing Grade SKD CPNS 2027 berbeda untuk formasi Cumlaude?",
+        question: "Apakah Passing Grade SKD CPNS 2026–2027 berbeda untuk formasi Cumlaude & Disabilitas?",
         answer:
-          "Ya. Pada regulasi BKN terakhir, kategori Cumlaude/Lulusan Terbaik tidak dibebani batas minimal TWK dan TKP, melainkan mensyaratkan skor TIU minimal 85 dan total nilai SKD minimal 311.",
+          "Ya. Berdasarkan KepmenPANRB No. 674 Tahun 2026, Cumlaude & Diaspora mensyaratkan total minimal 311 dan TIU minimal 85, sedangkan Penyandang Disabilitas & Putra/Putri Papua mensyaratkan total minimal 286 dan TIU minimal 60 (dengan tambahan durasi 130 menit khusus disabilitas sensorik netra).",
+      },
+      {
+        question: "Apakah nilai SKD CPNS 2024 masih bisa dipakai ulang di CPNS 2026–2027?",
+        answer:
+          "KepmenPANRB No. 674 Tahun 2026 tetap memuat koridor opsi pemanfaatan nilai SKD 2024 bagi pelamar yang memenuhi syarat administratif (seperti jenjang pendidikan sama dan melampaui ambang batas jenis kebutuhan yang dilamar). Cek ketentuan final di akun SSCASN masing-masing.",
       },
       {
         question: "Lebih baik mengerjakan TKP, TIU, atau TWK terlebih dahulu?",
@@ -168,20 +174,21 @@ export const BELAJAR_ARTICLES: BelajarArticle[] = [
   },
   {
     slug: "trik-tiu-figural-cpns",
-    title: "Trik Cepat TIU Figural CPNS: Rotasi, Cerminan, Serial & Ketidaksamaan",
-    shortTitle: "Trik Cepat TIU Figural CPNS",
+    title: "Trik Cepat TIU Figural CPNS 2026–2027: Penalaran Matriks, Analogi Gambar & Serial",
+    shortTitle: "Trik TIU Figural (Matriks, Analogi & Serial)",
     description:
-      "Kuasai 4 pola utama soal gambar TIU Figural CPNS agar bisa menjawab dalam kurang dari 25 detik tanpa terkecoh pengecoh rotasi atau pencerminan.",
+      "Sesuai KepmenPANRB 674/2026, fokus Figural terbaru bergeser ke Penalaran Matriks, Analogi Gambar, dan Serial. Kuasai jurus 1-elemen agar menjawab di bawah 25 detik.",
     category: "TIU",
     readMinutes: 5,
     publishedAt: "2026-12-20",
-    updatedAt: "2026-12-24",
+    updatedAt: "2026-12-25",
     keywords: [
+      "penalaran matriks figural cpns",
       "trik tiu figural cpns",
       "soal gambar cpns 2027",
       "pola rotasi figural tiu",
       "figural serial cpns",
-      "ketidaksamaan gambar tiu",
+      "kepmenpanrb 674 2026 figural",
     ],
     quickFormula: {
       label: "Jembatan Ingat: Metode 1-Elemen (RO-CER-JU-WAR)",
@@ -190,15 +197,15 @@ export const BELAJAR_ARTICLES: BelajarArticle[] = [
     },
     sections: [
       {
-        heading: "4 Jenis Soal TIU Figural yang Selalu Keluar di CAT BKN",
+        heading: "3 Fokus Utama TIU Figural Terbaru (KepmenPANRB 674/2026)",
         paragraphs: [
-          "Soal TIU Figural menyumbang 8 hingga 10 nomor (40–50 poin!). Kabar baiknya, ini adalah ladang poin tercepat di TIU jika kamu hafal mekanik geraknya karena tidak membutuhkan hitung-hitungan panjang.",
+          "Soal TIU Figural menyumbang 8 hingga 10 nomor (40–50 poin!). Sesuai pembaruan KepmenPANRB No. 674 Tahun 2026, tipe Ketidaksamaan Gambar resmi dihapus dan digantikan oleh Penalaran Matriks (Matrix Reasoning) di samping Analogi Gambar dan Serial.",
         ],
         bullets: [
+          "Penalaran Matriks 3×3 (Materi Baru 674/2026!): Cek aturan per baris (kiri→kanan) atau per kolom (atas→bawah), sering memakai logika XOR (elemen yang muncul dua kali hilang, yang muncul sekali bertahan), pergeseran posisi, atau penjumlahan sisi.",
           "Analogi Figural (A : B = C : ?): Identifikasi perubahan dari gambar 1 ke gambar 2 (rotasi 90° CW/CCW, pencerminan horizontal/vertikal, tukar warna hitam-putih, atau tukar ukuran luar-dalam).",
           "Serial Figural (Deret Gambar): Lacak pola loncatan sudut (misal +45°, +90°, +135° tiap langkah) atau pola selang-seling (ganjil ikut ganjil, genap ikut genap).",
-          "Ketidaksamaan (Odd One Out): 4 gambar adalah hasil rotasi dari bentuk yang sama, sedangkan 1 gambar adalah hasil CERMINAN (mirror) atau punya jumlah sisi/arah berbeda.",
-          "Matriks Figural 3×3: Cek aturan per baris (kiri→kanan) atau per kolom (atas→bawah), sering memakai logika XOR (elemen yang muncul dua kali hilang, yang muncul sekali bertahan).",
+          "Catatan Orientasi Rotasi vs Cerminan: Meski Ketidaksamaan Gambar tak lagi menjadi sub-tipe tersendiri, teknik membedakan rotasi vs cermin (flip) tetap sangat vital untuk menaklukkan pengecoh di Penalaran Matriks & Analogi Gambar!",
         ],
       },
       {
@@ -265,9 +272,9 @@ export const BELAJAR_ARTICLES: BelajarArticle[] = [
     ],
     faqs: [
       {
-        question: "Apakah soal Figural CPNS 2027 memakai gambar 3D / jaring-jaring kubus?",
+        question: "Apa perubahan kisi-kisi TIU Figural di KepmenPANRB 674/2026?",
         answer:
-          "Sebagian besar masih didominasi 2D (Analogi, Serial, Ketidaksamaan, Matriks), namun soal HOTS terbaru mulai memasukkan rotasi kubus/dadu dan proyeksi bayangan. Di TembusASN tersedia 1.100+ diagram SVG Figural asli untuk latihan intensif.",
+          "Materi lama Ketidaksamaan Gambar resmi diganti dengan Penalaran Matriks (Matrix Reasoning), berdampingan dengan Analogi Gambar dan Serial. Di TembusASN tersedia 180 soal TIU Figural bergambar A–E termasuk Matriks 3×3 XOR siap latih.",
       },
       {
         question: "Berapa target waktu ideal mengerjakan 1 soal Figural?",
@@ -275,7 +282,7 @@ export const BELAJAR_ARTICLES: BelajarArticle[] = [
           "Target idealnya 25–35 detik agar sisa waktunya bisa ditabung untuk soal Penalaran Analitis dan Soal Cerita Numerik yang lebih panjang.",
       },
     ],
-    drillHref: "/dashboard/drilling?subtest=TIU&topic=tiu-figural&count=15",
+    drillHref: "/dashboard/drilling?subtest=TIU&topic=figural&count=15",
     drillLabel: "Drilling 15 Soal TIU Figural Visual Sekarang",
   },
   {
@@ -382,7 +389,7 @@ export const BELAJAR_ARTICLES: BelajarArticle[] = [
           "Sesuai Hukum De Morgan: agar syarat gabungan 'A dan B' gagal terpenuhi, cukup salah satu saja yang tidak terpenuhi (bisa A gagal, B gagal, atau keduanya gagal). Itulah makna kata 'atau'.",
       },
     ],
-    drillHref: "/dashboard/drilling?subtest=TIU&topic=tiu-silogisme&count=15",
+    drillHref: "/dashboard/drilling?subtest=TIU&topic=silogisme&count=15",
     drillLabel: "Drilling 15 Soal Silogisme HOTS Sekarang",
   },
   {
@@ -488,7 +495,7 @@ export const BELAJAR_ARTICLES: BelajarArticle[] = [
           "Cek fokus kalimatnya: jika alasan utamanya 'cinta tanah air & rasa bangga sebagai bangsa Indonesia' ⟹ Sila ke-3. Jika fokus utamanya 'melindungi keadilan ekonomi & menghargai hasil karya pengrajin' ⟹ Sila ke-5.",
       },
     ],
-    drillHref: "/dashboard/drilling?subtest=TWK&topic=twk-pilar&count=15",
+    drillHref: "/dashboard/drilling?subtest=TWK&topic=pilar&count=15",
     drillLabel: "Drilling 15 Soal TWK Pilar Negara & Pancasila",
   },
   {
@@ -601,7 +608,7 @@ export const BELAJAR_ARTICLES: BelajarArticle[] = [
           "Selalu baca kalimat terakhir soal dua kali sebelum klik jawaban. Jika ada kata 'tambahan', WAJIB kurangi total pekerja baru dengan pekerja awal.",
       },
     ],
-    drillHref: "/dashboard/drilling?subtest=TIU&topic=tiu-deret&count=15",
+    drillHref: "/dashboard/drilling?subtest=TIU&topic=deret&count=15",
     drillLabel: "Drilling 15 Soal Deret & Numerik TIU Sekarang",
   },
   {
@@ -636,7 +643,7 @@ export const BELAJAR_ARTICLES: BelajarArticle[] = [
           "Pelayanan Publik: Utamakan kepuasan & kemudahan masyarakat/pelanggan, cepat tanggap, ramah, transparan, dan tetap sesuai SOP (bukan pungli/jalan pintas ilegal).",
           "Jejaring Kerja: Terbuka membangun kolaborasi lintas divisi/instansi, menjaga komunikasi aktif, dan berbagi informasi produktif.",
           "Sosial Budaya: Menghormati keragaman adat/agama/bahasa, cepat beradaptasi di lingkungan baru, serta mengedepankan musyawarah & inklusivitas.",
-          "TIK (Teknologi Informasi): Antusias mengadopsi sistem digital baru, mau belajar mandiri/membantu rekan yang gagap teknologi, dan menjaga keamanan data digital.",
+          "Adaptasi & Etika TIK (Penguatan KepmenPANRB 674/2026): Antusias beradaptasi dengan ekosistem pemerintahan digital (SPBE / INA Digital), memanfaatkan AI secara etis & tetap memverifikasi akurasinya, mewaspadai kejahatan siber (phishing/deepfake), melindungi data pribadi warga, serta membantu rekan yang gagap teknologi.",
           "Profesionalisme: Fokus menuntaskan tanggung jawab tugas utama, menjaga integritas, objektif (tidak nepotisme/baper), dan tetap tenang saat krisis.",
           "Anti Radikalisme: Tegas menolak intoleransi/ekstremisme/hoaks pemecah belah, aktif mengedukasi dengan narasi kebangsaan yang sejuk, dan melapor ke jalur resmi bila menyangkut ancaman keamanan.",
         ],
@@ -903,6 +910,127 @@ export const BELAJAR_ARTICLES: BelajarArticle[] = [
     ],
     drillHref: "/dashboard/drilling?subtest=TWK&topic=pilar&count=15",
     drillLabel: "Drilling 15 Soal TWK Pilar Negara & UUD 1945",
+  },
+
+  // 9. DAFTAR 24 INSTANSI & 154.052 FORMASI CPNS 2026-2027
+  {
+    slug: "daftar-24-instansi-formasi-cpns-2026-2027",
+    title: "Daftar 24 Instansi & 154.052 Formasi CPNS 2026–2027 + Info Pemda 2027",
+    shortTitle: "Daftar 24 Instansi & 154.052 Formasi CPNS",
+    description:
+      "Rekap resmi 15 Kementerian & 9 Lembaga pembuka 154.052 formasi CPNS TA 2026–2027 (Kemenhut 70.000, Kemenkes, Kemenimipas, Kemdiktisaintek, BPS, BGN), peta pemekaran Kabinet Merah Putih, jadwal SKD 2–21 Feb 2027 & rencana Pemda 2027.",
+    category: "Strategi",
+    readMinutes: 7,
+    publishedAt: "2026-12-25",
+    updatedAt: "2026-12-25",
+    keywords: [
+      "24 instansi cpns 2026 2027",
+      "154.052 formasi cpns",
+      "formasi kemenhut kemenimipas bgn",
+      "jadwal skd cpns februari 2027",
+      "cpns pemda 2027 kapan dibuka",
+      "pemekaran kemenkumham kemendikbudristek cpns",
+    ],
+    quickFormula: {
+      label: "Peta Besar CPNS 2026–2027 (154.052 Formasi)",
+      formula: "118.208 (PHTC & Prioritas Presiden) + 35.844 (Sektor Prioritas) = 24 Instansi Pusat",
+      tip: "Pemda belum dibuka pada siklus TA 2026–2027 ini. Gunakan nomenklatur baru Kabinet Merah Putih (Kemenhut, Kemenimipas, Kemenkum, KemenHAM, Kemendikdasmen, Kemdiktisaintek) saat mencari di SSCASN!",
+    },
+    sections: [
+      {
+        heading: "154.052 Formasi CPNS 2026–2027 Fokus di 24 Instansi Pusat",
+        paragraphs: [
+          "Berdasarkan penetapan Panselnas KemenPANRB dan BKN, seleksi CPNS Tahun Anggaran 2026 yang jadwal ujian SKD–SKB-nya berlangsung hingga Mei 2027 menyediakan total 154.052 formasi di 24 instansi pemerintah pusat (15 Kementerian dan 9 Lembaga/Badan Negara).",
+        ],
+        bullets: [
+          "5 Kuota Terbesar: Kemenhut (70.000 — Polhut & Manggala Agni), Kemenkes (12.612), Kemenimipas (10.629), Kemdiktisaintek (10.456), dan BPS (7.285).",
+          "Kementerian Lainnya: Kemenag (5.840 — khusus Dosen 76 PTKN), Kemendikdasmen (3.187), Kementan (2.364), KKP (2.132), Kemenkeu (1.915), Kemenkum (1.297), Kemendukbangga/BKKBN (1.049), KemenHAM (1.000), Kemenkop (986), Kemenpora (346 alokasi pagu), dan Kemenlu (285).",
+          "9 Lembaga Negara / LPNK: BPS (7.285), Mahkamah Agung (4.430), BPKP (2.007), Kejaksaan Agung (1.660), Badan Gizi Nasional / BGN (1.618), BPK (952), PNS Polri (750), BIN (300), dan BSSN (200).",
+        ],
+      },
+      {
+        heading: "Awas Salah Cari: Pemekaran Kementerian Kabinet Merah Putih",
+        paragraphs: [
+          "Sejak Perpres Nomor 139 Tahun 2024 tentang Kabinet Merah Putih, sejumlah nama kementerian lama sudah resmi dipecah. Jika kamu mencari nama lama di SSCASN, formasi tidak akan muncul:",
+        ],
+        bullets: [
+          "Kemenkumham → dipecah menjadi Kemenkum (1.297), KemenHAM (1.000), dan Kemenimipas (10.629).",
+          "Kemendikbudristek → dipecah menjadi Kemendikdasmen (3.187), Kemdiktisaintek (10.456), dan Kementerian Kebudayaan.",
+          "KLHK → dipecah menjadi Kementerian Kehutanan / Kemenhut (70.000) dan Kementerian Lingkungan Hidup.",
+          "BKKBN → bertransformasi menjadi Kemendukbangga/BKKBN (1.049); Kemenkop UKM → Kemenkop (986) & Kementerian UMKM.",
+        ],
+        callout:
+          "Buka halaman Direktori Interaktif /formasi di TembusASN untuk memfilter 24 instansi berdasarkan jenjang SMA/SMK, D-III, S-1, hingga S-2 serta langsung menyetel target skor aman SKD di dashboardmu.",
+      },
+      {
+        heading: "Jadwal Resmi SKD Februari 2027 & Update Formasi Pemda 2027",
+        paragraphs: [
+          "Merujuk Surat Kepala BKN Nomor 9002/B-KS.04.01/SD/K/2026, pendaftaran online SSCASN diperpanjang hingga 27 Desember 2026, pelaksanaan SKD CAT BKN berlangsung 2–21 Februari 2027, SKB CAT pada 30 Maret – 6 April 2027, dan pengumuman kelulusan akhir 29 April – 2 Mei 2027.",
+          "Sementara untuk formasi Pemerintah Daerah (Pemda) dan pengadaan ASN tahun anggaran 2027, Menteri PANRB Rini Widyantini menyampaikan rencana rilis pengumuman tahap pertama mulai Maret 2027 dengan prioritas penataan Guru Non-ASN/PPPK, Tenaga Kesehatan/Medis, dan PPPK paruh waktu.",
+        ],
+      },
+    ],
+    quiz: [
+      {
+        id: "frm-1",
+        question:
+          "Instansi pusat manakah yang mendapat alokasi kuota formasi CPNS terbesar secara nasional (70.000 formasi) pada seleksi CPNS 2026–2027?",
+        options: {
+          A: "Kementerian Imigrasi dan Pemasyarakatan (Kemenimipas)",
+          B: "Kementerian Kehutanan (Kemenhut)",
+          C: "Kementerian Kesehatan (Kemenkes)",
+          D: "Kementerian Pendidikan Tinggi, Sains, dan Teknologi (Kemdiktisaintek)",
+          E: "Kementerian Agama (Kemenag)",
+        },
+        correctKey: "B",
+        explanation:
+          "Kementerian Kehutanan (Kemenhut) menyerap 70.000 dari total 154.052 formasi nasional, didominasi Polisi Kehutanan (Polhut) dan Manggala Agni lintas jenjang SMA/SMK hingga S-1.",
+      },
+      {
+        id: "frm-2",
+        question:
+          "Pelamar lulusan SMA/SMK yang ingin melamar posisi Penjaga Tahanan / Pemeriksa Keimigrasian eks Kemenkumham pada CPNS 2026–2027 harus memilih instansi bernama...",
+        options: {
+          A: "Kementerian Hukum dan HAM (Kemenkumham)",
+          B: "Kementerian Hukum (Kemenkum)",
+          C: "Kementerian Imigrasi dan Pemasyarakatan (Kemenimipas)",
+          D: "Kementerian Hak Asasi Manusia (KemenHAM)",
+          E: "Kementerian Dalam Negeri",
+        },
+        correctKey: "C",
+        explanation:
+          "Kemenkumham telah dimekarkan menjadi tiga kementerian terpisah. Formasi Pengaman Pemasyarakatan (Penjaga Tahanan) dan Pemeriksa Keimigrasian kini berada di Kementerian Imigrasi dan Pemasyarakatan (Kemenimipas) dengan 10.629 formasi.",
+      },
+      {
+        id: "frm-3",
+        question:
+          "Sesuai Surat Kepala BKN No. 9002/B-KS.04.01/SD/K/2026, kapan jadwal resmi pelaksanaan Seleksi Kompetensi Dasar (SKD) CAT BKN CPNS 2026–2027?",
+        options: {
+          A: "5 – 15 Januari 2027",
+          B: "2 – 21 Februari 2027",
+          C: "1 – 15 Maret 2027",
+          D: "30 Maret – 6 April 2027",
+          E: "29 April – 2 Mei 2027",
+        },
+        correctKey: "B",
+        explanation:
+          "SKD CAT BKN dijadwalkan pada 2–21 Februari 2027, sedangkan 30 Maret – 6 April 2027 adalah jadwal SKB CAT, dan 29 April – 2 Mei 2027 adalah pengumuman kelulusan akhir pasca sanggah.",
+      },
+    ],
+    faqs: [
+      {
+        question: "Apakah Pemerintah Daerah (Pemprov/Pemkab/Pemkot) membuka CPNS di siklus 154.052 formasi ini?",
+        answer:
+          "Tidak. Siklus 154.052 formasi (TA 2026–2027) difokuskan 100% pada 24 Instansi Pusat. Rencana pengumuman tahap pertama pengadaan ASN 2027 (termasuk skema daerah, guru non-ASN/PPPK & nakes) ditargetkan mulai Maret 2027.",
+      },
+      {
+        question: "Instansi mana saja yang membuka formasi untuk lulusan SMA/SMK sederajat?",
+        answer:
+          "Beberapa di antaranya adalah Kemenhut (Polhut Pemula & Manggala Agni Pemula), Kemenimipas (Pengaman Pemasyarakatan & Pemeriksa Keimigrasian), Kejaksaan RI, Kemenkeu, Kemenkum, KemenHAM, BIN, dan BSSN (syarat nilai rapor/khusus sesuai PDF resmi SSCASN).",
+      },
+    ],
+    drillHref: "/formasi",
+    drillLabel: "Buka Direktori Interaktif 24 Instansi & Filter Jenjang",
   },
 ];
 

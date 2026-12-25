@@ -19,6 +19,7 @@ import {
   Zap,
   BookX,
   Bookmark,
+  Building2,
   Calculator,
   Gift,
   Grid3x3,
@@ -70,6 +71,7 @@ export function SidebarShell({
     },
     { label: "Riwayat Ujian", href: "/dashboard/history", icon: History },
     { label: "Peringkat", href: "/dashboard/leaderboard", icon: Trophy },
+    { label: "Info Formasi", href: "/formasi", icon: Building2, badge: "24" },
   ];
 
   const juaraNav = [
@@ -279,7 +281,7 @@ export function SidebarShell({
                         <CalendarRange className="h-3.5 w-3.5 text-[#666674]" />
                         Edisi CPNS {year}
                       </span>
-                      {year === 2026 && (
+                      {(year === 2026 || year === 2027) && (
                         <span className="rounded-full bg-[#00D2FF]/15 px-1.5 py-0.5 text-[9px] font-semibold text-[#7DE2FF]">
                           Aktif
                         </span>

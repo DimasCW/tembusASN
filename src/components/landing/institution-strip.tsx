@@ -1,22 +1,41 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { Building2, Landmark, Scale, GraduationCap, Shield, Briefcase } from "lucide-react";
+import {
+  ArrowRight,
+  BarChart3,
+  Briefcase,
+  Building2,
+  GraduationCap,
+  HeartPulse,
+  Landmark,
+  Scale,
+  Shield,
+  Trees,
+  Utensils,
+} from "lucide-react";
 
 const targetInstitutions = [
-  { name: "Kementerian Keuangan", icon: Landmark },
-  { name: "Kemenkumham", icon: Scale },
-  { name: "Kejaksaan RI", icon: Shield },
-  { name: "Kemendikbudristek", icon: GraduationCap },
-  { name: "Kementerian Pusat", icon: Briefcase },
-  { name: "Pemerintah Daerah", icon: Building2 },
+  { name: "Kemenhut (70.000)", icon: Trees },
+  { name: "Kemenkes (12.612)", icon: HeartPulse },
+  { name: "Kemenimipas (10.629)", icon: Shield },
+  { name: "Kemdiktisaintek (10.456)", icon: GraduationCap },
+  { name: "BPS (7.285)", icon: BarChart3 },
+  { name: "Mahkamah Agung (4.430)", icon: Scale },
+  { name: "Kemendikdasmen (3.187)", icon: GraduationCap },
+  { name: "Kemenkeu (1.915)", icon: Landmark },
+  { name: "Kejaksaan RI (1.660)", icon: Shield },
+  { name: "Badan Gizi Nasional (1.618)", icon: Utensils },
+  { name: "Kemenkum & KemenHAM", icon: Briefcase },
+  { name: "BPKP • BPK • Persiapan Pemda 2027", icon: Building2 },
 ];
 
 const realStats = [
   { value: "3.300", label: "Soal Super HOTS (30 Paket: 2026 & 2027)" },
   { value: "180", label: "TIU Figural Opsi Gambar A–E" },
   { value: "547", label: "Diagram Visual Pembahasan" },
-  { value: "100%", label: "Dilengkapi Video YouTube" },
+  { value: "154.052", label: "Formasi CPNS 2026–2027 (24 Instansi)" },
 ];
 
 export function InstitutionStrip() {
@@ -47,27 +66,38 @@ export function InstitutionStrip() {
         </motion.div>
 
         <div className="border-t border-white/[0.05] pt-7">
-          <p className="text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6E6E7C]">
-            Selaras standar CAT BKN untuk formasi instansi pusat &amp; daerah
-          </p>
+          <div className="flex flex-col items-center justify-center gap-2 text-center sm:flex-row sm:gap-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#787886]">
+              Selaras KepmenPANRB 674/2026 untuk 24 Instansi Pusat CPNS 2026–2027 &amp; Persiapan
+              Pemda 2027
+            </p>
+            <Link
+              href="/formasi"
+              className="inline-flex items-center gap-1 rounded-full border border-[#00D2FF]/35 bg-[#00D2FF]/10 px-3 py-1 text-[11px] font-semibold text-[#7DE2FF] transition-colors hover:bg-[#00D2FF]/20"
+            >
+              Cek 24 Instansi &amp; Kuota
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
 
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.4 }}
             transition={{ duration: 0.45 }}
-            className="mt-5 flex flex-wrap items-center justify-center gap-2.5"
+            className="mt-5 flex flex-wrap items-center justify-center gap-2"
           >
             {targetInstitutions.map((item) => {
               const Icon = item.icon;
               return (
-                <div
+                <Link
                   key={item.name}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.05] bg-white/[0.015] px-4 py-2.5 text-[#7C7C8B] opacity-80 transition-all hover:border-white/[0.12] hover:text-[#D2D2DC] hover:opacity-100"
+                  href="/formasi"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.05] bg-white/[0.015] px-3.5 py-2 text-[#888898] opacity-90 transition-all hover:border-[#00D2FF]/30 hover:text-[#E4E4F0] hover:opacity-100"
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <Icon className="h-3.5 w-3.5 shrink-0 text-[#00D2FF]/70" />
                   <span className="whitespace-nowrap text-xs font-medium">{item.name}</span>
-                </div>
+                </Link>
               );
             })}
           </motion.div>

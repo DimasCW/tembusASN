@@ -83,6 +83,9 @@ export function FinalCtaAndFooter() {
             <Link href="/#simulasi" className="transition-colors hover:text-white">
               Simulasi CAT
             </Link>
+            <Link href="/formasi" className="text-[#7DE2FF] transition-colors hover:text-white">
+              Formasi 2026–2027
+            </Link>
             <Link href="/#program" className="transition-colors hover:text-white">
               Program Belajar
             </Link>

@@ -14,7 +14,7 @@ const testimonials = [
   },
   {
     name: "Siti Nurhaliza",
-    role: "Fresh Graduate • Target Formasi Pemda",
+    role: "Fresh Graduate • Target Kemenimipas & Pemda 2027",
     initials: "SN",
     gradient: "from-[#8B5CF6] to-fuchsia-600",
     quote:

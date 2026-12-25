@@ -73,16 +73,16 @@ export const DRILL_TOPICS_BY_SUBTEST: Record<DrillSubtestFilter, DrillTopicOptio
     },
     {
       id: "figural",
-      label: "Figural Visual (Opsi Gambar A–E)",
-      description: "Rotasi bertingkat, matriks 9 kotak XOR, cermin & origami",
-      keywords: ["figural"],
+      label: "Figural Visual (Matriks, Serial & Analogi)",
+      description: "Penalaran Matriks (KepmenPANRB 674/2026), Serial, Analogi Gambar & Rotasi A–E",
+      keywords: ["figural", "matriks"],
       highlight: true,
     },
     {
       id: "silogisme",
-      label: "Silogisme & Logika Premis",
-      description: "3–5 premis, kontraposisi, De Morgan & kuantor",
-      keywords: ["silogisme", "logika"],
+      label: "Silogisme & Penalaran Induktif",
+      description: "Penalaran induktif (KepmenPANRB 674/2026), 3–5 premis, kontraposisi & De Morgan",
+      keywords: ["silogisme", "logika", "induktif"],
     },
     {
       id: "analitis",
@@ -98,8 +98,8 @@ export const DRILL_TOPICS_BY_SUBTEST: Record<DrillSubtestFilter, DrillTopicOptio
     },
     {
       id: "numerik",
-      label: "Numerik, Kecepatan & Perbandingan",
-      description: "Berpapasan/menyusul, proyek pekerja, campuran, peluang & P vs Q",
+      label: "Numerik & Perbandingan 2–3 Data",
+      description: "Perbandingan kuantitatif 2–3 data (674/2026), kecepatan, proyek pekerja & peluang",
       keywords: [
         "numerik",
         "kecepatan",
@@ -119,8 +119,8 @@ export const DRILL_TOPICS_BY_SUBTEST: Record<DrillSubtestFilter, DrillTopicOptio
     },
     {
       id: "analogi",
-      label: "Analogi Verbal",
-      description: "Hubungan makna berlapis lintas sains, hukum & tata kelola",
+      label: "Relasi & Penalaran Verbal",
+      description: "Penguatan logika hubungan makna lintas sains, hukum & tata kelola (bonus pengayaan)",
       keywords: ["analogi"],
     },
   ],
@@ -151,8 +151,8 @@ export const DRILL_TOPICS_BY_SUBTEST: Record<DrillSubtestFilter, DrillTopicOptio
     },
     {
       id: "tik",
-      label: "Teknologi Informasi (TIK)",
-      description: "Adaptasi sistem baru, keamanan data & pendampingan",
+      label: "Adaptasi & Etika TIK",
+      description: "SPBE/INA Digital, etika AI, mitigasi phishing/deepfake & keamanan data (674/2026)",
       keywords: ["teknologi informasi", "tik"],
     },
     {

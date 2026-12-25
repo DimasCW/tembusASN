@@ -53,10 +53,10 @@ export function TransactionsManager({
           <p className="text-xs font-medium uppercase tracking-wider text-[#A78BFA]">
             Keuangan &amp; Aktivasi
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-white">Transaksi QRIS Masuk</h1>
+          <h1 className="mt-1 text-2xl font-bold text-white">Transaksi Pembayaran Masuk</h1>
           <p className="mt-1 text-sm text-[#9A9AA6]">
-            Pantau pembayaran paket 1 Tahun (Rp 15.000) &amp; Selamanya (Rp 35.000) beserta
-            tombol aktivasi manual darurat.
+            Pantau pembayaran paket 1 Tahun (Rp 15.000) &amp; Selamanya (Rp 35.000) via transfer
+            bank BRI/BNI beserta tombol aktivasi manual.
           </p>
         </div>
 
@@ -79,7 +79,7 @@ export function TransactionsManager({
       <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121215]">
         {transactions.length === 0 ? (
           <div className="px-6 py-14 text-center text-xs text-[#8C8C9A]">
-            Belum ada transaksi QRIS yang tercatat.
+            Belum ada transaksi pembayaran yang tercatat.
           </div>
         ) : (
           <div className="overflow-x-auto">

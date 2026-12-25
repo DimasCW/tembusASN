@@ -31,8 +31,8 @@ export default async function AdminOverviewPage() {
             Admin Studio
           </h1>
           <p className="mt-1 text-sm text-[#9A9AA6]">
-            Kelola bank soal SKD lintas periode CPNS, publikasikan cache bundle R2, dan pantau
-            transaksi QRIS.
+            Kelola bank soal SKD lintas periode CPNS, publikasikan paket terbaru, dan pantau
+            transaksi pembayaran.
           </p>
         </div>
 
@@ -63,7 +63,7 @@ export default async function AdminOverviewPage() {
             accent: "text-[#A78BFA]",
           },
           {
-            label: "Omzet QRIS Lunas",
+            label: "Omzet Lunas",
             value: formatRupiah(stats.totalRevenue),
             sub: `${stats.paidTransactionsCount} lunas • ${stats.pendingTransactionsCount} menunggu`,
             icon: Wallet,
@@ -164,12 +164,11 @@ export default async function AdminOverviewPage() {
               <Receipt className="h-5 w-5" />
             </div>
             <h2 className="mt-4 text-base font-bold text-white">
-              Monitoring Transaksi QRIS &amp; Aktivasi Darurat
+              Monitoring Transaksi &amp; Aktivasi Manual
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-[#9A9AA6]">
-              Pantau seluruh transaksi paket 1 Tahun (Rp 15rb) dan Selamanya (Rp 35rb), cek
-              status webhook Mayar, serta lakukan aktivasi manual darurat jika peserta butuh
-              bantuan.
+              Pantau seluruh transaksi paket 1 Tahun (Rp 15rb) dan Selamanya (Rp 35rb), verifikasi
+              bukti transfer BRI/BNI peserta, serta aktifkan akses dan komisi referral secara cepat.
             </p>
           </div>
           <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 group-hover:translate-x-0.5 transition-transform">

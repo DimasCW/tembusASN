@@ -27,7 +27,7 @@ export default async function DashboardProfilePage() {
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">Profil &amp; Akses</h1>
         <p className="mt-1 text-sm text-[#9A9AA6]">
-          Informasi akun, keamanan sesi, status akses, dan riwayat pembayaran QRIS kamu.
+          Informasi akun, keamanan sesi, status akses, dan riwayat transaksi pembayaran kamu.
         </p>
       </div>
 
@@ -114,7 +114,7 @@ export default async function DashboardProfilePage() {
         <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-4">
           <div className="flex items-center gap-2">
             <Receipt className="h-4 w-4 text-[#00D2FF]" />
-            <h2 className="text-sm font-semibold text-white">Riwayat Transaksi QRIS</h2>
+            <h2 className="text-sm font-semibold text-white">Riwayat Transaksi</h2>
           </div>
           <span className="text-xs text-[#7E7E8C]">{transactions.length} transaksi</span>
         </div>

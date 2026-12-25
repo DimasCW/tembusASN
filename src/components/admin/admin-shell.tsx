@@ -27,7 +27,7 @@ const adminNav = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard },
   { label: "Traffic & Login", href: "/admin/analytics", icon: Activity },
   { label: "Paket & Bank Soal", href: "/admin/packages", icon: FolderKanban },
-  { label: "Transaksi QRIS", href: "/admin/transactions", icon: Receipt },
+  { label: "Transaksi", href: "/admin/transactions", icon: Receipt },
   { label: "Referral & Cair", href: "/admin/referrals", icon: Gift },
 ];
 

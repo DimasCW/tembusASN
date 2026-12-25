@@ -75,6 +75,13 @@ export default function BelajarHubPage() {
                 Coba Simulasi CAT Gratis (Paket #01)
                 <ArrowRight className="h-4 w-4" />
               </Link>
+              <Link
+                href="/formasi"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#00D2FF]/35 bg-[#00D2FF]/10 px-5 py-2.5 text-xs font-semibold text-[#7DE2FF] transition-colors hover:bg-[#00D2FF]/20 sm:text-sm"
+              >
+                Cek 24 Instansi &amp; 154.052 Formasi
+                <ArrowRight className="h-4 w-4" />
+              </Link>
               <a
                 href={siteConfig.community.whatsappGroupUrl}
                 target="_blank"
