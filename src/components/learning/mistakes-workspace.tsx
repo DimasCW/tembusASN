@@ -23,6 +23,7 @@ import type {
 } from "@/lib/learning/learning-store";
 import type { OptionKey, SubtestType } from "@/lib/types/database";
 import { RichExplanationCard } from "@/components/exam/rich-explanation-card";
+import { AnswerComparisonBox } from "@/components/exam/answer-comparison-box";
 import { FocusAudioToggle } from "@/components/learning/focus-audio-toggle";
 import { recordDailyPracticeIncrement } from "@/lib/learning/notes-client";
 
@@ -322,6 +323,15 @@ export function MistakesWorkspace({
                     </button>
                   )}
                 </div>
+
+                <AnswerComparisonBox
+                  subtest={q.subtest}
+                  options={q.options}
+                  selectedKey={selectedKey}
+                  bestKey={bestKey}
+                  answerKey={q.answerKey}
+                  explanation={q.explanation}
+                />
 
                 <RichExplanationCard
                   subtest={q.subtest}

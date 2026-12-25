@@ -25,6 +25,9 @@ import {
   type ReviewQuestionItem,
 } from "@/components/result/result-review-section";
 import { ShareScoreCard } from "@/components/result/share-score-card";
+import { DuelChallengeButton } from "@/components/result/duel-challenge-button";
+import { TargetAgencyCard } from "@/components/learning/target-agency-card";
+import { ensureUserReferralCode } from "@/lib/referral/referral-store";
 import {
   ResultInsightsPanel,
   type SlowQuestionItem,
@@ -53,9 +56,14 @@ export default async function ResultPage({ params }: ResultPageProps) {
     redirect(`/exam/${attempt.id}`);
   }
 
-  const [questions, pkgLeaderboard] = await Promise.all([
+  const [questions, pkgLeaderboard, myRefCode] = await Promise.all([
     getQuestionsForPackageId(attempt.packageId),
     getLeaderboardForPackage(attempt.packageSlug),
+    ensureUserReferralCode({
+      userId: session.userId,
+      fullName: session.fullName,
+      email: session.email,
+    }),
   ]);
   const myRankEntry = pkgLeaderboard.entries.find((e) => e.userId === session.userId);
   const flatAnswers: Record<string, OptionKey | null> = {};
@@ -334,28 +342,49 @@ export default async function ResultPage({ params }: ResultPageProps) {
               );
             })}
           </div>
-          {/* Shareable Score Card (Gratis untuk semua peserta — viral IG Story / WA!) */}
-          <div className="relative mt-6 flex flex-col justify-between gap-3 border-t border-white/[0.08] pt-5 sm:flex-row sm:items-center">
-            <span className="text-xs text-[#9A9AA6]">
-              Bagikan pencapaian tryoutmu ke IG Story / Status WA:
-            </span>
-            <ShareScoreCard
-              participantName={session.fullName}
-              packageTitle={attempt.packageTitle}
-              scoreTwk={attempt.scoreTwk}
-              scoreTiu={attempt.scoreTiu}
-              scoreTkp={attempt.scoreTkp}
-              pgTwk={attempt.pgTwk}
-              pgTiu={attempt.pgTiu}
-              pgTkp={attempt.pgTkp}
-              totalScore={attempt.totalScore}
-              maxTotal={maxTotal}
-              passedPg={attempt.passedPg}
-              rank={myRankEntry?.rank ?? null}
-              totalParticipants={pkgLeaderboard.entries.length}
-            />
+          {/* Shareable Score Card + Duel 1-vs-1 Challenge (Gratis + Auto-Referral!) */}
+          <div className="relative mt-6 space-y-3 border-t border-white/[0.08] pt-5">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <span className="text-xs text-[#9A9AA6]">
+                Bagikan pencapaian tryoutmu ke IG Story / Status WA:
+              </span>
+              <ShareScoreCard
+                participantName={session.fullName}
+                packageTitle={attempt.packageTitle}
+                scoreTwk={attempt.scoreTwk}
+                scoreTiu={attempt.scoreTiu}
+                scoreTkp={attempt.scoreTkp}
+                pgTwk={attempt.pgTwk}
+                pgTiu={attempt.pgTiu}
+                pgTkp={attempt.pgTkp}
+                totalScore={attempt.totalScore}
+                maxTotal={maxTotal}
+                passedPg={attempt.passedPg}
+                rank={myRankEntry?.rank ?? null}
+                totalParticipants={pkgLeaderboard.entries.length}
+              />
+            </div>
+
+            <div className="flex flex-col justify-between gap-3 border-t border-white/[0.06] pt-3 sm:flex-row sm:items-center">
+              <span className="text-xs text-purple-200/90">
+                ⚔️ Ajak teman adu skor di paket ini (otomatis tempel kode referralmu):
+              </span>
+              <DuelChallengeButton
+                packageSlug={attempt.packageSlug}
+                packageTitle={attempt.packageTitle}
+                challengerName={session.fullName}
+                scoreTwk={attempt.scoreTwk}
+                scoreTiu={attempt.scoreTiu}
+                scoreTkp={attempt.scoreTkp}
+                totalScore={attempt.totalScore}
+                referralCode={myRefCode}
+              />
+            </div>
           </div>
         </section>
+
+        {/* Target Instansi Impian (Personal Goal Tracker) */}
+        <TargetAgencyCard currentScore={attempt.totalScore} scoreLabel="Skor Tryout Ini" />
 
         {/* Zona Aman 3x Formasi + Resep Belajar 1-Klik + Radar Waktu + Komunitas WA */}
         <ResultInsightsPanel

@@ -12,6 +12,7 @@ import {
   Clock,
   EyeOff,
   Flame,
+  Lightbulb,
   Loader2,
   Lock,
   Maximize2,
@@ -28,6 +29,7 @@ import {
   Zap,
 } from "lucide-react";
 import { RichExplanationCard } from "@/components/exam/rich-explanation-card";
+import { AnswerComparisonBox } from "@/components/exam/answer-comparison-box";
 import { ScratchpadModal } from "@/components/exam/scratchpad-modal";
 import { FocusAudioToggle } from "@/components/learning/focus-audio-toggle";
 import { applyAppTheme, readStoredTheme } from "@/components/ui/theme-toggle";
@@ -116,6 +118,53 @@ export function DrillingWorkspace({
   );
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
+  const [hintsByQ, setHintsByQ] = useState<
+    Record<string, { step: number; clues: string[]; lockedMsg?: string }>
+  >({});
+  const [loadingHint, setLoadingHint] = useState(false);
+
+  async function requestNextHint(questionId: string) {
+    if (loadingHint) return;
+    const prev = hintsByQ[questionId] ?? { step: 0, clues: [] };
+    if (prev.step >= 3 || prev.lockedMsg) return;
+    const nextStep = prev.step + 1;
+    setLoadingHint(true);
+    try {
+      const res = await fetch("/api/drilling/hint", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionId, step: nextStep }),
+      });
+      const data = (await res.json()) as {
+        unlocked?: boolean;
+        clueText?: string;
+        eliminatedKeys?: OptionKey[];
+        message?: string;
+      };
+      if (!data.unlocked) {
+        setHintsByQ((m) => ({
+          ...m,
+          [questionId]: { ...prev, lockedMsg: data.message ?? "Clue tersedia di HOTS #01 & Akses Penuh." },
+        }));
+        return;
+      }
+      if (data.eliminatedKeys && data.eliminatedKeys.length > 0) {
+        setStruckOptions((s) => ({
+          ...s,
+          [questionId]: Array.from(new Set([...(s[questionId] ?? []), ...data.eliminatedKeys!])),
+        }));
+      }
+      setHintsByQ((m) => ({
+        ...m,
+        [questionId]: {
+          step: nextStep,
+          clues: [...prev.clues, `Clue ${nextStep}/3: ${data.clueText ?? ""}`],
+        },
+      }));
+    } finally {
+      setLoadingHint(false);
+    }
+  }
 
   function toggleStrike(qId: string, key: OptionKey) {
     setStruckOptions((prev) => {
@@ -185,6 +234,8 @@ export function DrillingWorkspace({
       setCurrentIdx(0);
       setSelectedMap({});
       setCheckedMap({});
+      setHintsByQ({});
+      setStruckOptions({});
       setSessionSummary(null);
       setSecondsLeft(data.secondsTotal ?? null);
       setStage("active");
@@ -866,7 +917,16 @@ export function DrillingWorkspace({
                           </div>
                         )}
 
-                        <div className="mt-5">
+                        <div className="mt-5 space-y-4">
+                          <AnswerComparisonBox
+                            subtest={q.subtest}
+                            options={q.options}
+                            selectedKey={res.selectedKey}
+                            bestKey={res.bestKey}
+                            answerKey={res.answerKey}
+                            explanation={res.explanation}
+                          />
+
                           <RichExplanationCard
                             subtest={q.subtest}
                             orderNumber={q.order_number}
@@ -1266,6 +1326,25 @@ export function DrillingWorkspace({
           </div>
         )}
 
+        {/* 3-Step Hint Display Box (before answer is checked) */}
+        {mode === "instant" && !currentChecked && hintsByQ[currentQuestion.id] && (
+          <div className="mt-4 space-y-2 rounded-xl border border-amber-400/35 bg-amber-500/[0.08] p-3.5 text-xs">
+            <div className="flex items-center gap-1.5 font-bold text-amber-200">
+              <Lightbulb className="h-3.5 w-3.5 text-amber-300" />
+              Petunjuk Bertahap ({hintsByQ[currentQuestion.id].step}/3)
+            </div>
+            {hintsByQ[currentQuestion.id].lockedMsg ? (
+              <p className="text-[#D4D4E0]">{hintsByQ[currentQuestion.id].lockedMsg}</p>
+            ) : (
+              hintsByQ[currentQuestion.id].clues.map((c, idx) => (
+                <p key={idx} className="leading-relaxed text-amber-100/95">
+                  {c}
+                </p>
+              ))
+            )}
+          </div>
+        )}
+
         {/* Instant Mode Result & RichExplanationCard */}
         {mode === "instant" && currentChecked && (
           <div className="mt-6 space-y-4">
@@ -1304,6 +1383,15 @@ export function DrillingWorkspace({
                     +{currentChecked.earnedPoints ?? 0} / {currentChecked.maxPoints ?? 5} Poin
                   </span>
                 </div>
+
+                <AnswerComparisonBox
+                  subtest={currentQuestion.subtest}
+                  options={currentQuestion.options}
+                  selectedKey={currentChecked.selectedKey}
+                  bestKey={currentChecked.bestKey}
+                  answerKey={currentChecked.answerKey}
+                  explanation={currentChecked.explanation}
+                />
 
                 <RichExplanationCard
                   subtest={currentQuestion.subtest}
@@ -1414,19 +1502,44 @@ export function DrillingWorkspace({
 
           <div className="flex flex-wrap items-center gap-2.5">
             {mode === "instant" && !currentChecked && (
-              <button
-                type="button"
-                disabled={!currentSelected || checking}
-                onClick={() => void checkSingleInstant()}
-                className="btn-glow inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-[#00D2FF] px-5 py-2.5 text-xs font-bold text-[#06090F] disabled:opacity-40"
-              >
-                {checking ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <CheckCircle2 className="h-4 w-4" />
-                )}
-                Periksa Jawaban
-              </button>
+              <>
+                <button
+                  type="button"
+                  disabled={
+                    loadingHint ||
+                    (hintsByQ[currentQuestion.id]?.step ?? 0) >= 3 ||
+                    Boolean(hintsByQ[currentQuestion.id]?.lockedMsg)
+                  }
+                  onClick={() => void requestNextHint(currentQuestion.id)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-500/12 px-3.5 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-500/20 disabled:opacity-40"
+                >
+                  {loadingHint ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Lightbulb className="h-3.5 w-3.5" />
+                  )}
+                  {(hintsByQ[currentQuestion.id]?.step ?? 0) === 0
+                    ? "Clue 1/3"
+                    : (hintsByQ[currentQuestion.id]?.step ?? 0) === 1
+                      ? "50:50 (2/3)"
+                      : (hintsByQ[currentQuestion.id]?.step ?? 0) === 2
+                        ? "Rumus (3/3)"
+                        : "Clue Habis"}
+                </button>
+                <button
+                  type="button"
+                  disabled={!currentSelected || checking}
+                  onClick={() => void checkSingleInstant()}
+                  className="btn-glow inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-[#00D2FF] px-5 py-2.5 text-xs font-bold text-[#06090F] disabled:opacity-40"
+                >
+                  {checking ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="h-4 w-4" />
+                  )}
+                  Periksa Jawaban
+                </button>
+              </>
             )}
 
             {currentIdx < questions.length - 1 ? (

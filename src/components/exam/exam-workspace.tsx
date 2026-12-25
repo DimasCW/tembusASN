@@ -75,6 +75,33 @@ export function ExamWorkspace({
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [subtestFilter, setSubtestFilter] = useState<"ALL" | SubtestType>("ALL");
+  const [subtestOrder, setSubtestOrder] = useState<"default" | "tkp_first" | "tiu_first">(() => {
+    if (typeof window === "undefined") return "default";
+    const saved = window.localStorage.getItem("tembusasn_exam_subtest_order");
+    return saved === "tkp_first" || saved === "tiu_first" ? saved : "default";
+  });
+
+  const orderedQuestions = useMemo(() => {
+    if (subtestOrder === "default") return questions;
+    const rank: Record<SubtestType, number> =
+      subtestOrder === "tkp_first"
+        ? { TKP: 0, TWK: 1, TIU: 2 }
+        : { TIU: 0, TWK: 1, TKP: 2 };
+    return [...questions].sort((a, b) => {
+      if (rank[a.subtest] !== rank[b.subtest]) return rank[a.subtest] - rank[b.subtest];
+      return a.order_number - b.order_number;
+    });
+  }, [questions, subtestOrder]);
+
+  function changeSubtestOrder(nextOrder: "default" | "tkp_first" | "tiu_first") {
+    setSubtestOrder(nextOrder);
+    setCurrentIndex(0);
+    try {
+      window.localStorage.setItem("tembusasn_exam_subtest_order", nextOrder);
+    } catch {
+      // ignore
+    }
+  }
   const [theme, setTheme] = useState<"dark" | "light">(() => {
     if (typeof window === "undefined") return "dark";
     const saved = window.localStorage.getItem("tembusasn_exam_theme");
@@ -125,14 +152,14 @@ export function ExamWorkspace({
   }, []);
 
   useEffect(() => {
-    const nextQId = questions[currentIndex]?.id ?? "";
+    const nextQId = orderedQuestions[currentIndex]?.id ?? "";
     if (activeQuestionIdRef.current && activeQuestionIdRef.current !== nextQId) {
       const updated = flushActiveQuestionTime();
       setAnswers(updated);
     }
     activeQuestionIdRef.current = nextQId;
     questionEnteredAtRef.current = Date.now();
-  }, [currentIndex, questions, flushActiveQuestionTime]);
+  }, [currentIndex, orderedQuestions, flushActiveQuestionTime]);
 
   useEffect(() => {
     answersRef.current = answers;
@@ -252,7 +279,7 @@ export function ExamWorkspace({
     return () => window.clearInterval(timer);
   }, [expiresAt, handleSubmitExam]);
 
-  const currentQuestion = questions[currentIndex];
+  const currentQuestion = orderedQuestions[currentIndex] ?? orderedQuestions[0];
   const currentEntry = answers[currentQuestion.id] ?? {
     selectedKey: null,
     isFlagged: false,
@@ -361,10 +388,10 @@ export function ExamWorkspace({
   }, [questions, answers]);
 
   const filteredNavQuestions = useMemo(() => {
-    return questions
+    return orderedQuestions
       .map((q, index) => ({ q, index }))
       .filter(({ q }) => subtestFilter === "ALL" || q.subtest === subtestFilter);
-  }, [questions, subtestFilter]);
+  }, [orderedQuestions, subtestFilter]);
 
   const timerTone =
     secondsLeft <= 120
@@ -412,6 +439,39 @@ export function ExamWorkspace({
               className="h-full rounded-full bg-gradient-to-r from-[#00D2FF] to-emerald-400 transition-all duration-300"
               style={{ width: `${(stats.answered / questions.length) * 100}%` }}
             />
+          </div>
+
+          {/* Preset Urutan Pengerjaan Subtes */}
+          <div className="mt-3.5">
+            <span className={`block text-[10px] font-semibold uppercase tracking-wider ${mutedTextClass}`}>
+              Urutan Pengerjaan
+            </span>
+            <div className="mt-1.5 grid grid-cols-3 gap-1 text-[10.5px] font-semibold">
+              {(
+                [
+                  { id: "default", label: "TWK→TIU→TKP" },
+                  { id: "tkp_first", label: "TKP Dulu" },
+                  { id: "tiu_first", label: "TIU Dulu" },
+                ] as const
+              ).map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => changeSubtestOrder(preset.id)}
+                  className={`rounded-lg border px-1.5 py-1.5 transition-colors ${
+                    subtestOrder === preset.id
+                      ? isLight
+                        ? "border-sky-500 bg-sky-50 text-sky-800"
+                        : "border-[#00D2FF]/50 bg-[#00D2FF]/15 text-[#7DE2FF]"
+                      : isLight
+                        ? "border-slate-200 bg-slate-50 text-slate-600"
+                        : "border-white/[0.08] bg-[#0B0B0E] text-[#8C8C9A] hover:text-white"
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Subtest Quick Filter */}

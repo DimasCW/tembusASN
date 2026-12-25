@@ -15,6 +15,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { RichExplanationCard } from "@/components/exam/rich-explanation-card";
+import { AnswerComparisonBox } from "@/components/exam/answer-comparison-box";
 import { formatRupiah, siteConfig } from "@/lib/config";
 import {
   loadSavedNotes,
@@ -484,7 +485,15 @@ export function ResultReviewSection({
                     </div>
                   )}
 
-                  <div className="mt-6">
+                  <div className="mt-5 space-y-4">
+                    <AnswerComparisonBox
+                      subtest={q.subtest}
+                      options={q.options}
+                      selectedKey={q.selectedKey}
+                      bestKey={bestKey}
+                      answerKey={q.answerKey}
+                      explanation={q.explanation}
+                    />
                     <RichExplanationCard
                       subtest={q.subtest}
                       orderNumber={q.order_number}

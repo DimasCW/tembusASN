@@ -9,6 +9,7 @@ import {
   Lock,
   ShieldCheck,
   SunMoon,
+  Zap,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -150,9 +151,25 @@ export default async function TryoutIntroPage({ params }: TryoutIntroPageProps) 
               <Keyboard className="h-4 w-4 shrink-0 text-[#9A9AA6]" />
               <span>
                 Pintasan keyboard laptop: tekan <code>A–E</code> pilih jawaban, <code>←/→</code>{" "}
-                pindah soal, <code>R</code> tandai ragu-ragu.
+                pindah soal, <code>R</code> tandai ragu-ragu. Tersedia pula{" "}
+                <strong>Preset Urutan Subtes</strong> (TKP Dulu / TIU Dulu) &amp;{" "}
+                <strong>Kertas Buram Digital</strong> di ruang ujian.
               </span>
             </div>
+          </div>
+
+          {/* Brain Warm-Up 60s Shortcut */}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/25 bg-amber-500/[0.07] px-4 py-3 text-xs">
+            <span className="inline-flex items-center gap-2 text-amber-100">
+              <Zap className="h-4 w-4 shrink-0 text-amber-300" />
+              Otak masih kaku? Coba <strong>Pemanasan Otak 60 Detik</strong> dulu sebelum mulai!
+            </span>
+            <Link
+              href="/dashboard/tiu-gym"
+              className="font-bold text-amber-300 hover:underline"
+            >
+              Buka Warm-Up 60 dtk →
+            </Link>
           </div>
 
           <div className="mt-8 flex flex-col gap-3 border-t border-white/[0.08] pt-6 sm:flex-row sm:items-center sm:justify-between">

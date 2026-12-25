@@ -4,11 +4,13 @@ import {
   Bookmark,
   BookOpen,
   BookX,
+  Calculator,
   CalendarCheck2,
   CalendarRange,
   CheckCircle2,
   Clock,
   Crown,
+  Grid3x3,
   Layers,
   MessageCircle,
   ShieldCheck,
@@ -21,6 +23,7 @@ import { getUserLearningState } from "@/lib/learning/learning-store";
 import { PackageBrowser } from "@/components/dashboard/package-browser";
 import { DailyGoalRadarPanel } from "@/components/learning/daily-goal-radar-panel";
 import { DailyChallengeCard } from "@/components/learning/daily-challenge-card";
+import { TargetAgencyCard } from "@/components/learning/target-agency-card";
 
 export default async function DashboardOverviewPage() {
   const ctx = await getDashboardContext("/dashboard");
@@ -106,6 +109,9 @@ export default async function DashboardOverviewPage() {
           );
         })}
       </div>
+
+      {/* Target Instansi Impian (Personal Goal Tracker) */}
+      <TargetAgencyCard currentScore={ctx.bestScore} scoreLabel="Skor Terbaikmu" />
 
       {/* Target Harian 10 Soal + Streak Belajar + SVG Radar Kompetensi 5 Sumbu */}
       <DailyGoalRadarPanel
@@ -225,8 +231,30 @@ export default async function DashboardOverviewPage() {
           </a>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
+            {
+              href: "/dashboard/tiu-gym",
+              title: "Gym Hitung Cepat TIU & Warm-Up",
+              desc: "Soal pecahan, deret & perbandingan angka baru tanpa batas + pemanasan otak 60 detik sebelum ujian.",
+              badge: "Gratis ∞",
+              isFreeFriendly: true,
+              icon: Calculator,
+              accent: "text-[#00D2FF]",
+              border: "border-[#00D2FF]/25 hover:border-[#00D2FF]/50",
+              cta: "Buka Gym TIU",
+            },
+            {
+              href: "/dashboard/heatmap",
+              title: "Peta Kisi-Kisi BKN (Heatmap)",
+              desc: "Lihat 18 topik resmi BKN dengan warna Hijau/Kuning/Merah, lalu klik kotak merah untuk langsung Drilling.",
+              badge: "18 Topik",
+              isFreeFriendly: true,
+              icon: Grid3x3,
+              accent: "text-purple-300",
+              border: "border-purple-500/25 hover:border-purple-400/50",
+              cta: "Lihat Peta Materi",
+            },
             {
               href: "/dashboard/mistakes",
               title: "Bank Salah Otomatis",

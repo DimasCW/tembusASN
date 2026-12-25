@@ -19,7 +19,9 @@ import {
   Zap,
   BookX,
   Bookmark,
+  Calculator,
   Gift,
+  Grid3x3,
   Layers,
   CalendarCheck2,
   MessageCircle,
@@ -71,6 +73,20 @@ export function SidebarShell({
   ];
 
   const juaraNav = [
+    {
+      label: "Gym Hitung TIU",
+      href: "/dashboard/tiu-gym",
+      icon: Calculator,
+      badge: "∞",
+      isProBadge: false,
+    },
+    {
+      label: "Peta Kisi-Kisi",
+      href: "/dashboard/heatmap",
+      icon: Grid3x3,
+      badge: "18",
+      isProBadge: false,
+    },
     {
       label: "Bank Salah",
       href: "/dashboard/mistakes",
