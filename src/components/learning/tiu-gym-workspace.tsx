@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Clock,
   Flame,
+  Lock,
   PenTool,
   Play,
   RotateCcw,
@@ -18,7 +19,8 @@ import {
 } from "lucide-react";
 import { ScratchpadModal } from "@/components/exam/scratchpad-modal";
 import { FocusAudioToggle } from "@/components/learning/focus-audio-toggle";
-import { recordDailyPracticeIncrement } from "@/lib/learning/notes-client";
+import { formatRupiah, siteConfig } from "@/lib/config";
+import { getTodayWibKey, recordDailyPracticeIncrement } from "@/lib/learning/notes-client";
 import {
   generateTiuQuestion,
   type GeneratedTiuQuestion,
@@ -35,8 +37,45 @@ const CATEGORIES: Array<{ id: TiuGymCategory; label: string }> = [
   { id: "aljabar", label: "Aljabar Kilat" },
 ];
 
-export function TiuGymWorkspace() {
+const FREE_DAILY_GYM_LIMIT = 10;
+const FREE_DAILY_WARMUP_LIMIT = 1;
+const GYM_QUOTA_KEY = "tembusasn_tiu_gym_quota_v1";
+
+interface GymDailyQuota {
+  dateWib: string;
+  gymUsed: number;
+  warmupUsed: number;
+}
+
+function loadGymQuota(): GymDailyQuota {
+  const today = getTodayWibKey();
+  const empty: GymDailyQuota = { dateWib: today, gymUsed: 0, warmupUsed: 0 };
+  if (typeof window === "undefined") return empty;
+  try {
+    const raw = window.localStorage.getItem(GYM_QUOTA_KEY);
+    if (!raw) return empty;
+    const parsed = JSON.parse(raw) as GymDailyQuota;
+    return parsed.dateWib === today ? parsed : empty;
+  } catch {
+    return empty;
+  }
+}
+
+function saveGymQuota(next: GymDailyQuota) {
+  try {
+    window.localStorage.setItem(GYM_QUOTA_KEY, JSON.stringify(next));
+  } catch {
+    // ignore
+  }
+}
+
+interface TiuGymWorkspaceProps {
+  isPremium: boolean;
+}
+
+export function TiuGymWorkspace({ isPremium }: TiuGymWorkspaceProps) {
   const [mode, setMode] = useState<"infinite" | "warmup60">("infinite");
+  const [quota, setQuota] = useState<GymDailyQuota>(() => loadGymQuota());
   const [category, setCategory] = useState<TiuGymCategory>("ALL");
   const [question, setQuestion] = useState<GeneratedTiuQuestion>(() =>
     generateTiuQuestion("ALL")
@@ -93,10 +132,22 @@ export function TiuGymWorkspace() {
     [category]
   );
 
+  const gymQuotaReached = !isPremium && quota.gymUsed >= FREE_DAILY_GYM_LIMIT;
+  const warmupQuotaReached = !isPremium && quota.warmupUsed >= FREE_DAILY_WARMUP_LIMIT;
+
   function handleSelectInfinite(key: OptionKey) {
-    if (picked !== null) return;
+    if (picked !== null || gymQuotaReached) return;
     setPicked(key);
     setSolvedCount((c) => c + 1);
+    if (!isPremium) {
+      const nextQ: GymDailyQuota = {
+        dateWib: getTodayWibKey(),
+        gymUsed: quota.gymUsed + 1,
+        warmupUsed: quota.warmupUsed,
+      };
+      setQuota(nextQ);
+      saveGymQuota(nextQ);
+    }
     recordDailyPracticeIncrement(1);
     window.dispatchEvent(new Event("tembusasn-daily-progress-updated"));
     if (key === question.correctKey) {
@@ -112,6 +163,16 @@ export function TiuGymWorkspace() {
   }
 
   function startWarmup60() {
+    if (warmupQuotaReached) return;
+    if (!isPremium) {
+      const nextQ: GymDailyQuota = {
+        dateWib: getTodayWibKey(),
+        gymUsed: quota.gymUsed,
+        warmupUsed: quota.warmupUsed + 1,
+      };
+      setQuota(nextQ);
+      saveGymQuota(nextQ);
+    }
     setBlitzLeft(60);
     setBlitzCorrect(0);
     setBlitzTotal(0);
@@ -237,10 +298,41 @@ export function TiuGymWorkspace() {
               <span className="rounded-lg border border-white/[0.09] bg-[#0B0B0E] px-2.5 py-1 font-mono text-[#D4D4E0]">
                 Benar {correctCount}/{solvedCount}
               </span>
+              {!isPremium && (
+                <span className="rounded-lg border border-amber-400/35 bg-amber-500/12 px-2.5 py-1 font-mono text-[11px] font-bold text-amber-200">
+                  Kuota Gratis: {Math.max(0, FREE_DAILY_GYM_LIMIT - quota.gymUsed)}/{FREE_DAILY_GYM_LIMIT} hari ini
+                </span>
+              )}
             </div>
           </div>
 
-          {/* Question Card */}
+          {/* Question Card OR Free Quota Paywall */}
+          {gymQuotaReached && picked === null ? (
+            <div className="rounded-3xl border border-[#00D2FF]/35 bg-[#121216] p-7 text-center sm:p-10">
+              <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[#00D2FF]/40 bg-[#00D2FF]/15 text-[#7DE2FF]">
+                <Lock className="h-5 w-5" />
+              </div>
+              <h2 className="mt-4 text-xl font-bold text-white">
+                Kuota Gratis 10 Soal Gym TIU Hari Ini Sudah Terpakai!
+              </h2>
+              <p className="mx-auto mt-2 max-w-lg text-xs leading-relaxed text-[#9A9AA8] sm:text-sm">
+                Aktifkan Akses Penuh mulai{" "}
+                <strong className="text-white">{formatRupiah(siteConfig.plans.yearly.price)}/tahun</strong>{" "}
+                untuk latihan hitung cepat &amp; deret <strong>TANPA BATAS</strong> setiap hari,
+                plus buka 3.300 pembahasan, 18 Peta Kisi-Kisi BKN, 48 Flashcard &amp; Roadmap 30
+                Hari!
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <Link
+                  href="/pricing"
+                  className="btn-glow inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-6 py-3 text-xs font-bold text-[#06090F]"
+                >
+                  Buka Gym TIU Tanpa Batas
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+          ) : (
           <div className="rounded-2xl border border-white/[0.09] bg-[#121216] p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-4">
               <span className="rounded-lg bg-purple-500/15 px-2.5 py-1 text-xs font-bold text-purple-200">
@@ -336,6 +428,7 @@ export function TiuGymWorkspace() {
               </div>
             )}
           </div>
+          )}
         </div>
       ) : (
         /* ================================================================= */
@@ -355,14 +448,30 @@ export function TiuGymWorkspace() {
                 mulai Tryout CAT — ampuh menghilangkan rasa kaget dan lambat di 15 menit pertama
                 ujian!
               </p>
-              <button
-                type="button"
-                onClick={startWarmup60}
-                className="btn-glow mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-[#00D2FF] px-6 py-3 text-sm font-bold text-[#06090F]"
-              >
-                <Play className="h-4 w-4" />
-                Mulai Pemanasan 60 Detik!
-              </button>
+              {warmupQuotaReached ? (
+                <div className="mt-6 space-y-3">
+                  <p className="text-xs font-semibold text-amber-200">
+                    Kuota gratis 1× Warm-Up 60 Detik hari ini sudah terpakai.
+                  </p>
+                  <Link
+                    href="/pricing"
+                    className="btn-glow inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-6 py-3 text-xs font-bold text-[#06090F]"
+                  >
+                    <Lock className="h-3.5 w-3.5" />
+                    Aktifkan Akses Penuh untuk Warm-Up Tanpa Batas
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={startWarmup60}
+                  className="btn-glow mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-[#00D2FF] px-6 py-3 text-sm font-bold text-[#06090F]"
+                >
+                  <Play className="h-4 w-4" />
+                  Mulai Pemanasan 60 Detik!
+                </button>
+              )}
             </div>
           )}
 
@@ -443,14 +552,24 @@ export function TiuGymWorkspace() {
                 </div>
               </div>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={startWarmup60}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.14] bg-white/[0.05] px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/[0.1]"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Ulangi 60 Detik
-                </button>
+                {warmupQuotaReached ? (
+                  <Link
+                    href="/pricing"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-500/25"
+                  >
+                    <Lock className="h-3.5 w-3.5" />
+                    Upgrade untuk Ulangi Tanpa Batas
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={startWarmup60}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.14] bg-white/[0.05] px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/[0.1]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Ulangi 60 Detik
+                  </button>
+                )}
                 <Link
                   href="/dashboard/packages"
                   className="btn-glow inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-5 py-2.5 text-xs font-bold text-[#06090F]"

@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Grid3x3, Sparkles, Zap } from "lucide-react";
+import { ArrowRight, Grid3x3, Lock, Sparkles, Zap } from "lucide-react";
+import { formatRupiah, siteConfig } from "@/lib/config";
 import type { TopicHeatmapTile, UserHeatmapSummary } from "@/lib/learning/heatmap-store";
 import type { SubtestType } from "@/lib/types/database";
 
 interface HeatmapWorkspaceProps {
   summary: UserHeatmapSummary;
+  isPremium: boolean;
 }
 
 const SUBTEST_META: Record<SubtestType, { title: string; subtitle: string; badge: string }> = {
@@ -60,7 +62,7 @@ function tileColors(status: TopicHeatmapTile["status"]) {
   }
 }
 
-export function HeatmapWorkspace({ summary }: HeatmapWorkspaceProps) {
+export function HeatmapWorkspace({ summary, isPremium }: HeatmapWorkspaceProps) {
   const weakestTile =
     [...summary.tiles]
       .filter((t) => t.accuracyPct !== null)
@@ -84,7 +86,7 @@ export function HeatmapWorkspace({ summary }: HeatmapWorkspaceProps) {
           </p>
         </div>
 
-        {weakestTile && (
+        {weakestTile && isPremium && (
           <Link
             href={`/dashboard/drilling?subtest=${weakestTile.subtest}&topic=${encodeURIComponent(
               weakestTile.topicId
@@ -97,6 +99,27 @@ export function HeatmapWorkspace({ summary }: HeatmapWorkspaceProps) {
           </Link>
         )}
       </div>
+
+      {!isPremium && (
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#00D2FF]/35 bg-gradient-to-r from-[#111927] to-[#161326] p-4 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-2.5 text-xs">
+            <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#00D2FF]" />
+            <p className="leading-relaxed text-[#D4E2F2]">
+              <strong className="text-white">Mode Preview Peta Kisi-Kisi:</strong> 3 topik contoh
+              (1 TWK, 1 TIU, 1 TKP) terbuka gratis. Aktifkan Akses Penuh mulai{" "}
+              <strong className="text-white">{formatRupiah(siteConfig.plans.yearly.price)}/tahun</strong>{" "}
+              untuk membuka peta akurasi lengkap seluruh 18 topik resmi BKN!
+            </p>
+          </div>
+          <Link
+            href="/pricing"
+            className="btn-glow inline-flex shrink-0 items-center gap-1.5 self-start rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-4 py-2 text-xs font-bold text-[#06090F] sm:self-center"
+          >
+            Buka 18 Topik
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      )}
 
       {/* Summary KPI Strip */}
       <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
@@ -172,8 +195,37 @@ export function HeatmapWorkspace({ summary }: HeatmapWorkspaceProps) {
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {subTiles.map((tile) => {
+              {subTiles.map((tile, tileIdx) => {
+                const unlocked = isPremium || tileIdx === 0;
                 const c = tileColors(tile.status);
+                if (!unlocked) {
+                  return (
+                    <Link
+                      key={`${tile.subtest}-${tile.topicId}`}
+                      href="/pricing"
+                      className="group flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#121216] p-4 transition-all hover:border-[#00D2FF]/40"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-bold text-white">{tile.label}</span>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-200">
+                            <Lock className="h-2.5 w-2.5" />
+                            PRO
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[11px] leading-relaxed text-[#8C8C9A]">
+                          {tile.description}
+                        </p>
+                      </div>
+                      <div className="mt-3.5 flex items-center justify-between border-t border-white/[0.06] pt-2.5 text-[11px]">
+                        <span className="text-[#787886]">Akurasi &amp; status terkunci</span>
+                        <span className="font-semibold text-[#7DE2FF] group-hover:underline">
+                          Buka PRO →
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                }
                 return (
                   <Link
                     key={`${tile.subtest}-${tile.topicId}`}

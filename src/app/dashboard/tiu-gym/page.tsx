@@ -4,6 +4,7 @@ import { TiuGymWorkspace } from "@/components/learning/tiu-gym-workspace";
 export const dynamic = "force-dynamic";
 
 export default async function DashboardTiuGymPage() {
-  await getDashboardContext("/dashboard/tiu-gym");
-  return <TiuGymWorkspace />;
+  const ctx = await getDashboardContext("/dashboard/tiu-gym");
+  const isPaid = ctx.isPremium || ctx.userRole === "admin";
+  return <TiuGymWorkspace isPremium={isPaid} />;
 }
