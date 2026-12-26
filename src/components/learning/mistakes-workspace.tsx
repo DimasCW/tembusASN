@@ -424,7 +424,7 @@ export function MistakesWorkspace({
             href="/pricing"
             className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-xl border border-[#00D2FF]/45 bg-[#00D2FF]/15 px-3.5 py-2 text-xs font-bold text-[#7DE2FF] hover:bg-[#00D2FF]/25 sm:self-center"
           >
-            Buka Semua 30 Paket
+            Buka 63 Paket &amp; VIP
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>

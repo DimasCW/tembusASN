@@ -250,7 +250,7 @@ export function HeroSection() {
           >
             <span className="flex h-2 w-2 rounded-full bg-[#00D2FF] shadow-[0_0_10px_#00D2FF]" />
             <span>
-              30 Paket SKD Super HOTS (3.300 Soal) · Drilling · Bank Salah · 48 Flashcard · Roadmap 30 Hari — Semua Gratis Dicoba!
+              63 Paket SKD Super HOTS (30 Gratis + 33 Eksklusif VIP 674/2026) · Drilling · Bank Salah · 48 Flashcard — Gratis Dicoba!
             </span>
           </motion.div>
 

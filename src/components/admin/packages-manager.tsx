@@ -378,15 +378,15 @@ export function PackagesManager({ initialPackages }: PackagesManagerProps) {
                         className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
                           pkg.is_free
                             ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
-                            : "border-white/[0.12] bg-white/[0.04] text-[#C8C8D4]"
+                            : "border-amber-400/35 bg-amber-500/15 text-amber-200"
                         }`}
                       >
-                        {pkg.is_free ? "Gratis" : "Lanjutan"}
+                        {pkg.is_free ? "Gratis" : "VIP Berlangganan"}
                       </button>
                     </td>
 
                     <td className="px-4 py-4 font-mono font-semibold text-white">
-                      {pkg.questions.length} soal
+                      {pkg.total_questions || pkg.questions.length} soal
                     </td>
 
                     <td className="px-4 py-4">

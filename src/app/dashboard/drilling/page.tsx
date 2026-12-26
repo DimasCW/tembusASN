@@ -29,7 +29,7 @@ export default async function DashboardDrillingPage({ searchParams }: DrillingPa
   return (
     <DrillingWorkspace
       isPremium={ctx.isPremium || ctx.userRole === "admin"}
-      totalBankQuestions={totalBankQuestions || 3300}
+      totalBankQuestions={totalBankQuestions || 6930}
       initialSubtest={initialSubtest}
       initialTopic={initialTopic}
       initialCount={initialCount}

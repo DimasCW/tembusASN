@@ -24,7 +24,7 @@ const instrumentSerif = Instrument_Serif({
 const seoTitle =
   "TembusASN (Tembus ASN) — Try Out CPNS Gratis & Simulasi CAT SKD BKN 2026–2027";
 const seoDescription =
-  "Tembus ASN (TembusASN): platform Try Out CPNS gratis online berstandar CAT SKD BKN 2026–2027. Gratis kerjakan 30 paket (3.300 soal TWK, TIU Figural bergambar, TKP skala 1–5), Mode Drilling, Bank Salah, 48 Flashcard & Roadmap 30 Hari.";
+  "Tembus ASN (TembusASN): platform Try Out CPNS gratis online berstandar CAT SKD BKN 2026–2027 (KepmenPANRB 674/2026). Gratis kerjakan 30 paket (3.300 soal) + 33 paket Eksklusif VIP Ultra HOTS (total 6.930 soal), Mode Drilling, Bank Salah, 48 Flashcard & Roadmap 30 Hari.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),

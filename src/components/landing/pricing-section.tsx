@@ -22,12 +22,12 @@ const pricingCards = [
     ctaLabel: "Mulai Akun Gratis",
     highlighted: false,
     features: [
-      { label: "Gratis kerjakan seluruh 30 Paket Tryout (3.300 soal CPNS 2026 & 2027)", included: true },
+      { label: "Gratis kerjakan 30 Paket Tryout Reguler (3.300 soal CPNS 2026 & 2027)", included: true },
       { label: "Bonus Kunci & Pembahasan Penuh + Drilling + Bank Salah di Paket HOTS #01 (2026 & 2027)", included: true },
       { label: "Resep Belajar 1-Klik, Radar Waktu, Zona Aman 3× Formasi & Kartu Skor 9:16", included: true },
       { label: "48 Flashcard & Cheat Sheet, Catatan H-3, & Roadmap 30 Hari penuh", included: true },
       {
-        label: "Kunci jawaban, Cara Jawab Cepat & pembahasan penuh 28 Paket Lanjutan (Paket #02–#20)",
+        label: "33 Paket Eksklusif VIP Ultra HOTS (674/2026) & pembahasan penuh seluruh 63 Paket (6.930 Soal)",
         included: false,
       },
     ],
@@ -41,8 +41,8 @@ const pricingCards = [
     ctaLabel: "Pilih Paket 1 Tahun",
     highlighted: false,
     features: [
-      { label: "Buka penuh 30 Paket Tryout 2026 & 2027 (3.300 Soal + 1.100+ Diagram)", included: true },
-      { label: "Mode Drilling Instan 18 Topik + Cara Jawab Cepat & Bedah TKP 5→1", included: true },
+      { label: "Buka penuh 63 Paket Tryout (6.930 Soal: 30 Reguler + 33 Eksklusif VIP 674/2026)", included: true },
+      { label: "Mode Drilling Instan 18 Topik + 930+ Diagram Visual, Cara Cepat & Bedah TKP 5→1", included: true },
       { label: "Bank Salah Otomatis (Spaced Repetition 2× Tuntas) & Resep Belajar 1-Klik", included: true },
       { label: "Radar Waktu Per Soal, 48 Flashcard & Cheat Sheet + Roadmap 30 Hari", included: true },
       { label: "Masa aktif penuh selama 365 hari (Transfer BRI / BNI)", included: true },
@@ -59,7 +59,7 @@ const pricingCards = [
     highlighted: true,
     features: [
       { label: "Fitur 100% sama dengan paket Premium 1 Tahun (Semua Fitur Juara)", included: true },
-      { label: "Buka 3.300 pembahasan, Mode Drilling, Bank Salah & Resep Belajar 1-Klik", included: true },
+      { label: "Buka 6.930 soal & pembahasan (termasuk 33 Paket Eksklusif VIP), Drilling & Bank Salah", included: true },
       { label: "Radar Waktu Per Soal, 48 Flashcard Cheat Sheet & Roadmap 30 Hari", included: true },
       { label: "Gratis seluruh update paket Tryout SKD & fitur belajar masa depan", included: true },
       { label: "Aktif selamanya — cukup bayar sekali (Transfer BRI / BNI)", included: true },
@@ -227,11 +227,12 @@ export function PricingSection({
             </span>
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#9A9AA6] sm:text-base">
-            30 Paket Super HOTS edisi 2026 &amp; 2027 (3.300 soal) + Mode Drilling — gratis coba
-            lengkap dengan pembahasan penuh di Paket HOTS #01 (2026 &amp; 2027). Upgrade ke{" "}
+            30 Paket Reguler (3.300 soal) gratis dikerjakan dengan pembahasan penuh di Paket HOTS
+            #01 (2026 &amp; 2027). Upgrade ke{" "}
             <strong className="text-white">Rp 15.000/tahun</strong> atau{" "}
             <strong className="text-white">Rp 35.000 selamanya</strong> (fitur 100% sama) untuk
-            membuka kunci jawaban, Cara Jawab Cepat &amp; pembahasan seluruh 30 paket!
+            membuka penuh <strong className="text-white">63 paket (6.930 soal)</strong> termasuk{" "}
+            <strong className="text-[#7DE2FF]">33 Paket Eksklusif VIP Ultra HOTS KepmenPANRB 674/2026</strong>!
           </p>
         </div>
 

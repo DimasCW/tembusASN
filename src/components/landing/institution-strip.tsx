@@ -32,9 +32,9 @@ const targetInstitutions = [
 ];
 
 const realStats = [
-  { value: "3.300", label: "Soal Super HOTS (30 Paket: 2026 & 2027)" },
-  { value: "180", label: "TIU Figural Opsi Gambar A–E" },
-  { value: "547", label: "Diagram Visual Pembahasan" },
+  { value: "6.930", label: "Soal Super & Ultra HOTS (63 Paket: 30 Gratis + 33 VIP)" },
+  { value: "378", label: "TIU Figural & Matriks 3×3 Opsi Gambar A–E" },
+  { value: "930+", label: "Diagram Visual Pembahasan" },
   { value: "154.052", label: "Formasi CPNS 2026–2027 (24 Instansi)" },
 ];
 

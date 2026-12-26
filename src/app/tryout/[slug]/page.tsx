@@ -69,14 +69,14 @@ export default async function TryoutIntroPage({ params }: TryoutIntroPageProps) 
                   ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
                   : pkg.is_free
                     ? "border-[#00D2FF]/35 bg-[#00D2FF]/12 text-[#7DE2FF]"
-                    : "border-[#8B5CF6]/35 bg-[#8B5CF6]/15 text-[#C4B5FD]"
+                    : "border-amber-400/40 bg-amber-500/15 text-amber-200"
               }`}
             >
               {freeExplain
                 ? "Gratis + Pembahasan Penuh"
                 : pkg.is_free
                   ? "Soal Gratis (Pembahasan Akses Penuh)"
-                  : "Paket Lanjutan"}
+                  : "Eksklusif VIP Berlangganan"}
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-[#00D2FF]/25 bg-[#00D2FF]/10 px-3 py-1 font-mono text-xs font-semibold text-[#7DE2FF]">
               <Calendar className="h-3 w-3" />

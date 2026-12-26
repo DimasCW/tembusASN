@@ -7,11 +7,11 @@ import { HelpCircle } from "lucide-react";
 const faqs = [
   {
     q: "Apa bedanya paket Rp 15.000/tahun dan Rp 35.000 selamanya?",
-    a: "Fiturnya 100% sama: membuka penuh 30 paket (3.300 soal: 10 paket CPNS 2026 + 20 paket CPNS 2027), Mode Drilling 18 topik, Bank Salah Otomatis (Spaced Repetition), Resep Belajar 1-Klik, Radar Waktu Per Soal, 48 Flashcard & Cheat Sheet 1 Halaman, serta Roadmap 30 Hari Tembus NIP. Bedanya hanya di masa berlaku: Rp 15.000 aktif 365 hari, sedangkan Rp 35.000 aktif selamanya tanpa perpanjangan.",
+    a: "Fiturnya 100% sama: membuka penuh 63 paket (6.930 soal: 30 paket Reguler 2026 & 2027 + 33 paket Eksklusif VIP Ultra HOTS selaras KepmenPANRB 674/2026), Mode Drilling 18 topik, Bank Salah Otomatis (Spaced Repetition), Resep Belajar 1-Klik, Radar Waktu Per Soal, 48 Flashcard & Cheat Sheet 1 Halaman, serta Roadmap 30 Hari Tembus NIP. Bedanya hanya di masa berlaku: Rp 15.000 aktif 365 hari, sedangkan Rp 35.000 aktif selamanya tanpa perpanjangan.",
   },
   {
     q: "Apa saja yang didapat di akun Gratis (Rp 0)?",
-    a: "Akun gratis langsung bisa mengerjakan SEMUA 30 Paket Tryout (3.300 soal CPNS 2026 & 2027) secara gratis serta memakai seluruh fitur TembusASN: Resep Belajar 1-Klik, Radar Waktu, 48 Flashcard & Cheat Sheet, Catatan H-3, Roadmap 30 Hari, Ranking Nasional, dan Kartu Skor 9:16 — plus BONUS Kunci Jawaban, Pembahasan Penuh, Mode Drilling, dan Bank Salah di Paket HOTS #01 (2026 & 2027). Upgrade Premium membuka kunci & pembahasan seluruh 3.300 soal di semua 30 paket.",
+    a: "Akun gratis langsung bisa mengerjakan 30 Paket Tryout Reguler (3.300 soal CPNS 2026 & 2027) secara gratis serta memakai seluruh fitur TembusASN: Resep Belajar 1-Klik, Radar Waktu, 48 Flashcard & Cheat Sheet, Catatan H-3, Roadmap 30 Hari, Ranking Nasional, dan Kartu Skor 9:16 — plus BONUS Kunci Jawaban, Pembahasan Penuh, Mode Drilling, dan Bank Salah di Paket HOTS #01 (2026 & 2027). Upgrade Premium membuka kunci & pembahasan seluruh 30 paket tersebut PLUS akses penuh 33 Paket Eksklusif VIP Ultra HOTS KepmenPANRB 674/2026 (total 63 paket / 6.930 soal).",
   },
   {
     q: "Kalau saya beli paket 1 Tahun dulu, bisakah nanti upgrade ke Selamanya?",

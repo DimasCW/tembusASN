@@ -83,7 +83,7 @@ export default function OpenGraphImage() {
             Try Out CPNS Gratis &amp; Simulasi CAT SKD BKN Super HOTS
           </div>
           <div style={{ fontSize: 26, color: "#B8C4D8", lineHeight: 1.4 }}>
-            30 Paket (3.300 Soal TWK, TIU Figural Bergambar &amp; TKP) • Mode Drilling • Bank Salah
+            63 Paket (6.930 Soal: 30 Gratis + 33 Eksklusif VIP 674/2026) • Mode Drilling • Bank Salah
             • 48 Flashcard • Roadmap 30 Hari
           </div>
         </div>
@@ -100,7 +100,7 @@ export default function OpenGraphImage() {
         >
           <div style={{ display: "flex", gap: 28, fontSize: 21, color: "#CBD5E1" }}>
             <span>✓ 110 Soal • 100 Menit</span>
-            <span>✓ 180 Figural Visual A–E</span>
+            <span>✓ 378 Figural Visual A–E</span>
             <span>✓ Passing Grade Otomatis</span>
           </div>
           <div style={{ fontSize: 22, fontWeight: 700, color: "#7DE2FF" }}>

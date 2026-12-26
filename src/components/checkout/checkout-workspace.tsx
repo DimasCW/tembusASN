@@ -129,8 +129,8 @@ export function CheckoutWorkspace({
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-[#9A9AA6]">
           Invoice <span className="font-mono text-white">{orderId}</span> sebesar{" "}
-          <strong className="text-white">{formatRupiah(amount)}</strong> telah lunas. Seluruh 30
-          paket Tryout SKD (3.300 soal), Bank Salah Otomatis, 48 Flashcard Sakti, Radar Waktu, dan
+          <strong className="text-white">{formatRupiah(amount)}</strong> telah lunas. Seluruh 63
+          paket Tryout SKD (6.930 soal, termasuk 33 Paket Eksklusif VIP Ultra HOTS), Bank Salah Otomatis, 48 Flashcard Sakti, Radar Waktu, dan
           Roadmap 30 Hari kini terbuka penuh untuk akun{" "}
           <strong className="text-white">{userEmail}</strong>.
         </p>
@@ -147,7 +147,7 @@ export function CheckoutWorkspace({
             href="/dashboard/packages"
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.04] px-5 py-3 text-sm font-medium text-white hover:bg-white/[0.08]"
           >
-            Buka 30 Paket Tryout
+            Buka 63 Paket Tryout &amp; VIP
           </Link>
         </div>
 

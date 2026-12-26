@@ -319,7 +319,7 @@ export function TiuGymWorkspace({ isPremium }: TiuGymWorkspaceProps) {
                 Aktifkan Akses Penuh mulai{" "}
                 <strong className="text-white">{formatRupiah(siteConfig.plans.yearly.price)}/tahun</strong>{" "}
                 untuk latihan hitung cepat &amp; deret <strong>TANPA BATAS</strong> setiap hari,
-                plus buka 3.300 pembahasan, 18 Peta Kisi-Kisi BKN, 48 Flashcard &amp; Roadmap 30
+                plus buka 6.930 soal &amp; pembahasan (63 paket termasuk 33 Eksklusif VIP), 18 Peta Kisi-Kisi BKN, 48 Flashcard &amp; Roadmap 30
                 Hari!
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">

@@ -670,7 +670,7 @@ export function DrillingWorkspace({
                   <strong className="text-white">{formatRupiah(siteConfig.plans.yearly.price)}</strong>{" "}
                   untuk melatih seluruh{" "}
                   <strong className="text-white">{totalBankQuestions.toLocaleString("id-ID")} soal</strong>{" "}
-                  (30 paket) beserta kunci &amp; cara jawab cepat!
+                  (63 paket termasuk 33 Paket Eksklusif VIP) beserta kunci &amp; cara jawab cepat!
                 </p>
                 <Link
                   href="/pricing"

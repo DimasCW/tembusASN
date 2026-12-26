@@ -723,10 +723,10 @@ export const BELAJAR_ARTICLES: BelajarArticle[] = [
   // 7. TRY OUT CPNS GRATIS ONLINE (HIGH-INTENT SEO)
   {
     slug: "tryout-cpns-gratis-online-cat-bkn",
-    title: "Try Out CPNS Gratis Online (CAT SKD BKN 2026–2027): 30 Paket & Pembahasan",
+    title: "Try Out CPNS Gratis Online (CAT SKD BKN 2026–2027): 30 Paket Gratis + 33 VIP",
     shortTitle: "Try Out CPNS Gratis Online CAT BKN",
     description:
-      "Cara ikut Try Out CPNS gratis online berstandar CAT BKN di TembusASN (Tembus ASN): 30 paket (3.300 soal TWK, TIU Figural, TKP), timer 100 menit, Passing Grade otomatis, Mode Drilling & Bank Salah.",
+      "Cara ikut Try Out CPNS gratis online berstandar CAT BKN (KepmenPANRB 674/2026) di TembusASN: 30 paket gratis (3.300 soal) + 33 paket Eksklusif VIP Ultra HOTS (total 6.930 soal), timer 100 menit, Passing Grade otomatis, Mode Drilling & Bank Salah.",
     category: "Strategi",
     readMinutes: 5,
     publishedAt: "2026-12-25",
@@ -749,7 +749,7 @@ export const BELAJAR_ARTICLES: BelajarArticle[] = [
         heading: "Kenapa Latihan Try Out CAT BKN Wajib Sejak Dini?",
         paragraphs: [
           "Banyak peserta CPNS gagal bukan karena tidak paham materi, melainkan belum terbiasa menjawab 110 soal TWK, TIU, dan TKP dalam tekanan waktu 100 menit. Simulasi Try Out CPNS online membantu melatih stamina fokus, manajemen 54 detik per soal, dan ketenangan menghadapi soal pengecoh.",
-          "Di TembusASN (Tembus ASN), seluruh 30 paket Try Out SKD Super HOTS lintas edisi 2026 dan 2027 (3.300 soal) bisa langsung dikerjakan gratis melalui browser HP maupun laptop tanpa perlu instal aplikasi.",
+          "Di TembusASN (Tembus ASN), 30 paket Try Out SKD Super HOTS lintas edisi 2026 dan 2027 (3.300 soal) bisa langsung dikerjakan gratis melalui browser HP maupun laptop tanpa perlu instal aplikasi — plus tersedia 33 paket Eksklusif VIP Ultra HOTS terbaru selaras KepmenPANRB 674/2026 (total 63 paket / 6.930 soal).",
         ],
         bullets: [
           "Komposisi standar resmi BKN: 30 TWK (PG 65), 35 TIU termasuk 6 soal Figural visual A–E (PG 80), dan 45 TKP skala 1–5 (PG 166).",
@@ -807,7 +807,7 @@ export const BELAJAR_ARTICLES: BelajarArticle[] = [
       {
         question: "Apakah Try Out CPNS di TembusASN benar-benar bisa dikerjakan gratis?",
         answer:
-          "Ya, semua 30 paket Try Out SKD (3.300 soal) bisa dikerjakan gratis, termasuk fitur Mode Drilling, Bank Salah, 48 Flashcard, dan Roadmap 30 Hari. Pembahasan penuh gratis tersedia di Paket HOTS #01 (2026 & 2027).",
+          "Ya, 30 paket Try Out SKD Reguler (3.300 soal) bisa dikerjakan gratis, termasuk fitur Mode Drilling, Bank Salah, 48 Flashcard, dan Roadmap 30 Hari, serta pembahasan penuh gratis di Paket HOTS #01 (2026 & 2027). Selain itu tersedia 33 Paket Eksklusif VIP Ultra HOTS terbaru KepmenPANRB 674/2026 khusus pelanggan Akses Penuh.",
       },
     ],
     drillHref: "/dashboard/packages",

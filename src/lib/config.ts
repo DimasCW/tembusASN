@@ -26,7 +26,7 @@ export const siteConfig = {
       periodLabel: "Selamanya",
       durationDays: null,
       description:
-        "Gratis kerjakan seluruh 30 Paket Tryout & pakai semua fitur belajar (CAT SKD, Drilling, Bank Salah, 48 Flashcard, Roadmap 30 Hari) dengan pembahasan gratis di Paket HOTS #01 (2026 & 2027).",
+        "Gratis kerjakan 30 Paket Tryout (3.300 soal) & pakai semua fitur belajar (CAT SKD, Drilling, Bank Salah, 48 Flashcard, Roadmap 30 Hari) dengan pembahasan gratis di Paket HOTS #01 (2026 & 2027).",
     },
     yearly: {
       id: "yearly" as const,
@@ -35,7 +35,7 @@ export const siteConfig = {
       periodLabel: "/ tahun",
       durationDays: 365,
       description:
-        "Buka kunci jawaban, cara jawab cepat & pembahasan lengkap seluruh 30 paket (3.300 soal: CPNS 2026 & 2027) + Drilling Instan selama 1 tahun.",
+        "Buka penuh 63 paket (6.930 soal: 30 paket Reguler + 33 paket Eksklusif VIP Ultra HOTS KepmenPANRB 674/2026), kunci jawaban, cara jawab cepat & Drilling Instan selama 1 tahun.",
     },
     lifetime: {
       id: "lifetime" as const,

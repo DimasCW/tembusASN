@@ -31,9 +31,10 @@ export function FinalCtaAndFooter() {
                 kamu sebenarnya
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-[#A4A4B4] sm:text-base">
-                Kerjakan seluruh 30 Paket SKD Super HOTS (3.300 soal) + akses penuh Mode Drilling,
-                Bank Salah Otomatis, 48 Flashcard Sakti, Roadmap 30 Hari, Radar Waktu &amp;
-                pembahasan penuh gratis di Paket Super HOTS #01 (2026 &amp; 2027).
+                Kerjakan 30 Paket SKD Super HOTS Gratis (3.300 soal) + akses Mode Drilling, Bank
+                Salah Otomatis, 48 Flashcard Sakti, Roadmap 30 Hari, Radar Waktu &amp; pembahasan
+                penuh gratis di Paket HOTS #01 — plus 33 Paket Eksklusif VIP Ultra HOTS bagi akun
+                berlangganan.
               </p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link
@@ -56,7 +57,7 @@ export function FinalCtaAndFooter() {
               <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-[#848494]">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                  30 Paket Gratis Dikerjakan (3.300 Soal)
+                  63 Paket (30 Gratis + 33 Eksklusif VIP)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#00D2FF]" />

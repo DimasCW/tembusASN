@@ -6,7 +6,7 @@ import { ChevronDown, HelpCircle } from "lucide-react";
 const faqs = [
   {
     q: "Apa saja yang bisa dicoba gratis di TembusASN?",
-    a: "Kamu bisa langsung mengerjakan SEMUA 30 Paket Tryout (3.300 soal CPNS 2026 & 2027) secara gratis serta memakai seluruh program belajar: Mode Drilling 18 Topik, Bank Salah Otomatis (Spaced Repetition), 48 Flashcard & Cheat Sheet, Catatan H-3, Roadmap 30 Hari, Tantangan HOTS Harian, Radar Waktu, Resep 1-Klik, Kartu Skor 9:16, hingga Pusat Belajar tanpa login — plus BONUS Kunci Jawaban & Pembahasan Penuh di Paket HOTS #01 (2026 & 2027)!",
+    a: "Kamu bisa langsung mengerjakan 30 Paket Tryout Reguler (3.300 soal CPNS 2026 & 2027) secara gratis serta memakai seluruh program belajar: Mode Drilling 18 Topik, Bank Salah Otomatis (Spaced Repetition), 48 Flashcard & Cheat Sheet, Catatan H-3, Roadmap 30 Hari, Tantangan HOTS Harian, Radar Waktu, Resep 1-Klik, Kartu Skor 9:16, hingga Pusat Belajar tanpa login — plus BONUS Kunci Jawaban & Pembahasan Penuh di Paket HOTS #01 (2026 & 2027)! Selain itu, pelanggan Premium juga mendapat akses penuh 33 Paket Eksklusif VIP Ultra HOTS KepmenPANRB 674/2026 (total 63 paket / 6.930 soal).",
   },
   {
     q: "Apa bedanya Mode Drilling, Bank Salah, Flashcard, dan Roadmap 30 Hari?",
@@ -22,7 +22,7 @@ const faqs = [
   },
   {
     q: "Apakah soal Figural dan tampilan ujiannya nyaman dibuka dari HP?",
-    a: "Sangat nyaman. Seluruh 180 soal TIU Figural dirancang dengan gambar vektor tajam yang responsif di layar HP maupun laptop, lengkap dengan pilihan jawaban bergambar A–E, tombol Perbesar (zoom), Scratchpad coretan digital, coret opsi, serta pilihan Mode Gelap dan Mode Terang di seluruh website.",
+    a: "Sangat nyaman. Seluruh 378 soal TIU Figural & Matriks 3×3 dirancang dengan gambar vektor tajam yang responsif di layar HP maupun laptop, lengkap dengan pilihan jawaban bergambar A–E, tombol Perbesar (zoom), Scratchpad coretan digital, coret opsi, serta pilihan Mode Gelap dan Mode Terang di seluruh website.",
   },
   {
     q: "Bagaimana cara kerja Program Referral & Bagi Hasil TembusASN?",

@@ -190,7 +190,9 @@ export async function listAllManagedPackages(options?: {
     const supabase = createServiceRoleClient();
     let query = supabase
       .from("tryout_packages")
-      .select("*, questions(*)")
+      .select(
+        "id, slug, title, description, edition_year, category, is_free, is_published, duration_minutes, total_questions, pg_twk, pg_tiu, pg_tkp, r2_bundle_url, bundle_version, created_at"
+      )
       .order("edition_year", { ascending: false })
       .order("slug", { ascending: true });
 
@@ -204,32 +206,25 @@ export async function listAllManagedPackages(options?: {
     }
 
     return (data ?? [])
-      .map((row) => {
-        const qs = Array.isArray(row.questions)
-          ? ([...row.questions] as FullQuestion[]).sort(
-              (a, b) => a.order_number - b.order_number
-            )
-          : [];
-        return {
-          id: row.id,
-          slug: row.slug,
-          title: row.title,
-          description: row.description ?? "Paket Tryout SKD CPNS.",
-          edition_year: row.edition_year ?? 2026,
-          category: row.category ?? "SKD Reguler",
-          is_free: row.is_free,
-          is_published: row.is_published,
-          duration_minutes: row.duration_minutes,
-          total_questions: qs.length || row.total_questions,
-          pg_twk: row.pg_twk,
-          pg_tiu: row.pg_tiu,
-          pg_tkp: row.pg_tkp,
-          r2_bundle_url: row.r2_bundle_url,
-          bundle_version: row.bundle_version ?? 1,
-          created_at: row.created_at,
-          questions: qs,
-        };
-      })
+      .map((row) => ({
+        id: row.id,
+        slug: row.slug,
+        title: row.title,
+        description: row.description ?? "Paket Tryout SKD CPNS.",
+        edition_year: row.edition_year ?? 2026,
+        category: row.category ?? "SKD Reguler",
+        is_free: row.is_free,
+        is_published: row.is_published,
+        duration_minutes: row.duration_minutes,
+        total_questions: row.total_questions ?? 0,
+        pg_twk: row.pg_twk,
+        pg_tiu: row.pg_tiu,
+        pg_tkp: row.pg_tkp,
+        r2_bundle_url: row.r2_bundle_url,
+        bundle_version: row.bundle_version ?? 1,
+        created_at: row.created_at,
+        questions: [],
+      }))
       .sort(comparePackagesForDisplay);
   }
 
@@ -239,12 +234,74 @@ export async function listAllManagedPackages(options?: {
 }
 
 export async function getManagedPackageById(id: string): Promise<ManagedPackage | null> {
-  const all = await listAllManagedPackages();
+  if (hasServiceRole()) {
+    const supabase = createServiceRoleClient();
+    const { data: row, error } = await supabase
+      .from("tryout_packages")
+      .select("*, questions(*)")
+      .eq("id", id)
+      .maybeSingle();
+    if (error || !row) return null;
+    const qs = Array.isArray(row.questions)
+      ? ([...row.questions] as FullQuestion[]).sort((a, b) => a.order_number - b.order_number)
+      : [];
+    return {
+      id: row.id,
+      slug: row.slug,
+      title: row.title,
+      description: row.description ?? "Paket Tryout SKD CPNS.",
+      edition_year: row.edition_year ?? 2026,
+      category: row.category ?? "SKD Reguler",
+      is_free: row.is_free,
+      is_published: row.is_published,
+      duration_minutes: row.duration_minutes,
+      total_questions: qs.length || row.total_questions,
+      pg_twk: row.pg_twk,
+      pg_tiu: row.pg_tiu,
+      pg_tkp: row.pg_tkp,
+      r2_bundle_url: row.r2_bundle_url,
+      bundle_version: row.bundle_version ?? 1,
+      created_at: row.created_at,
+      questions: qs,
+    };
+  }
+  const all = await readLocalManagedPackages();
   return all.find((p) => p.id === id) ?? null;
 }
 
 export async function getManagedPackageBySlug(slug: string): Promise<ManagedPackage | null> {
-  const all = await listAllManagedPackages();
+  if (hasServiceRole()) {
+    const supabase = createServiceRoleClient();
+    const { data: row, error } = await supabase
+      .from("tryout_packages")
+      .select("*, questions(*)")
+      .eq("slug", slug)
+      .maybeSingle();
+    if (error || !row) return null;
+    const qs = Array.isArray(row.questions)
+      ? ([...row.questions] as FullQuestion[]).sort((a, b) => a.order_number - b.order_number)
+      : [];
+    return {
+      id: row.id,
+      slug: row.slug,
+      title: row.title,
+      description: row.description ?? "Paket Tryout SKD CPNS.",
+      edition_year: row.edition_year ?? 2026,
+      category: row.category ?? "SKD Reguler",
+      is_free: row.is_free,
+      is_published: row.is_published,
+      duration_minutes: row.duration_minutes,
+      total_questions: qs.length || row.total_questions,
+      pg_twk: row.pg_twk,
+      pg_tiu: row.pg_tiu,
+      pg_tkp: row.pg_tkp,
+      r2_bundle_url: row.r2_bundle_url,
+      bundle_version: row.bundle_version ?? 1,
+      created_at: row.created_at,
+      questions: qs,
+    };
+  }
+  const all = await readLocalManagedPackages();
   return all.find((p) => p.slug === slug) ?? null;
 }
 

@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { getAuthenticatedSession } from "@/lib/auth/session";
-import { getAttemptById, getQuestionsForPackageId } from "@/lib/exam/attempt-store";
+import { getAttemptById, getPackageBySlug, getQuestionsForPackageId } from "@/lib/exam/attempt-store";
 import { stripSensitiveQuestionFields } from "@/lib/exam/seed-packages";
 import { ExamWorkspace } from "@/components/exam/exam-workspace";
 
@@ -23,6 +23,12 @@ export default async function ExamPage({ params }: ExamPageProps) {
 
   if (attempt.status === "submitted") {
     redirect(`/result/${attempt.id}`);
+  }
+
+  // KEAMANAN: Pastikan paket Eksklusif VIP (is_free=false) tetap terkunci jika langganan tidak aktif
+  const pkgMeta = await getPackageBySlug(attempt.packageSlug);
+  if (pkgMeta && !pkgMeta.is_free && !session.isPremium && session.role !== "admin") {
+    redirect(`/tryout/${pkgMeta.slug}`);
   }
 
   const fullQuestions = await getQuestionsForPackageId(attempt.packageId);

@@ -21,7 +21,7 @@ const homepageFaqSchema = {
       name: "Apa saja yang bisa dicoba gratis di Try Out CPNS TembusASN (Tembus ASN)?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Di TembusASN (Tembus ASN), kamu bisa mengerjakan 30 paket Try Out CPNS gratis (3.300 soal TWK, TIU Figural, TKP untuk edisi 2026 & 2027), Mode Drilling 18 Topik, Bank Salah Otomatis, 48 Flashcard Sakti, Catatan H-3, Roadmap 30 Hari, Radar Waktu, serta bonus kunci & pembahasan penuh gratis di Paket HOTS #01 (2026 & 2027).",
+        text: "Di TembusASN (Tembus ASN), kamu bisa mengerjakan 30 paket Try Out CPNS gratis (3.300 soal TWK, TIU Figural, TKP untuk edisi 2026 & 2027), Mode Drilling 18 Topik, Bank Salah Otomatis, 48 Flashcard Sakti, Catatan H-3, Roadmap 30 Hari, Radar Waktu, serta bonus kunci & pembahasan penuh gratis di Paket HOTS #01 (2026 & 2027). Tersedia pula 33 paket Eksklusif VIP Ultra HOTS (total 63 paket / 6.930 soal selaras KepmenPANRB 674/2026) bagi akun berlangganan.",
       },
     },
     {

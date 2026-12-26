@@ -119,8 +119,8 @@ export function ResultReviewSection({
             Kunci jawaban &amp; pembahasan paket ini khusus Akun Akses Penuh (pembahasan gratis
             tersedia di{" "}
             <strong className="text-white">Paket Super HOTS #01 (2026 &amp; 2027)</strong>).
-            Aktifkan Akses Penuh untuk membuka Cara Jawab Cepat, 547 Diagram Visual, Bedah TKP 5→1
-            &amp; Video YouTube di seluruh 3.300 soal (30 Paket)!
+            Aktifkan Akses Penuh untuk membuka Cara Jawab Cepat, 930+ Diagram Visual, Bedah TKP 5→1
+            &amp; Video YouTube di seluruh 6.930 soal (63 Paket termasuk 33 Paket Eksklusif VIP)!
           </p>
 
           <div className="mt-6 grid grid-cols-1 gap-3 text-left sm:grid-cols-2">
@@ -139,7 +139,7 @@ export function ResultReviewSection({
                 <span className="text-xs text-[#8C8C9A]">/ tahun</span>
               </div>
               <p className="mt-1 text-[11px] text-[#7E7E8C]">
-                Buka seluruh 3.300 pembahasan &amp; Drilling Instan selama 365 hari.
+                Buka seluruh 6.930 soal, 33 Paket Eksklusif VIP &amp; Drilling Instan selama 365 hari.
               </p>
             </Link>
 
@@ -204,7 +204,7 @@ export function ResultReviewSection({
               <p className="mt-1 text-xs leading-relaxed text-[#D8E6F2] sm:text-sm">
                 Seluruh <strong className="text-white">{totalQuestions} kunci jawaban, Cara Jawab Cepat, Diagram Visual &amp; Video YouTube</strong>{" "}
                 pada paket ini terbuka gratis untukmu! Seluruh 28 paket lanjutan juga gratis
-                dikerjakan, dan semua 3.300 pembahasannya bisa dibuka lewat Akses Penuh mulai{" "}
+                dikerjakan, dan semua 6.930 soal + pembahasannya (termasuk 33 Paket Eksklusif VIP Ultra HOTS) bisa dibuka lewat Akses Penuh mulai{" "}
                 <strong className="text-white">{formatRupiah(siteConfig.plans.yearly.price)}</strong>.
               </p>
             </div>

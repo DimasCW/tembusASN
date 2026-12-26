@@ -212,7 +212,7 @@ export function ReferralSection() {
                   Tukar Saldo → Premium Gratis!
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#9A9AA6]">
-                  Ingin buka 3.300 pembahasan tanpa keluar uang pribadi? Cukup kumpulkan saldo dari{" "}
+                  Ingin buka 63 paket (6.930 soal &amp; 33 Paket Eksklusif VIP) tanpa keluar uang pribadi? Cukup kumpulkan saldo dari{" "}
                   <strong className="text-white">4 teman</strong> ({formatRupiah(plans.yearly.price)})
                   untuk aktifkan <strong className="text-emerald-300">Premium 1 Tahun Gratis</strong>{" "}
                   atau {formatRupiah(plans.lifetime.price)} untuk{" "}

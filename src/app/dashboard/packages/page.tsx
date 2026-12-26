@@ -12,7 +12,12 @@ export default async function DashboardPackagesPage({ searchParams }: PackagesPa
   const parsedYear = params.year ? Number.parseInt(params.year, 10) : NaN;
   const initialYear = Number.isFinite(parsedYear) ? parsedYear : "all";
   const initialAccess =
-    params.access === "free" || params.access === "locked" ? params.access : "all";
+    params.access === "free" ||
+    params.access === "soal_gratis" ||
+    params.access === "vip" ||
+    params.access === "locked"
+      ? params.access
+      : "all";
 
   return (
     <div className="space-y-6">

@@ -253,7 +253,7 @@ export default async function BelajarArticlePage({
               <div>
                 <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7DE2FF]">
                   <Sparkles className="h-4 w-4" />
-                  30 Paket Tryout (3.300 Soal Super HOTS)
+                  63 Paket Tryout (6.930 Soal • 30 Gratis + 33 VIP)
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-[#B4C4D4]">
                   Latih kecepatanmu di simulasi CAT BKN 100 menit — Paket HOTS #01 gratis lengkap

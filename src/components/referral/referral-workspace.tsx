@@ -144,17 +144,17 @@ export function ReferralWorkspace({
     {
       id: "wa",
       title: "Grup WA / Telegram Pejuang CPNS",
-      text: `Guys, nemu web tryout SKD CPNS keren banget (30 paket / 3.300 soal Super HOTS gratis dikerjakan + pembahasan 6 lapis gratis di HOTS #01, ada Figural gambar A–E, Mode Drilling & Bank Salah!).\n\nKalau mau buka semua pembahasan, pakai linkku biar otomatis dapat diskon Rp 2rb–Rp 3rb:\n${data.referralUrl}\n(Kode: ${data.code})`,
+      text: `Guys, nemu web tryout SKD CPNS keren banget (30 paket / 3.300 soal gratis dikerjakan + 33 paket Eksklusif VIP Ultra HOTS 674/2026, pembahasan 5 lapis gratis di HOTS #01, ada 378 Figural gambar A–E, Mode Drilling & Bank Salah!).\n\nKalau mau buka semua 63 paket (6.930 soal), pakai linkku biar otomatis dapat diskon Rp 2rb–Rp 3rb:\n${data.referralUrl}\n(Kode: ${data.code})`,
     },
     {
       id: "ig",
       title: "IG Story / Status WhatsApp",
-      text: `Latihan CAT SKD CPNS 30 paket (3.300 soal) GRATIS dikerjakan + ada Cara Jawab Cepat 3 detik & Kertas Buram Digital 🔥\nPakai kode ${data.code} buat diskon upgrade 👉 ${data.referralUrl}`,
+      text: `Latihan CAT SKD CPNS 30 paket gratis + 33 paket Eksklusif VIP (total 6.930 soal 674/2026) + ada Cara Jawab Cepat & Kertas Buram Digital 🔥\nPakai kode ${data.code} buat diskon upgrade 👉 ${data.referralUrl}`,
     },
     {
       id: "tiktok",
       title: "Komentar / Bio TikTok",
-      text: `Aku latihan SKD CPNS di TembusASN (gratis 30 paket soal, pembahasan lengkap & murah banget). Pakai kode ${data.code} di ${data.referralUrl} biar dapat potongan Rp 2.000–Rp 3.000 ya!`,
+      text: `Aku latihan SKD CPNS di TembusASN (gratis 30 paket soal + 33 paket Eksklusif VIP Ultra HOTS, total 6.930 soal & murah banget). Pakai kode ${data.code} di ${data.referralUrl} biar dapat potongan Rp 2.000–Rp 3.000 ya!`,
     },
   ];
 

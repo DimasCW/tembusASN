@@ -98,13 +98,18 @@ export async function POST(request: NextRequest) {
     }
 
     // STRICT SECURITY: Select ONLY public question columns (NEVER answer_key / explanation!)
-    // Paginate in 1,000-row chunks so Supabase PostgREST's default 1,000-row cap never cuts off packages
+    // For large Premium banks (80+ packages), sample 16 random packages first for fast <150ms response
+    const queryPackageIds =
+      canAccessAllPackages && packageIds.length > 16
+        ? shuffleArray(packageIds).slice(0, 16)
+        : packageIds;
+
     const allRows: Array<Record<string, unknown>> = [];
-    for (let offset = 0; offset < 10000; offset += 1000) {
+    for (let offset = 0; offset < 25000; offset += 1000) {
       let qQuery = supabase
         .from("questions")
         .select("id, package_id, order_number, subtest, topic, question_text, image_url, options")
-        .in("package_id", packageIds);
+        .in("package_id", queryPackageIds);
 
       if (subtest !== "ALL") {
         qQuery = qQuery.eq("subtest", subtest);

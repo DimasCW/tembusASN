@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
       unlocked: false,
       step,
       message:
-        "Fitur Petunjuk Bertahap (Clue 1–3 & 50:50) gratis di soal Paket HOTS #01, dan terbuka di semua 3.300 soal untuk Akun Akses Penuh.",
+        "Fitur Petunjuk Bertahap (Clue 1–3 & 50:50) gratis di soal Paket HOTS #01, dan terbuka di semua 6.930 soal (63 paket termasuk 33 Eksklusif VIP) untuk Akun Akses Penuh.",
     });
   }
 

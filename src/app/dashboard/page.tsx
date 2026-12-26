@@ -216,8 +216,8 @@ export default async function DashboardOverviewPage() {
             </h2>
             <p className="text-xs text-[#8C8C9A]">
               {ctx.isPremium
-                ? "Seluruh fitur & 30 paket soal aktif penuh untuk mengejar Zona Aman ≥ 420."
-                : "Semua fitur belajar terbuka gratis untuk soal gratis (HOTS #01). Upgrade mulai Rp 15rb untuk membuka 30 paket penuh."}
+                ? "Seluruh fitur & 63 paket soal (termasuk 33 Paket Eksklusif VIP Ultra HOTS) aktif penuh untuk mengejar Zona Aman ≥ 420."
+                : "Semua fitur belajar terbuka gratis untuk 30 Paket Reguler (pembahasan penuh di HOTS #01). Upgrade mulai Rp 15rb untuk membuka 63 paket penuh termasuk 33 Paket Eksklusif VIP Ultra HOTS."}
             </p>
           </div>
           <a
