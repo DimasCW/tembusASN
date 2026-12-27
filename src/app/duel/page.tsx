@@ -285,6 +285,13 @@ export default async function DuelArenaPage({ searchParams }: DuelPageProps) {
                 Lihat Pembahasanku
               </Link>
             )}
+            <Link
+              href={session ? "/dashboard/arena" : `/login?next=${encodeURIComponent("/dashboard/arena")}`}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-purple-400/45 bg-purple-500/20 px-5 py-3.5 text-sm font-bold text-purple-100 hover:bg-purple-500/30"
+            >
+              <Swords className="h-4 w-4" />
+              Adu Live By-1 Ranked (10 Soal)
+            </Link>
           </div>
 
           {sp.ref && (

@@ -15,6 +15,7 @@ import {
   Layers,
   MessageCircle,
   ShieldCheck,
+  Swords,
   Trophy,
   Zap,
 } from "lucide-react";
@@ -98,43 +99,77 @@ export default async function DashboardOverviewPage() {
         </div>
       )}
 
-      {/* Onboarding Aktivasi Cepat: Mini Tes Diagnostik 10 Menit (khusus menaikkan aktivasi user baru!) */}
-      <section
-        className={`relative overflow-hidden rounded-2xl border p-5 sm:p-6 ${
-          ctx.completedCount === 0
-            ? "border-[#00D2FF]/45 bg-gradient-to-r from-[#0E1A2B] via-[#121420] to-[#171226] shadow-[0_0_45px_-18px_rgba(0,210,255,0.45)]"
-            : "border-white/[0.09] bg-[#121216]"
-        }`}
-      >
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="max-w-2xl">
+      {/* Dual Quick-Start Cards: Mini Diagnostik 10m + Arena By-1 SKD Ranked */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div
+          className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border p-5 sm:p-6 ${
+            ctx.completedCount === 0
+              ? "border-[#00D2FF]/45 bg-gradient-to-br from-[#0E1A2B] via-[#121420] to-[#171226] shadow-[0_0_45px_-18px_rgba(0,210,255,0.45)]"
+              : "border-white/[0.09] bg-[#121216]"
+          }`}
+        >
+          <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00D2FF]/40 bg-[#00D2FF]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#7DE2FF]">
                 <Gauge className="h-3 w-3" />
-                {ctx.completedCount === 0 ? "Mulai Paling Ringan • 10 Menit" : "Tes Kilat 10 Menit"}
+                {ctx.completedCount === 0 ? "Mulai Ringan • 10 Menit" : "Tes Kilat 10 Menit"}
               </span>
-              <span className="rounded-full border border-purple-400/30 bg-purple-500/12 px-2.5 py-0.5 text-[10px] font-semibold text-purple-200">
-                15 Soal Standar KepmenPANRB 674/2026
+              <span className="rounded-full border border-white/[0.1] bg-white/[0.05] px-2 py-0.5 text-[10px] font-semibold text-[#C8C8D4]">
+                15 Soal 674/2026
               </span>
             </div>
-            <h2 className="mt-2.5 text-base font-bold text-white sm:text-lg">
+            <h2 className="mt-2.5 text-base font-bold text-white">
               {ctx.completedCount === 0
-                ? "Belum sempat tes 100 menit? Cek Estimasi Skor SKD-mu dalam 10 Menit!"
-                : "Tes Diagnostik Kilat 15 Soal (Penalaran Induktif, 3 Data P-Q-R & TKP AI)"}
+                ? "Cek Estimasi Skor SKD-mu dalam 10 Menit!"
+                : "Tes Diagnostik Kilat 15 Soal 674/2026"}
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-[#A4A8B8]">
-              Cocok untuk pemanasan di HP: 5 TWK + 5 TIU terbaru + 5 TKP Poin 5 vs 4. Langsung
-              keluar proyeksi skor /550, subtes terlemah, dan pembahasan 5 lapis.
+              5 TWK + 5 TIU terbaru (Induktif &amp; 3 Data) + 5 TKP AI. Langsung keluar proyeksi
+              skor /550 dan subtes terlemahmu.
             </p>
           </div>
-          <Link
-            href="/dashboard/diagnostik"
-            className="btn-glow inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-5 py-3 text-xs font-bold text-[#06090F] transition-all hover:brightness-110"
-          >
-            <Zap className="h-4 w-4" />
-            Mulai Tes 10 Menit
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          <div className="mt-4">
+            <Link
+              href="/dashboard/diagnostik"
+              className="btn-glow inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-4 py-2.5 text-xs font-bold text-[#06090F] transition-all hover:brightness-110"
+            >
+              <Zap className="h-3.5 w-3.5" />
+              Mulai Tes 10 Menit
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+
+        {/* Arena By-1 SKD Ranked Card */}
+        <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-purple-500/40 bg-gradient-to-br from-[#191229] via-[#121218] to-[#0E1826] p-5 shadow-[0_0_45px_-18px_rgba(168,85,247,0.45)] sm:p-6">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/45 bg-purple-500/20 px-2.5 py-0.5 text-[11px] font-bold text-purple-200">
+                <Swords className="h-3 w-3" />
+                BARU • Arena By-1 Ranked
+              </span>
+              <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                Gratis ∞ • Lawan Orang Asli
+              </span>
+            </div>
+            <h2 className="mt-2.5 text-base font-bold text-white">
+              Duel 1-vs-1 Live + Kejar Rank Garuda ASN!
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#B4B0C8]">
+              Adu 10 soal (SKD Mix / TWK / TIU / TKP) melawan pejuang asli secara real-time, bikin
+              Room Kode bareng teman, atau terima Tantangan Terbuka untuk rebut Rank Point (RP).
+            </p>
+          </div>
+          <div className="mt-4">
+            <Link
+              href="/dashboard/arena"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-purple-400/50 bg-purple-500/25 px-4 py-2.5 text-xs font-bold text-white transition-all hover:bg-purple-500/35"
+            >
+              <Swords className="h-3.5 w-3.5 text-purple-200" />
+              Masuk Arena By-1 Ranked
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
       </section>
 

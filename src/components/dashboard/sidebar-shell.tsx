@@ -16,6 +16,7 @@ import {
   Sparkles,
   CalendarRange,
   ShieldCheck,
+  Swords,
   Zap,
   BookX,
   Bookmark,
@@ -63,6 +64,12 @@ export function SidebarShell({
       href: "/dashboard/diagnostik",
       icon: Gauge,
       badge: "15 Soal",
+    },
+    {
+      label: "Arena By-1",
+      href: "/dashboard/arena",
+      icon: Swords,
+      badge: "Ranked",
     },
     {
       label: "Katalog Tryout",
