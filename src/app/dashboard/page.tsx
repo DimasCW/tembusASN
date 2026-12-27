@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Clock,
   Crown,
+  Gauge,
   Grid3x3,
   Layers,
   MessageCircle,
@@ -18,8 +19,9 @@ import {
   Zap,
 } from "lucide-react";
 import { getDashboardContext } from "@/lib/dashboard/get-dashboard-context";
-import { hasFreeExplanationAccess, siteConfig } from "@/lib/config";
+import { hasFreeExplanationAccess, formatRupiah, siteConfig } from "@/lib/config";
 import { getUserLearningState } from "@/lib/learning/learning-store";
+import { getLatestPendingTransaction } from "@/lib/payment/transaction-store";
 import { PackageBrowser } from "@/components/dashboard/package-browser";
 import { DailyGoalRadarPanel } from "@/components/learning/daily-goal-radar-panel";
 import { DailyChallengeCard } from "@/components/learning/daily-challenge-card";
@@ -27,7 +29,12 @@ import { TargetAgencyCard } from "@/components/learning/target-agency-card";
 
 export default async function DashboardOverviewPage() {
   const ctx = await getDashboardContext("/dashboard");
-  const learningState = await getUserLearningState(ctx.userId);
+  const [learningState, activePendingTx] = await Promise.all([
+    getUserLearningState(ctx.userId),
+    !ctx.isPremium && ctx.userRole !== "admin"
+      ? getLatestPendingTransaction(ctx.userId, 7)
+      : Promise.resolve(null),
+  ]);
   const freePackages = ctx.packages.filter((p) => p.is_free);
   const featuredPackage =
     ctx.packages.find((p) => hasFreeExplanationAccess(p.slug)) ?? freePackages[0] ?? null;
@@ -58,6 +65,78 @@ export default async function DashboardOverviewPage() {
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
+
+      {/* Recovery Banner untuk Invoice Pending agar user yang batal checkout bisa langsung lanjut 1-klik */}
+      {activePendingTx && (
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-400/40 bg-gradient-to-r from-amber-500/[0.12] via-[#151412] to-[#121215] p-4 sm:flex-row sm:items-center sm:px-5">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-500/15 text-amber-300">
+              <Crown className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="text-xs font-bold text-amber-200">
+                Aktivasi Akses Penuhmu Tinggal 1 Langkah Lagi!
+              </p>
+              <p className="mt-0.5 text-xs leading-relaxed text-[#D8D0BE]">
+                Invoice{" "}
+                <span className="font-mono font-semibold text-white">
+                  {activePendingTx.merchantOrderId}
+                </span>{" "}
+                ({activePendingTx.planPurchased === "lifetime" ? "Premium Selamanya" : "Premium 1 Tahun"} •{" "}
+                <strong className="text-white">{formatRupiah(activePendingTx.amount)}</strong>) sedang
+                menunggu konfirmasi agar 63 paket (termasuk 33 Paket VIP) langsung terbuka.
+              </p>
+            </div>
+          </div>
+          <Link
+            href={`/checkout/${activePendingTx.merchantOrderId}`}
+            className="btn-glow inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 px-4 py-2.5 text-xs font-bold text-[#140E05] hover:brightness-110"
+          >
+            Lanjutkan Pembayaran
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      )}
+
+      {/* Onboarding Aktivasi Cepat: Mini Tes Diagnostik 10 Menit (khusus menaikkan aktivasi user baru!) */}
+      <section
+        className={`relative overflow-hidden rounded-2xl border p-5 sm:p-6 ${
+          ctx.completedCount === 0
+            ? "border-[#00D2FF]/45 bg-gradient-to-r from-[#0E1A2B] via-[#121420] to-[#171226] shadow-[0_0_45px_-18px_rgba(0,210,255,0.45)]"
+            : "border-white/[0.09] bg-[#121216]"
+        }`}
+      >
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00D2FF]/40 bg-[#00D2FF]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#7DE2FF]">
+                <Gauge className="h-3 w-3" />
+                {ctx.completedCount === 0 ? "Mulai Paling Ringan • 10 Menit" : "Tes Kilat 10 Menit"}
+              </span>
+              <span className="rounded-full border border-purple-400/30 bg-purple-500/12 px-2.5 py-0.5 text-[10px] font-semibold text-purple-200">
+                15 Soal Standar KepmenPANRB 674/2026
+              </span>
+            </div>
+            <h2 className="mt-2.5 text-base font-bold text-white sm:text-lg">
+              {ctx.completedCount === 0
+                ? "Belum sempat tes 100 menit? Cek Estimasi Skor SKD-mu dalam 10 Menit!"
+                : "Tes Diagnostik Kilat 15 Soal (Penalaran Induktif, 3 Data P-Q-R & TKP AI)"}
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#A4A8B8]">
+              Cocok untuk pemanasan di HP: 5 TWK + 5 TIU terbaru + 5 TKP Poin 5 vs 4. Langsung
+              keluar proyeksi skor /550, subtes terlemah, dan pembahasan 5 lapis.
+            </p>
+          </div>
+          <Link
+            href="/dashboard/diagnostik"
+            className="btn-glow inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-5 py-3 text-xs font-bold text-[#06090F] transition-all hover:brightness-110"
+          >
+            <Zap className="h-4 w-4" />
+            Mulai Tes 10 Menit
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </section>
 
       {/* 4 Compact Stat Cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

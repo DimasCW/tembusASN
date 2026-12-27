@@ -22,6 +22,7 @@ import {
   Building2,
   Calculator,
   Gift,
+  Gauge,
   Grid3x3,
   Layers,
   CalendarCheck2,
@@ -57,6 +58,12 @@ export function SidebarShell({
 
   const mainNav = [
     { label: "Ringkasan", href: "/dashboard", icon: LayoutGrid },
+    {
+      label: "Tes Kilat 10m",
+      href: "/dashboard/diagnostik",
+      icon: Gauge,
+      badge: "15 Soal",
+    },
     {
       label: "Katalog Tryout",
       href: "/dashboard/packages",

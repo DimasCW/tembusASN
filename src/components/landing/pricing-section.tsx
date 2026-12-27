@@ -4,7 +4,18 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Check, Gift, Lock, Sparkles, ArrowRight, Loader2, AlertCircle, X } from "lucide-react";
+import {
+  Check,
+  Crown,
+  Gift,
+  Lock,
+  ShieldCheck,
+  Sparkles,
+  ArrowRight,
+  Loader2,
+  AlertCircle,
+  X,
+} from "lucide-react";
 import { formatRupiah, siteConfig, type PlanType } from "@/lib/config";
 
 interface PricingSectionProps {
@@ -17,6 +28,10 @@ const pricingCards = [
     id: "free" as const,
     name: siteConfig.plans.free.name,
     price: siteConfig.plans.free.price,
+    originalPrice: null as number | null,
+    dailyNote: null as string | null,
+    decoyNote: null as string | null,
+    saveBadge: null as string | null,
     period: siteConfig.plans.free.periodLabel,
     description: siteConfig.plans.free.description,
     ctaLabel: "Mulai Akun Gratis",
@@ -24,7 +39,7 @@ const pricingCards = [
     features: [
       { label: "Gratis kerjakan 30 Paket Tryout Reguler (3.300 soal CPNS 2026 & 2027)", included: true },
       { label: "Bonus Kunci & Pembahasan Penuh + Drilling + Bank Salah di Paket HOTS #01 (2026 & 2027)", included: true },
-      { label: "Resep Belajar 1-Klik, Radar Waktu, Zona Aman 3× Formasi & Kartu Skor 9:16", included: true },
+      { label: "Tes Diagnostik Kilat 10 Menit, Radar Waktu, Zona Aman & Kartu Skor 9:16", included: true },
       { label: "48 Flashcard & Cheat Sheet, Catatan H-3, & Roadmap 30 Hari penuh", included: true },
       {
         label: "33 Paket Eksklusif VIP Ultra HOTS (674/2026) & pembahasan penuh seluruh 63 Paket (6.930 Soal)",
@@ -36,6 +51,10 @@ const pricingCards = [
     id: "yearly" as const,
     name: siteConfig.plans.yearly.name,
     price: siteConfig.plans.yearly.price,
+    originalPrice: 49_000 as number | null,
+    dailyNote: "Cuma Rp 41 / hari selama 1 tahun" as string | null,
+    decoyNote: null as string | null,
+    saveBadge: "Hemat 69%" as string | null,
     period: siteConfig.plans.yearly.periodLabel,
     description: siteConfig.plans.yearly.description,
     ctaLabel: "Pilih Paket 1 Tahun",
@@ -52,6 +71,11 @@ const pricingCards = [
     id: "lifetime" as const,
     name: siteConfig.plans.lifetime.name,
     price: siteConfig.plans.lifetime.price,
+    originalPrice: 99_000 as number | null,
+    dailyNote: "Bayar sekali, bebas perpanjangan selamanya" as string | null,
+    decoyNote:
+      "Cuma tambah Rp 20.000 dari paket 1 tahun → aktif permanen lintas CPNS 2027, 2028 & semua update paket VIP!" as string | null,
+    saveBadge: "Paling Banyak Dipilih · Hemat 65%" as string | null,
     period: siteConfig.plans.lifetime.periodLabel,
     badge: siteConfig.plans.lifetime.badge,
     description: siteConfig.plans.lifetime.description,
@@ -243,8 +267,27 @@ export function PricingSection({
           </div>
         )}
 
+        {/* Value Stack Highlight: 33 Paket Eksklusif VIP KepmenPANRB 674/2026 */}
+        <div className="mx-auto mt-8 max-w-4xl rounded-2xl border border-amber-400/25 bg-gradient-to-r from-amber-500/[0.08] via-[#121218] to-[#00D2FF]/[0.07] p-4 sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-2.5">
+              <Crown className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+              <p className="text-xs leading-relaxed text-[#E2E4EE]">
+                <strong className="text-amber-200">Baru! 33 Paket Eksklusif VIP Ultra HOTS</strong>{" "}
+                sudah 100% mengikuti kisi-kisi terbaru{" "}
+                <strong className="text-white">KepmenPANRB No. 674/2026</strong>: Penalaran
+                Induktif, Perbandingan 3 Data (P-Q-R), Figural Matriks 3×3 SVG A–E, &amp; TKP
+                Adaptasi AI/SPBE/UU PDP — total <strong className="text-[#7DE2FF]">63 Paket (6.930 Soal)</strong>!
+              </p>
+            </div>
+            <span className="shrink-0 self-start rounded-full border border-emerald-500/35 bg-emerald-500/12 px-3 py-1 text-[11px] font-bold text-emerald-300 sm:self-center">
+              0 Soal Duplikat
+            </span>
+          </div>
+        </div>
+
         {/* Referral Code Discount Bar */}
-        <div className="mx-auto mt-8 max-w-xl rounded-2xl border border-white/[0.09] bg-[#121216] p-4">
+        <div className="mx-auto mt-5 max-w-xl rounded-2xl border border-white/[0.09] bg-[#121216] p-4">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#D4D4E2] sm:shrink-0">
               <Gift className="h-4 w-4 text-[#00D2FF]" />
@@ -333,20 +376,45 @@ export function PricingSection({
                   </p>
 
                   <div className="mt-6 flex flex-wrap items-baseline gap-2">
-                    {discount > 0 && (
+                    {discount > 0 ? (
                       <span className="text-base font-semibold text-[#7A7A8C] line-through">
                         {formatRupiah(plan.price)}
                       </span>
-                    )}
+                    ) : plan.originalPrice ? (
+                      <span className="text-base font-semibold text-[#7A7A8C] line-through">
+                        {formatRupiah(plan.originalPrice)}
+                      </span>
+                    ) : null}
                     <span className="text-4xl font-extrabold tracking-tight text-white">
                       {formatRupiah(finalPrice)}
                     </span>
                     <span className="text-xs font-medium text-[#8C8C9A]">{plan.period}</span>
                   </div>
-                  {discount > 0 && (
-                    <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
-                      Hemat {formatRupiah(discount)} (Kode Referral)
-                    </span>
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    {plan.saveBadge && (
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                          plan.highlighted
+                            ? "border border-[#00D2FF]/40 bg-[#00D2FF]/15 text-[#7DE2FF]"
+                            : "border border-white/[0.12] bg-white/[0.06] text-[#D4D4E0]"
+                        }`}
+                      >
+                        {plan.saveBadge}
+                      </span>
+                    )}
+                    {discount > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/12 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                        + Hemat {formatRupiah(discount)} (Referral)
+                      </span>
+                    )}
+                  </div>
+                  {plan.dailyNote && (
+                    <p className="mt-2 text-[11px] font-medium text-[#9A9AA6]">{plan.dailyNote}</p>
+                  )}
+                  {plan.decoyNote && (
+                    <p className="mt-2.5 rounded-xl border border-[#00D2FF]/25 bg-[#00D2FF]/[0.07] px-3 py-2 text-[11px] leading-snug font-medium text-[#BDEEFF]">
+                      {plan.decoyNote}
+                    </p>
                   )}
 
                   <div className="my-6 h-px bg-white/[0.08]" />
@@ -416,6 +484,22 @@ export function PricingSection({
               </motion.div>
             );
           })}
+        </div>
+
+        {/* Trust & Anti-Ragu Strip */}
+        <div className="mx-auto mt-8 flex max-w-4xl flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-5 py-3.5 text-xs text-[#9A9AA6]">
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="h-4 w-4 text-emerald-400" />
+            Aktif cepat setelah konfirmasi WhatsApp Admin
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Sparkles className="h-4 w-4 text-[#00D2FF]" />
+            Harga transparan — tanpa biaya langganan tersembunyi
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Gift className="h-4 w-4 text-purple-300" />
+            Bisa balik modal lewat Program Referral (komisi Rp 4rb–10rb/teman)
+          </span>
         </div>
       </div>
     </section>

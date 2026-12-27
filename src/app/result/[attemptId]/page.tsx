@@ -25,6 +25,7 @@ import {
   type ReviewQuestionItem,
 } from "@/components/result/result-review-section";
 import { ShareScoreCard } from "@/components/result/share-score-card";
+import { PostTryoutUpgradeCard } from "@/components/result/post-tryout-upgrade-card";
 import { DuelChallengeButton } from "@/components/result/duel-challenge-button";
 import { TargetAgencyCard } from "@/components/learning/target-agency-card";
 import { ensureUserReferralCode } from "@/lib/referral/referral-store";
@@ -362,8 +363,18 @@ export default async function ResultPage({ params }: ResultPageProps) {
                 passedPg={attempt.passedPg}
                 rank={myRankEntry?.rank ?? null}
                 totalParticipants={pkgLeaderboard.entries.length}
+                referralCode={myRefCode}
               />
             </div>
+
+            {myRefCode && (
+              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-3.5 py-2 text-[11px] text-emerald-200/95">
+                🎁 Kode referralmu{" "}
+                <strong className="font-mono text-white">{myRefCode}</strong> otomatis tertempel di
+                Kartu Skor 9:16 &amp; tautan share — teman dapat diskon Rp 2rb–3rb, kamu dapat
+                komisi Rp 4rb–10rb per teman!
+              </div>
+            )}
 
             <div className="flex flex-col justify-between gap-3 border-t border-white/[0.06] pt-3 sm:flex-row sm:items-center">
               <span className="text-xs text-purple-200/90">
@@ -400,6 +411,16 @@ export default async function ResultPage({ params }: ResultPageProps) {
           overBudgetCount={overBudgetCount}
           mistakesAddedCount={mistakesAddedCount}
         />
+
+        {/* Trigger Konversi Pasca-Tryout (Non-Intrusive, Jujur 24 Jam dari Waktu Submit) */}
+        {!session.isPremium && session.role !== "admin" && (
+          <PostTryoutUpgradeCard
+            totalScore={attempt.totalScore}
+            passedPg={attempt.passedPg}
+            submittedAtIso={attempt.submittedAt}
+            isFreeExplanationPkg={isFreeExplanationPkg}
+          />
+        )}
 
         {/* Topic Mastery Breakdown */}
         <section className="rounded-2xl border border-white/[0.08] bg-[#121215] p-6">

@@ -5,6 +5,7 @@ import { BrandLogo } from "@/components/ui/brand-logo";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { getAuthenticatedSession } from "@/lib/auth/session";
 import { getTransactionByOrderId } from "@/lib/payment/transaction-store";
+import { ensureUserReferralCode } from "@/lib/referral/referral-store";
 import { CheckoutWorkspace } from "@/components/checkout/checkout-workspace";
 
 interface CheckoutPageProps {
@@ -19,7 +20,14 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
     redirect(`/login?next=${encodeURIComponent(`/checkout/${orderId}`)}`);
   }
 
-  const tx = await getTransactionByOrderId(orderId, session.userId);
+  const [tx, myRefCode] = await Promise.all([
+    getTransactionByOrderId(orderId, session.userId),
+    ensureUserReferralCode({
+      userId: session.userId,
+      fullName: session.fullName,
+      email: session.email,
+    }),
+  ]);
   if (!tx) {
     notFound();
   }
@@ -53,6 +61,7 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
           qrString={tx.qrString}
           expiresAt={tx.expiresAt}
           userEmail={session.email}
+          referralCode={myRefCode}
         />
       </main>
     </div>

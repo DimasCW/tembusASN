@@ -286,6 +286,19 @@ export async function listUserTransactions(userId: string): Promise<StoredTransa
   return list.filter((t) => t.userId === userId);
 }
 
+export async function getLatestPendingTransaction(
+  userId: string,
+  maxAgeDays = 7
+): Promise<StoredTransaction | null> {
+  const list = await listUserTransactions(userId);
+  const cutoffMs = Date.now() - maxAgeDays * 24 * 60 * 60 * 1000;
+  return (
+    list.find(
+      (tx) => tx.status === "pending" && new Date(tx.createdAt).getTime() >= cutoffMs
+    ) ?? null
+  );
+}
+
 export async function markTransactionPaidAndActivate(
   merchantOrderId: string,
   providerRef?: string | null

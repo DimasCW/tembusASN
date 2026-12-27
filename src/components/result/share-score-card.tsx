@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Copy, Download, MessageCircle, Share2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AtSign, Check, Copy, Download, MessageCircle, Share2 } from "lucide-react";
 import { siteConfig } from "@/lib/config";
 
 interface ShareScoreCardProps {
@@ -18,6 +18,7 @@ interface ShareScoreCardProps {
   passedPg: boolean;
   rank: number | null;
   totalParticipants: number;
+  referralCode?: string | null;
 }
 
 function drawRoundedRect(
@@ -41,7 +42,10 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-function buildStoryCanvas(props: ShareScoreCardProps): HTMLCanvasElement {
+function buildStoryCanvas(
+  props: ShareScoreCardProps,
+  resolvedRefCode: string | null
+): HTMLCanvasElement {
   const W = 1080;
   const H = 1920;
   const canvas = document.createElement("canvas");
@@ -291,19 +295,25 @@ function buildStoryCanvas(props: ShareScoreCardProps): HTMLCanvasElement {
   ctx.stroke();
 
   ctx.fillStyle = "#FFFFFF";
-  ctx.font = "800 36px system-ui, -apple-system, sans-serif";
-  ctx.fillText("Berani adu skor SKD Super HOTS?", W / 2, 1682);
+  ctx.font = "800 34px system-ui, -apple-system, sans-serif";
+  ctx.fillText("Berani adu skor SKD Super HOTS?", W / 2, 1666);
 
   ctx.fillStyle = "#7DE2FF";
-  ctx.font = "800 40px ui-monospace, monospace";
-  ctx.fillText("tembusasn.my.id", W / 2, 1742);
-
-  ctx.fillStyle = "#CBD5E1";
-  ctx.font = "600 24px system-ui, -apple-system, sans-serif";
+  ctx.font = "800 38px ui-monospace, monospace";
   ctx.fillText(
-    "Simulasi CAT SKD Super HOTS • Paket Pembuka Gratis + Pembahasan",
+    resolvedRefCode ? `tembusasn.my.id/?ref=${resolvedRefCode}` : "tembusasn.my.id",
     W / 2,
-    1788
+    1722
+  );
+
+  ctx.fillStyle = resolvedRefCode ? "#6EE7B7" : "#CBD5E1";
+  ctx.font = "700 24px system-ui, -apple-system, sans-serif";
+  ctx.fillText(
+    resolvedRefCode
+      ? `Pakai Kode Diskon Rp 2rb–3rb: ${resolvedRefCode} • 30 Paket Gratis + 33 VIP`
+      : "Simulasi CAT SKD 674/2026 • 30 Paket Gratis + 33 Paket Eksklusif VIP",
+    W / 2,
+    1778
   );
 
   return canvas;
@@ -313,10 +323,21 @@ export function ShareScoreCard(props: ShareScoreCardProps) {
   const [downloading, setDownloading] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    if (props.referralCode) {
+      try {
+        window.localStorage.setItem("tembusasn_my_ref_code", props.referralCode);
+      } catch {
+        // ignore
+      }
+    }
+  }, [props.referralCode]);
+
   const myRefCode =
-    typeof window !== "undefined"
+    props.referralCode ??
+    (typeof window !== "undefined"
       ? window.localStorage.getItem("tembusasn_my_ref_code")
-      : null;
+      : null);
   const shareUrlWithRef = myRefCode
     ? `${siteConfig.url.replace(/\/+$/, "")}/?ref=${encodeURIComponent(myRefCode)}`
     : siteConfig.url;
@@ -327,19 +348,20 @@ export function ShareScoreCard(props: ShareScoreCardProps) {
     `TWK: ${props.scoreTwk} | TIU: ${props.scoreTiu} | TKP: ${props.scoreTkp}`,
     props.rank ? `Peringkat: #${props.rank} dari ${props.totalParticipants} peserta` : "",
     ``,
-    `Yuk adu skor SKD 2027 gratis + pembahasan lengkap di ${shareUrlWithRef}${
-      myRefCode ? ` (Kode diskon: ${myRefCode})` : ""
+    `Yuk adu skor SKD 2027 (30 paket gratis + 33 paket VIP 674/2026) di ${shareUrlWithRef}${
+      myRefCode ? ` — pakai kode ${myRefCode} buat diskon Rp 2rb–3rb!` : ""
     }`,
   ]
     .filter(Boolean)
     .join("\n");
 
   const waShareUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+  const threadsShareUrl = `https://www.threads.net/intent/post?text=${encodeURIComponent(shareText)}`;
 
   function handleDownloadStory() {
     setDownloading(true);
     try {
-      const canvas = buildStoryCanvas(props);
+      const canvas = buildStoryCanvas(props, myRefCode);
       const dataUrl = canvas.toDataURL("image/png");
       const a = document.createElement("a");
       a.href = dataUrl;
@@ -369,8 +391,18 @@ export function ShareScoreCard(props: ShareScoreCardProps) {
         className="btn-glow inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-3.5 py-2.5 text-xs font-bold text-[#06090F] transition-all hover:brightness-110 disabled:opacity-60"
       >
         <Download className="h-3.5 w-3.5" />
-        {downloading ? "Membuat Story..." : "Download Kartu Skor (Story 9:16)"}
+        {downloading ? "Membuat Story..." : "Download Story 9:16"}
       </button>
+
+      <a
+        href={threadsShareUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-purple-400/35 bg-purple-500/15 px-3.5 py-2.5 text-xs font-semibold text-purple-200 transition-colors hover:bg-purple-500/25"
+      >
+        <AtSign className="h-3.5 w-3.5" />
+        Threads
+      </a>
 
       <a
         href={waShareUrl}
