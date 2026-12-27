@@ -6,34 +6,34 @@ import { cn } from "@/lib/utils";
 
 export type AppTheme = "dark" | "light";
 
-const THEME_KEY = "tembusasn_theme";
-const EXAM_THEME_KEY = "tembusasn_exam_theme";
+const THEME_KEY = "tembusasn_theme_v2";
+const EXAM_THEME_KEY = "tembusasn_exam_theme_v2";
 const THEME_EVENT = "tembusasn-theme-change";
 
 export function readStoredTheme(): AppTheme {
-  if (typeof window === "undefined") return "dark";
+  if (typeof window === "undefined") return "light";
   try {
     const saved = window.localStorage.getItem(THEME_KEY);
     if (saved === "light" || saved === "dark") return saved;
   } catch {
     // ignore storage errors
   }
-  return document.documentElement.classList.contains("light") ? "light" : "dark";
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
 
 export function applyAppTheme(next: AppTheme) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
-  if (next === "light") {
-    root.classList.remove("dark");
-    root.classList.add("light");
-    root.setAttribute("data-theme", "light");
-    root.style.colorScheme = "light";
-  } else {
+  if (next === "dark") {
     root.classList.remove("light");
     root.classList.add("dark");
     root.setAttribute("data-theme", "dark");
     root.style.colorScheme = "dark";
+  } else {
+    root.classList.remove("dark");
+    root.classList.add("light");
+    root.setAttribute("data-theme", "light");
+    root.style.colorScheme = "light";
   }
   try {
     window.localStorage.setItem(THEME_KEY, next);
@@ -60,7 +60,7 @@ function subscribeTheme(onStoreChange: () => void) {
 }
 
 function getServerThemeSnapshot(): AppTheme {
-  return "dark";
+  return "light";
 }
 
 interface ThemeToggleProps {
@@ -85,21 +85,21 @@ export function ThemeToggle({ compact = false, className = "" }: ThemeToggleProp
     <button
       type="button"
       onClick={handleToggle}
-      title={isLight ? "Beralih ke Mode Gelap" : "Beralih ke Mode Terang"}
-      aria-label={isLight ? "Beralih ke Mode Gelap" : "Beralih ke Mode Terang"}
+      title={isLight ? "Ganti ke mode malam" : "Ganti ke mode kertas terang"}
+      aria-label={isLight ? "Ganti ke mode malam" : "Ganti ke mode kertas terang"}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.04] text-xs font-medium text-[#D4D4E0] transition-colors hover:border-[#00D2FF]/40 hover:text-white",
+        "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#E2DFD5] bg-white text-xs font-medium text-[#3F3F46] transition-colors hover:border-[#CFCAC0] hover:bg-[#F3F1EA] hover:text-[#18181B] dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#D4D3CC] dark:hover:border-white/[0.2] dark:hover:text-white",
         compact ? "h-8 w-8 p-0" : "h-8 px-2.5 sm:px-3",
         className
       )}
     >
       {isLight ? (
-        <Moon className="h-3.5 w-3.5 shrink-0 text-[#00D2FF]" />
+        <Moon className="h-3.5 w-3.5 shrink-0 text-[#52525B]" />
       ) : (
         <Sun className="h-3.5 w-3.5 shrink-0 text-amber-300" />
       )}
       {!compact && (
-        <span className="hidden sm:inline">{isLight ? "Gelap" : "Terang"}</span>
+        <span className="hidden sm:inline">{isLight ? "Malam" : "Terang"}</span>
       )}
     </button>
   );

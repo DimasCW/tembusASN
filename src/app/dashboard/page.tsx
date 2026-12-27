@@ -44,94 +44,91 @@ export default async function DashboardOverviewPage() {
 
   return (
     <div className="space-y-8">
-      {/* Compact Header */}
+      {/* Warm Natural Greeting Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-[#00D2FF]">
-            Ringkasan Belajar
+          <p className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+            Ruang belajar
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            Halo, {ctx.userName}
+          <h1 className="mt-1 text-2xl font-bold tracking-[-0.02em] text-[#18181B] sm:text-3xl dark:text-[#F4F3EE]">
+            Halo, {ctx.userName}. Mau latihan apa hari ini?
           </h1>
-          <p className="mt-1 text-sm text-[#9A9AA6]">
-            Kelola seluruh latihan SKD CPNS lintas periode dari satu ruang kerja yang rapi.
+          <p className="mt-1 text-sm text-[#52525B] dark:text-[#A8A69E]">
+            Pelan-pelan tapi rutin jauh lebih enak daripada ngebut mendekati tes.
           </p>
         </div>
 
         <Link
           href="/dashboard/packages"
-          className="inline-flex items-center gap-1.5 self-start rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:border-[#00D2FF]/40 hover:bg-[#00D2FF]/10 hover:text-[#7DE2FF] sm:self-auto"
+          className="inline-flex items-center gap-1.5 self-start rounded-xl border border-[#DDD9CE] bg-white px-4 py-2.5 text-xs font-semibold text-[#18181B] transition-colors hover:bg-[#F3F1EA] sm:self-auto dark:border-white/[0.12] dark:bg-[#191917] dark:text-[#F4F3EE] dark:hover:bg-white/[0.06]"
         >
-          Jelajahi Semua Katalog
+          Lihat semua {ctx.packages.length} paket
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
 
-      {/* Recovery Banner untuk Invoice Pending agar user yang batal checkout bisa langsung lanjut 1-klik */}
+      {/* Recovery Banner untuk Invoice Pending */}
       {activePendingTx && (
-        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-400/40 bg-gradient-to-r from-amber-500/[0.12] via-[#151412] to-[#121215] p-4 sm:flex-row sm:items-center sm:px-5">
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#F3D399] bg-[#FFFBEB] p-4 sm:flex-row sm:items-center sm:px-5 dark:border-amber-500/35 dark:bg-amber-500/10">
           <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-500/15 text-amber-300">
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#B45309] dark:bg-amber-500/20 dark:text-amber-300">
               <Crown className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-xs font-bold text-amber-200">
-                Aktivasi Akses Penuhmu Tinggal 1 Langkah Lagi!
+              <p className="text-xs font-bold text-[#92400E] dark:text-amber-200">
+                Ada tagihan akses penuh yang masih menunggu konfirmasi
               </p>
-              <p className="mt-0.5 text-xs leading-relaxed text-[#D8D0BE]">
+              <p className="mt-0.5 text-xs leading-relaxed text-[#78350F] dark:text-[#D8D0BE]">
                 Invoice{" "}
-                <span className="font-mono font-semibold text-white">
+                <span className="font-mono font-semibold">
                   {activePendingTx.merchantOrderId}
                 </span>{" "}
-                ({activePendingTx.planPurchased === "lifetime" ? "Premium Selamanya" : "Premium 1 Tahun"} •{" "}
-                <strong className="text-white">{formatRupiah(activePendingTx.amount)}</strong>) sedang
-                menunggu konfirmasi agar 63 paket (termasuk 33 Paket VIP) langsung terbuka.
+                (
+                {activePendingTx.planPurchased === "lifetime"
+                  ? "Akses Selamanya"
+                  : "Akses 1 Tahun"}{" "}
+                · <strong>{formatRupiah(activePendingTx.amount)}</strong>) tinggal dikonfirmasi
+                biar seluruh 63 paket langsung terbuka.
               </p>
             </div>
           </div>
           <Link
             href={`/checkout/${activePendingTx.merchantOrderId}`}
-            className="btn-glow inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 px-4 py-2.5 text-xs font-bold text-[#140E05] hover:brightness-110"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#B45309] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#92400E]"
           >
-            Lanjutkan Pembayaran
+            Lanjutkan pembayaran
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       )}
 
-      {/* Dual Quick-Start Cards: Mini Diagnostik 10m + Arena By-1 SKD Ranked */}
+      {/* Dual Quick-Start Cards: Tes Kilat 10 Menit + Arena By-1 */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div
-          className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border p-5 sm:p-6 ${
-            ctx.completedCount === 0
-              ? "border-[#00D2FF]/45 bg-gradient-to-br from-[#0E1A2B] via-[#121420] to-[#171226] shadow-[0_0_45px_-18px_rgba(0,210,255,0.45)]"
-              : "border-white/[0.09] bg-[#121216]"
-          }`}
-        >
+        <div className="glass-card flex flex-col justify-between rounded-2xl p-5 sm:p-6">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00D2FF]/40 bg-[#00D2FF]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#7DE2FF]">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#F0FDFA] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F766E] dark:bg-[#0F766E]/20 dark:text-[#2DD4BF]">
                 <Gauge className="h-3 w-3" />
-                {ctx.completedCount === 0 ? "Mulai Ringan • 10 Menit" : "Tes Kilat 10 Menit"}
+                {ctx.completedCount === 0 ? "Cocok untuk pemanasan · 10 menit" : "Tes Kilat 10 menit"}
               </span>
-              <span className="rounded-full border border-white/[0.1] bg-white/[0.05] px-2 py-0.5 text-[10px] font-semibold text-[#C8C8D4]">
-                15 Soal 674/2026
+              <span className="rounded-md bg-[#F3F1EA] px-2 py-0.5 text-[10px] font-medium text-[#52525B] dark:bg-white/[0.06] dark:text-[#A8A69E]">
+                15 soal · 674/2026
               </span>
             </div>
-            <h2 className="mt-2.5 text-base font-bold text-white">
+            <h2 className="mt-3 text-base font-bold text-[#18181B] dark:text-[#F4F3EE]">
               {ctx.completedCount === 0
-                ? "Cek Estimasi Skor SKD-mu dalam 10 Menit!"
-                : "Tes Diagnostik Kilat 15 Soal 674/2026"}
+                ? "Cek dulu kira-kira skormu sekarang di angka berapa"
+                : "Tes Diagnostik Kilat (15 soal)"}
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#A4A8B8]">
-              5 TWK + 5 TIU terbaru (Induktif &amp; 3 Data) + 5 TKP AI. Langsung keluar proyeksi
-              skor /550 dan subtes terlemahmu.
+            <p className="mt-1 text-xs leading-relaxed text-[#52525B] dark:text-[#A8A69E]">
+              Isinya 5 TWK, 5 TIU terbaru, dan 5 TKP. Selesai dalam 10 menit dan langsung kelihatan
+              bagian mana yang paling perlu dibenahi.
             </p>
           </div>
           <div className="mt-4">
             <Link
               href="/dashboard/diagnostik"
-              className="btn-glow inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-4 py-2.5 text-xs font-bold text-[#06090F] transition-all hover:brightness-110"
+              className="btn-glow inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#115E59]"
             >
               <Zap className="h-3.5 w-3.5" />
               Mulai Tes 10 Menit
@@ -140,39 +137,32 @@ export default async function DashboardOverviewPage() {
           </div>
         </div>
 
-        {/* Arena By-1 SKD Ranked Card — Playful & Minimalist */}
-        <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/[0.08] bg-[#121215] p-5 transition-colors hover:border-purple-400/40 sm:p-6">
+        <div className="glass-card flex flex-col justify-between rounded-2xl p-5 sm:p-6">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-purple-500/15 text-xl">
-                  ⚔️
-                </span>
-                <div>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-purple-300">
-                    ARENA BY-1 RANKED
-                  </span>
-                  <h2 className="text-base font-extrabold text-white">
-                    Duel 1-vs-1 Lawan Orang Asli
-                  </h2>
-                </div>
-              </div>
-              <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold text-emerald-300">
-                Gratis ∞
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-semibold text-[#B45309] dark:bg-amber-500/15 dark:text-amber-300">
+                <Swords className="h-3 w-3" />
+                Arena By-1 Ranked
+              </span>
+              <span className="rounded-md bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-semibold text-[#0F766E] dark:bg-[#0F766E]/20 dark:text-[#2DD4BF]">
+                Gratis tanpa batas
               </span>
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-[#9A9AA6]">
-              Adu 10 soal cepat (SKD Mix / TWK / TIU / TKP), buat Room Teman, &amp; kejar Rank{" "}
-              <strong className="text-white">🦅 Garuda ASN</strong>.
+            <h2 className="mt-3 text-base font-bold text-[#18181B] dark:text-[#F4F3EE]">
+              Duel 1-vs-1 lawan orang asli
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#52525B] dark:text-[#A8A69E]">
+              Lagi bosan ngerjain soal sendirian? Adu cepat 10 soal (SKD Campuran, TWK, TIU, atau
+              TKP) lawan peserta lain atau bikin room bareng teman.
             </p>
           </div>
           <div className="mt-4">
             <Link
               href="/dashboard/arena"
-              className="inline-flex items-center justify-center gap-2 rounded-full border-b-[3px] border-purple-700 bg-gradient-to-r from-purple-500 to-indigo-500 px-5 py-2.5 text-xs font-extrabold text-white transition-all hover:brightness-110 active:translate-y-[1px]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-white dark:text-[#18181B] dark:hover:bg-[#E4E4E7]"
             >
               <Swords className="h-3.5 w-3.5" />
-              Main By-1 Sekarang
+              Buka Arena By-1
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -183,103 +173,108 @@ export default async function DashboardOverviewPage() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
           {
-            label: "Total Paket SKD",
+            label: "Total paket soal",
             value: `${ctx.packages.length} Paket`,
             sub: `${editionCount} edisi tahun CPNS`,
             icon: BookOpen,
-            accent: "text-[#00D2FF]",
           },
           {
-            label: "Tryout Selesai",
+            label: "Tryout selesai",
             value: `${ctx.completedCount}x`,
             sub: "Riwayat tersimpan rapi",
             icon: CheckCircle2,
-            accent: "text-emerald-400",
           },
           {
-            label: "Skor SKD Terbaik",
+            label: "Skor terbaikmu",
             value: ctx.bestScore !== null ? `${ctx.bestScore}` : "—",
-            sub: "Maksimal 550 poin",
+            sub: "Dari maksimal 550",
             icon: Trophy,
-            accent: "text-amber-300",
           },
           {
-            label: "Status Akses",
-            value: ctx.isPremium ? "Akses Penuh" : "Reguler",
+            label: "Status akun",
+            value: ctx.isPremium ? "Akses Penuh" : "Akun Gratis",
             sub: ctx.isPremium
-              ? `Semua edisi & ${totalBankQuestions.toLocaleString("id-ID")} pembahasan`
-              : `${freePackages.length} paket gratis • bahas gratis di HOTS #01`,
+              ? `Semua ${totalBankQuestions.toLocaleString("id-ID")} soal & pembahasan`
+              : `${freePackages.length} paket gratis · bahas gratis #01`,
             icon: ctx.isPremium ? ShieldCheck : CalendarRange,
-            accent: ctx.isPremium ? "text-emerald-400" : "text-[#A78BFA]",
           },
         ].map((stat) => {
           const Icon = stat.icon;
           return (
             <div
               key={stat.label}
-              className="rounded-2xl border border-white/[0.08] bg-[#121215] p-4 sm:p-5"
+              className="rounded-2xl border border-[#E7E4DC] bg-white p-4 sm:p-5 dark:border-white/[0.08] dark:bg-[#191917]"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-[#8C8C9A]">{stat.label}</span>
-                <Icon className={`h-4 w-4 ${stat.accent}`} />
+                <span className="text-xs font-medium text-[#71717A] dark:text-[#9E9C94]">
+                  {stat.label}
+                </span>
+                <Icon className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" />
               </div>
-              <div className="mt-3 text-xl font-bold text-white sm:text-2xl">{stat.value}</div>
-              <div className="mt-1 text-[11px] text-[#727280]">{stat.sub}</div>
+              <div className="mt-3 text-xl font-bold text-[#18181B] sm:text-2xl dark:text-[#F4F3EE]">
+                {stat.value}
+              </div>
+              <div className="mt-1 text-[11px] text-[#71717A] dark:text-[#8E8C84]">{stat.sub}</div>
             </div>
           );
         })}
       </div>
 
-      {/* Target Instansi Impian (Personal Goal Tracker) */}
+      {/* Target Instansi Impian */}
       <TargetAgencyCard currentScore={ctx.bestScore} scoreLabel="Skor Terbaikmu" />
 
-      {/* Target Harian 10 Soal + Streak Belajar + SVG Radar Kompetensi 5 Sumbu */}
+      {/* Target Harian + Streak + Radar */}
       <DailyGoalRadarPanel
         serverStreakDays={learningState.streakDays}
         attempts={ctx.attempts}
       />
 
-      {/* Tantangan 1 Soal HOTS Hari Ini (Gratis + Pembahasan + Story Share 9:16) */}
+      {/* Tantangan 1 Soal Hari Ini */}
       <DailyChallengeCard participantName={ctx.userName} />
 
-      {/* Highlight: Mulai Cepat Paket HOTS #01 (Gratis + Pembahasan) + Mode Drilling */}
+      {/* Rekomendasi Mulai Cepat */}
       {featuredPackage && (
         <section>
-          <div className="mb-3.5 flex items-center justify-between">
-            <h2 className="text-base font-bold text-white">Rekomendasi Mulai Sekarang</h2>
-            <span className="text-xs text-emerald-300">
-              {ctx.packages.length} Paket ({totalBankQuestions.toLocaleString("id-ID")} Soal) • HOTS #01 + Pembahasan Gratis
+          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-[#18181B] dark:text-[#F4F3EE]">
+              Mulai cepat dari sini
+            </h2>
+            <span className="text-xs text-[#0F766E] dark:text-[#2DD4BF]">
+              {ctx.packages.length} paket ({totalBankQuestions.toLocaleString("id-ID")} soal) ·
+              Paket #01 gratis beserta pembahasan
             </span>
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {[featuredPackage].map((pkg) => (
               <div
                 key={pkg.id}
-                className="glass-card flex flex-col justify-between rounded-2xl border-emerald-500/30 bg-gradient-to-b from-[#111D1B] to-[#121215] p-5"
+                className="glass-card flex flex-col justify-between rounded-2xl p-5"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                    <span className="rounded-md bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F766E] dark:bg-[#0F766E]/20 dark:text-[#2DD4BF]">
                       Gratis + Pembahasan Penuh
                     </span>
-                    <span className="rounded-md border border-[#00D2FF]/25 bg-[#00D2FF]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#7DE2FF]">
+                    <span className="rounded-md bg-[#F3F1EA] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#52525B] dark:bg-white/[0.06] dark:text-[#A8A69E]">
                       CPNS {pkg.edition_year}
                     </span>
                   </div>
-                  <h3 className="mt-3 text-base font-semibold text-white">{pkg.title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#9A9AA6]">
+                  <h3 className="mt-3 text-base font-semibold text-[#18181B] dark:text-white">
+                    {pkg.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#52525B] dark:text-[#A8A69E]">
                     {pkg.description}
                   </p>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-white/[0.07] pt-4">
-                  <span className="inline-flex items-center gap-1.5 text-xs text-[#9A9AA6]">
-                    <Clock className="h-3.5 w-3.5 text-[#00D2FF]" />
-                    {pkg.duration_minutes} Menit • {pkg.total_questions} Soal
+                <div className="mt-5 flex items-center justify-between border-t border-[#EAE7DF] pt-4 dark:border-white/[0.08]">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-[#52525B] dark:text-[#A8A69E]">
+                    <Clock className="h-3.5 w-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                    {pkg.duration_minutes} menit · {pkg.total_questions} soal
                   </span>
                   <Link
                     href={`/tryout/${pkg.slug}`}
-                    className="btn-glow inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-4 py-2 text-xs font-semibold text-[#06090F] transition-all hover:brightness-110"
+                    className="btn-glow inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#115E59]"
                   >
                     Mulai Tryout
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -288,35 +283,35 @@ export default async function DashboardOverviewPage() {
               </div>
             ))}
 
-            {/* Quick Launch Card: Mode Drilling Per Topik */}
-            <div className="glass-card flex flex-col justify-between rounded-2xl border-purple-500/25 bg-gradient-to-b from-[#171324] to-[#121215] p-5">
+            {/* Quick Launch Card: Mode Drilling */}
+            <div className="glass-card flex flex-col justify-between rounded-2xl p-5">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-purple-400/35 bg-purple-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-purple-200">
-                    <Zap className="h-3 w-3" />
-                    Fitur Baru • Drilling
+                  <span className="inline-flex items-center gap-1 rounded-md bg-[#F3F1EA] px-2.5 py-0.5 text-[11px] font-semibold text-[#3F3F46] dark:bg-white/[0.08] dark:text-[#D4D3CC]">
+                    <Zap className="h-3 w-3 text-[#0F766E] dark:text-[#2DD4BF]" />
+                    Mode Drilling
                   </span>
-                  <span className="rounded-md border border-amber-400/25 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-200">
-                    5–25 Soal Kilat
+                  <span className="rounded-md bg-[#FEF3C7] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#B45309] dark:bg-amber-500/15 dark:text-amber-300">
+                    5–25 soal kilat
                   </span>
                 </div>
-                <h3 className="mt-3 text-base font-semibold text-white">
-                  Mode Drilling Per Subtes &amp; Topik
+                <h3 className="mt-3 text-base font-semibold text-[#18181B] dark:text-white">
+                  Latihan khusus per subtes &amp; topik
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#9A9AA6]">
-                  Latih khusus Figural Visual, Silogisme, Deret, UUD 1945, atau TKP secara kilat
-                  — lengkap dengan cek jawaban instan dan cara jawab cepat yang mudah diingat.
+                <p className="mt-1.5 text-xs leading-relaxed text-[#52525B] dark:text-[#A8A69E]">
+                  Fokus ke satu materi saja dulu — misalnya Figural, Silogisme, Deret, UUD 1945,
+                  atau TKP — langsung keluar koreksi per soal.
                 </p>
               </div>
 
-              <div className="mt-5 flex items-center justify-between border-t border-white/[0.07] pt-4">
-                <span className="inline-flex items-center gap-1.5 text-xs text-[#9A9AA6]">
-                  <Zap className="h-3.5 w-3.5 text-purple-300" />
-                  Instan Per Soal &amp; Sprint
+              <div className="mt-5 flex items-center justify-between border-t border-[#EAE7DF] pt-4 dark:border-white/[0.08]">
+                <span className="inline-flex items-center gap-1.5 text-xs text-[#52525B] dark:text-[#A8A69E]">
+                  <Zap className="h-3.5 w-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                  Cek jawaban instan
                 </span>
                 <Link
                   href="/dashboard/drilling"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-purple-400/40 bg-purple-500/20 px-4 py-2 text-xs font-semibold text-purple-100 transition-all hover:bg-purple-500/30 hover:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDD9CE] bg-[#FAF9F5] px-4 py-2 text-xs font-semibold text-[#18181B] transition-colors hover:bg-[#F3F1EA] dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
                 >
                   Mulai Drilling
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -327,26 +322,26 @@ export default async function DashboardOverviewPage() {
         </section>
       )}
 
-      {/* Fitur Juara Tembus NIP Strip */}
+      {/* Alat Bantu Belajar */}
       <section>
         <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold text-white">
-              Akselerator Belajar Tembus NIP
+            <h2 className="text-base font-bold text-[#18181B] dark:text-[#F4F3EE]">
+              Alat bantu belajar
             </h2>
-            <p className="text-xs text-[#8C8C9A]">
+            <p className="text-xs text-[#52525B] dark:text-[#A8A69E]">
               {ctx.isPremium
-                ? "Seluruh fitur & 63 paket soal (termasuk 33 Paket Eksklusif VIP Ultra HOTS) aktif penuh untuk mengejar Zona Aman ≥ 420."
-                : "Semua fitur belajar terbuka gratis untuk 30 Paket Reguler (pembahasan penuh di HOTS #01). Upgrade mulai Rp 15rb untuk membuka 63 paket penuh termasuk 33 Paket Eksklusif VIP Ultra HOTS."}
+                ? "Semua alat belajar dan 63 paket soal (termasuk 33 paket VIP) sudah aktif penuh di akunmu."
+                : "Sebagian besar alat belajar bisa langsung dipakai gratis. Kalau mau buka semua 63 paket dan pembahasan lengkapnya, mulai Rp 15rb/tahun."}
             </p>
           </div>
           <a
             href={siteConfig.community.whatsappGroupUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/20"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CCFBF1] bg-[#F0FDFA] px-3 py-1.5 text-xs font-semibold text-[#0F766E] transition-colors hover:bg-[#CCFBF1]/60 dark:border-[#2DD4BF]/25 dark:bg-[#0F766E]/15 dark:text-[#5EEAD4]"
           >
-            <MessageCircle className="h-3.5 w-3.5 text-emerald-400" />
+            <MessageCircle className="h-3.5 w-3.5" />
             {siteConfig.community.channelName}
           </a>
         </div>
@@ -355,69 +350,57 @@ export default async function DashboardOverviewPage() {
           {[
             {
               href: "/dashboard/tiu-gym",
-              title: "Gym Hitung Cepat TIU & Warm-Up",
-              desc: "Soal pecahan, deret & perbandingan angka baru tanpa batas + pemanasan otak 60 detik sebelum ujian.",
-              badge: ctx.isPremium ? "Tanpa Batas ∞" : "10/hari • PRO",
+              title: "Gym Hitung TIU",
+              desc: "Latihan pecahan, deret, dan perbandingan angka buat pemanasan otak 1 menit sebelum tryout.",
+              badge: ctx.isPremium ? "Tanpa batas" : "10/hari",
               isFreeFriendly: false,
               icon: Calculator,
-              accent: "text-[#00D2FF]",
-              border: "border-[#00D2FF]/25 hover:border-[#00D2FF]/50",
               cta: "Buka Gym TIU",
             },
             {
               href: "/dashboard/heatmap",
-              title: "Peta Kisi-Kisi BKN (Heatmap)",
-              desc: "Lihat 18 topik resmi BKN dengan warna Hijau/Kuning/Merah, lalu klik kotak merah untuk langsung Drilling.",
-              badge: ctx.isPremium ? "18 Topik" : "3 Gratis • PRO",
+              title: "Peta Kisi-Kisi BKN",
+              desc: "Lihat 18 topik resmi BKN yang masih merah, lalu klik untuk langsung drilling bagian itu.",
+              badge: ctx.isPremium ? "18 topik" : "3 gratis",
               isFreeFriendly: false,
               icon: Grid3x3,
-              accent: "text-purple-300",
-              border: "border-purple-500/25 hover:border-purple-400/50",
-              cta: "Lihat Peta Materi",
+              cta: "Lihat peta materi",
             },
             {
               href: "/dashboard/mistakes",
               title: "Bank Salah Otomatis",
-              desc: "Kumpulkan semua soal keliru & tuntaskan dengan Spaced Repetition 2× benar berturut-turut.",
-              badge: ctx.isPremium ? "Aktif" : "HOTS #01 Gratis",
+              desc: "Semua soal yang keliru ngumpul di sini supaya diulang sampai benar 2 kali berturut-turut.",
+              badge: ctx.isPremium ? "Aktif" : "Paket #01",
               isFreeFriendly: true,
               icon: BookX,
-              accent: "text-rose-300",
-              border: "border-rose-500/25 hover:border-rose-400/45",
               cta: "Buka Bank Salah",
             },
             {
               href: "/dashboard/flashcards",
-              title: "48 Flashcard & Cheat Sheet",
-              desc: "Kartu bolak-balik Jembatan Ingat TWK, Rumus Cepat TIU, & Pola Poin 5 TKP siap hafal 5 menit.",
-              badge: "48 Kartu",
+              title: "48 Flashcard + Audio",
+              desc: "Ringkasan rumus TIU, pasal TWK, dan pola TKP yang bisa dibaca atau didengarkan sambil jalan.",
+              badge: "48 kartu",
               isFreeFriendly: true,
               icon: Layers,
-              accent: "text-[#7DE2FF]",
-              border: "border-[#00D2FF]/25 hover:border-[#00D2FF]/50",
               cta: "Buka Flashcard",
             },
             {
               href: "/dashboard/notes",
-              title: "Catatan & Bookmark H-3",
-              desc: "Tandai soal menjebak & tulis catatan singkat versimu sendiri agar praktis dibaca H-3 ujian.",
+              title: "Catatan H-3",
+              desc: "Simpan soal yang sering menjebak dan tulis catatan singkat versimu sendiri buat dibaca menjelang tes.",
               badge: "Gratis",
               isFreeFriendly: true,
               icon: Bookmark,
-              accent: "text-emerald-300",
-              border: "border-emerald-500/25 hover:border-emerald-400/45",
-              cta: "Buka Catatan H-3",
+              cta: "Buka catatan",
             },
             {
               href: "/dashboard/roadmap",
-              title: "Roadmap 30 Hari + Streak",
-              desc: "Misi harian terstruktur dari Hari 1–30 dengan Meteran Kesiapan 0–100% agar anti bingung mulai.",
-              badge: "30 Misi",
+              title: "Roadmap 30 Hari",
+              desc: "Jadwal belajar harian yang simpel biar nggak bingung hari ini harus mulai dari materi apa.",
+              badge: "30 hari",
               isFreeFriendly: true,
               icon: CalendarCheck2,
-              accent: "text-amber-300",
-              border: "border-amber-500/25 hover:border-amber-400/45",
-              cta: "Lihat Roadmap",
+              cta: "Lihat roadmap",
             },
           ].map((item) => {
             const Icon = item.icon;
@@ -425,28 +408,32 @@ export default async function DashboardOverviewPage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`group flex flex-col justify-between rounded-2xl border bg-[#121216] p-5 transition-all hover:-translate-y-0.5 ${item.border}`}
+                className="glass-card group flex flex-col justify-between rounded-2xl p-5"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.05]">
-                      <Icon className={`h-4 w-4 ${item.accent}`} />
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#0F766E] dark:bg-[#0F766E]/20 dark:text-[#2DD4BF]">
+                      <Icon className="h-4 w-4" />
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${
+                      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold ${
                         ctx.isPremium || item.isFreeFriendly
-                          ? "border border-emerald-500/30 bg-emerald-500/12 text-emerald-300"
-                          : "border border-amber-400/30 bg-amber-500/12 text-amber-200"
+                          ? "bg-[#F3F1EA] text-[#52525B] dark:bg-white/[0.06] dark:text-[#A8A69E]"
+                          : "bg-[#FEF3C7] text-[#B45309] dark:bg-amber-500/15 dark:text-amber-300"
                       }`}
                     >
                       {!ctx.isPremium && !item.isFreeFriendly && <Crown className="h-2.5 w-2.5" />}
                       {item.badge}
                     </span>
                   </div>
-                  <h3 className="mt-3.5 text-sm font-bold text-white">{item.title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#9A9AA6]">{item.desc}</p>
+                  <h3 className="mt-3.5 text-sm font-bold text-[#18181B] dark:text-white">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#52525B] dark:text-[#A8A69E]">
+                    {item.desc}
+                  </p>
                 </div>
-                <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#7DE2FF]">
+                <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
                   {item.cta}
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                 </div>
@@ -456,16 +443,15 @@ export default async function DashboardOverviewPage() {
         </div>
       </section>
 
-      {/* Scalable Multi-Edition Catalog Table/Browser */}
+      {/* Katalog Paket */}
       <section>
-        <div className="mb-3.5 flex items-center justify-between">
-          <div>
-            <h2 className="text-base font-bold text-white">Semua Paket Lintas Edisi CPNS</h2>
-            <p className="text-xs text-[#8C8C9A]">
-              Gunakan filter tahun edisi, kategori, atau pencarian untuk menemukan paket soal
-              dengan cepat.
-            </p>
-          </div>
+        <div className="mb-3.5">
+          <h2 className="text-base font-bold text-[#18181B] dark:text-[#F4F3EE]">
+            Semua paket soal lintas edisi
+          </h2>
+          <p className="text-xs text-[#52525B] dark:text-[#A8A69E]">
+            Pakai filter tahun, kategori, atau kotak pencarian untuk langsung pilih paket latihan.
+          </p>
         </div>
 
         <PackageBrowser

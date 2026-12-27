@@ -22,16 +22,16 @@ const instrumentSerif = Instrument_Serif({
 });
 
 const seoTitle =
-  "TembusASN (Tembus ASN) — Try Out CPNS Gratis & Simulasi CAT SKD BKN 2026–2027";
+  "TembusASN — Latihan Try Out CPNS & Simulasi CAT SKD BKN 2026–2027";
 const seoDescription =
-  "Tembus ASN (TembusASN): platform Try Out CPNS gratis online berstandar CAT SKD BKN 2026–2027 (KepmenPANRB 674/2026). Gratis kerjakan 30 paket (3.300 soal) + 33 paket Eksklusif VIP Ultra HOTS (total 6.930 soal), Mode Drilling, Bank Salah, 48 Flashcard & Roadmap 30 Hari.";
+  "Teman latihan Try Out CPNS online berstandar CAT SKD BKN 2026–2027 sesuai KepmenPANRB 674/2026. Mulai gratis di 30 paket soal (3.300 soal) + 33 paket VIP lanjutan, pembahasan enak dibaca, Arena By-1, Drilling, dan Bank Salah.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  applicationName: "TembusASN (Tembus ASN)",
+  applicationName: "TembusASN",
   title: {
     default: seoTitle,
-    template: `%s | TembusASN (Tembus ASN)`,
+    template: `%s | TembusASN`,
   },
   description: seoDescription,
   keywords: [
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "id_ID",
     url: siteConfig.url,
-    siteName: "TembusASN — Try Out CPNS Gratis",
+    siteName: "TembusASN",
     title: seoTitle,
     description: seoDescription,
   },
@@ -108,7 +108,7 @@ const jsonLdSchema = {
     },
     {
       "@type": "WebApplication",
-      name: "TembusASN — Try Out CPNS Gratis & CAT SKD BKN",
+      name: "TembusASN — Latihan Try Out CPNS & CAT SKD BKN",
       alternateName: "Tembus ASN",
       url: siteConfig.url,
       applicationCategory: "EducationalApplication",
@@ -126,18 +126,18 @@ const jsonLdSchema = {
 const themeInitScript = `
 (function(){
   try {
-    var t = localStorage.getItem('tembusasn_theme');
+    var t = localStorage.getItem('tembusasn_theme_v2');
     var root = document.documentElement;
-    if (t === 'light') {
-      root.classList.remove('dark');
-      root.classList.add('light');
-      root.setAttribute('data-theme', 'light');
-      root.style.colorScheme = 'light';
-    } else {
+    if (t === 'dark') {
       root.classList.remove('light');
       root.classList.add('dark');
       root.setAttribute('data-theme', 'dark');
       root.style.colorScheme = 'dark';
+    } else {
+      root.classList.remove('dark');
+      root.classList.add('light');
+      root.setAttribute('data-theme', 'light');
+      root.style.colorScheme = 'light';
     }
   } catch (e) {}
 })();
@@ -153,7 +153,7 @@ export default function RootLayout({
       lang="id"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${instrumentSerif.variable} dark`}
+      className={`${plusJakartaSans.variable} ${instrumentSerif.variable} light`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
@@ -162,7 +162,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdSchema) }}
         />
       </head>
-      <body className="min-h-screen bg-[#0A0A0C] text-[#F4F4F6] antialiased selection:bg-[#00D2FF]/25 selection:text-white">
+      <body className="min-h-screen bg-[#FAF9F5] text-[#18181B] antialiased transition-colors duration-200 dark:bg-[#111110] dark:text-[#F4F3EE]">
         <Suspense fallback={null}>
           <PageViewTracker />
           <ReferralTracker />

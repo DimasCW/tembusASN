@@ -1,36 +1,32 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, HelpCircle } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 const faqs = [
   {
-    q: "Apa saja yang bisa dicoba gratis di TembusASN?",
-    a: "Kamu bisa langsung mengerjakan 30 Paket Tryout Reguler (3.300 soal CPNS 2026 & 2027) secara gratis serta memakai seluruh program belajar: Mode Drilling 18 Topik, Bank Salah Otomatis (Spaced Repetition), 48 Flashcard & Cheat Sheet, Catatan H-3, Roadmap 30 Hari, Tantangan HOTS Harian, Radar Waktu, Resep 1-Klik, Kartu Skor 9:16, hingga Pusat Belajar tanpa login — plus BONUS Kunci Jawaban & Pembahasan Penuh di Paket HOTS #01 (2026 & 2027)! Selain itu, pelanggan Premium juga mendapat akses penuh 33 Paket Eksklusif VIP Ultra HOTS KepmenPANRB 674/2026 (total 63 paket / 6.930 soal).",
+    q: "Beneran bisa mulai gratis? Apa saja yang langsung kebuka?",
+    a: "Bisa banget. Setelah daftar, kamu langsung bisa kerjakan 30 paket tryout reguler (3.300 soal edisi 2026 & 2027), main Arena By-1, coba Mode Survival, Mode Drilling, Bank Salah, 48 Flashcard Audio, dan Roadmap 30 Hari. Plus kunci dan pembahasan lengkap gratis di Paket #01 (2026 & 2027). Kalau suatu saat butuh pembahasan semua paket dan 33 paket VIP terbaru (KepmenPANRB 674/2026), baru kamu pertimbangkan upgrade.",
   },
   {
-    q: "Apa bedanya Mode Drilling, Bank Salah, Flashcard, dan Roadmap 30 Hari?",
-    a: "Keempatnya dirancang saling terhubung: Roadmap 30 Hari memandu jadwal harianmu dari Hari 1–30; Mode Drilling melatih topik lemah secara kilat (5–25 soal); Bank Salah otomatis mengumpulkan soal yang keliru sampai kamu berhasil menjawab benar 2× berturut-turut (Tuntas); sedangkan 48 Flashcard Sakti merangkum jembatan ingat & rumus cepat yang bisa dihafalkan dalam 5 menit.",
+    q: "Kenapa yang gratis tetap perlu bikin akun dulu?",
+    a: "Supaya jawabanmu otomatis kesimpan kalau sinyal tiba-tiba putus atau browser ketutup, soal yang salah bisa masuk Bank Salah, dan riwayat nilaimu rapi dari waktu ke waktu. Daftar lewat Email juga langsung aktif tanpa nunggu link verifikasi.",
   },
   {
-    q: "Kenapa paket gratis tetap harus login akun terlebih dahulu?",
-    a: "Agar seluruh jawabanmu aman tersimpan otomatis jika sinyal terputus atau halaman tertutup, Bank Salah & progres Roadmap 30 Hari tercatat rapi, dan skormu bisa langsung masuk ke Papan Peringkat Nasional. Daftar lewat Email juga langsung instan aktif tanpa perlu menunggu email verifikasi.",
+    q: "Aku baru mulai belajar CPNS dari nol, kira-kira bakal kewalahan nggak?",
+    a: "Tenang, wajar banget kalau di tryout pertama nilainya belum tinggi. Justru enak kelihatan dari sekarang bagian mana yang lemah. Pembahasannya ditulis pakai bahasa sehari-hari dari konsep dasar, ada diagram gambar, dan ada tautan video YouTube kalau kamu mau belajar pelan-pelan.",
   },
   {
-    q: "Saya baru mulai belajar CPNS dari nol, apakah soal Super HOTS tidak terlalu susah?",
-    a: "Justru itu tujuannya: lebih baik terkejut sekarang saat latihan daripada kaget di ruang ujian asli. Begitu kamu mempelajari pembahasannya, setiap soal sudah dilengkapi Konsep Dasar bahasa pemula, Cara Jawab Cepat, langkah bertahap 1-2-3, diagram visual, bedah jebakan, serta video referensi YouTube agar mudah diikuti dari nol.",
+    q: "Enak nggak dibuka dari HP, terutama pas ngerjain soal figural?",
+    a: "Nyaman. Semua 378 soal figural dan matriks 3×3 pakai gambar vektor tajam jadi nggak buram di layar kecil, ada tombol perbesar gambar, kertas coretan digital, dan pilihan tema terang atau gelap.",
   },
   {
-    q: "Apakah soal Figural dan tampilan ujiannya nyaman dibuka dari HP?",
-    a: "Sangat nyaman. Seluruh 378 soal TIU Figural & Matriks 3×3 dirancang dengan gambar vektor tajam yang responsif di layar HP maupun laptop, lengkap dengan pilihan jawaban bergambar A–E, tombol Perbesar (zoom), Scratchpad coretan digital, coret opsi, serta pilihan Mode Gelap dan Mode Terang di seluruh website.",
+    q: "Bedanya paket Rp 15.000/tahun sama Rp 35.000 selamanya apa?",
+    a: "Isinya 100% sama persis (terbuka semua 63 paket / 6.930 soal dan seluruh pembahasan). Bedanya cuma di masa aktif: Rp 15.000 untuk 1 tahun, sedangkan Rp 35.000 bayar sekali saja dan aktif terus sampai seleksi CPNS periode berikutnya.",
   },
   {
-    q: "Bagaimana cara kerja Program Referral & Bagi Hasil TembusASN?",
-    a: "Setiap akun (termasuk akun Gratis) langsung mendapat link & kode referral unik di dashboard. Teman yang upgrade lewat linkmu otomatis dapat diskon Rp 2.000 (1 Tahun jadi Rp 13.000) atau Rp 3.000 (Selamanya jadi Rp 32.000), sementara kamu menerima komisi Rp 4.000 atau Rp 10.000 per teman. Saldo komisi bisa dicairkan tunai ke DANA/GoPay/ShopeePay/SeaBank/BRI/BNI (min. Rp 25.000) atau ditukar langsung menjadi Akses Premium Gratis!",
-  },
-  {
-    q: "Apakah akun ini bisa dipakai lagi untuk seleksi CPNS periode berikutnya?",
-    a: "Ya. Dashboard TembusASN dibangun dengan sistem multi-edisi CPNS (2026, 2027+) sehingga akun, riwayat progres, Catatan H-3, dan bank soal yang terus diperbarui tetap tersimpan rapi dalam satu tempat.",
+    q: "Program referralnya harus jadi akun berbayar dulu nggak?",
+    a: "Nggak perlu. Akun gratis pun langsung dapat kode dan link referral sendiri di dashboard. Teman yang daftar pakai linkmu dapat potongan Rp 2.000–Rp 3.000, kamu dapat komisi Rp 4.000–Rp 10.000 yang bisa dicairkan (min. Rp 25.000) atau ditukar jadi akses penuh gratis.",
   },
 ];
 
@@ -38,53 +34,42 @@ export function FaqSection() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="border-t border-white/[0.06] py-20 sm:py-24">
+    <section
+      id="faq"
+      className="border-t border-[#E7E4DC] bg-[#F4F2EC]/60 py-20 sm:py-24 dark:border-white/[0.08] dark:bg-[#151513]"
+    >
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-xs font-medium text-[#C8C8D4]">
-            <HelpCircle className="h-3.5 w-3.5 text-[#00D2FF]" />
-            Pertanyaan yang Sering Ditanyakan
-          </span>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Masih ragu sebelum{" "}
-            <span className="font-serif text-[1.12em] font-normal italic text-[#00D2FF]">
-              mencoba?
-            </span>
-          </h2>
-          <p className="mt-3 text-sm text-[#9A9AA6]">
-            Jawaban transparan untuk hal-hal yang paling sering ditanyakan pejuang ASN.
+        <div>
+          <p className="text-xs font-semibold tracking-wide text-[#0F766E] dark:text-[#2DD4BF]">
+            Pertanyaan yang sering masuk
           </p>
+          <h2 className="mt-3 text-3xl font-bold tracking-[-0.025em] text-[#18181B] sm:text-4xl dark:text-[#F4F3EE]">
+            Masih ada yang bikin ragu sebelum coba?
+          </h2>
         </div>
 
-        <div className="mt-10 space-y-3">
+        <div className="mt-8 divide-y divide-[#E4E0D5] overflow-hidden rounded-2xl border border-[#E2DFD5] bg-white dark:divide-white/[0.08] dark:border-white/[0.1] dark:bg-[#191917]">
           {faqs.map((item, idx) => {
             const isOpen = openIdx === idx;
             return (
-              <div
-                key={item.q}
-                className={`overflow-hidden rounded-2xl border transition-colors ${
-                  isOpen
-                    ? "border-[#00D2FF]/35 bg-[#12151E]"
-                    : "border-white/[0.08] bg-[#121215] hover:border-white/[0.14]"
-                }`}
-              >
+              <div key={item.q}>
                 <button
                   type="button"
                   onClick={() => setOpenIdx(isOpen ? null : idx)}
-                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#FAF9F5] dark:hover:bg-white/[0.02]"
                   aria-expanded={isOpen}
                 >
-                  <span className="text-sm font-semibold text-white sm:text-[15px]">
+                  <span className="text-sm font-semibold text-[#18181B] sm:text-[15px] dark:text-[#F4F3EE]">
                     {item.q}
                   </span>
                   <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-[#8E8E9E] transition-transform duration-200 ${
-                      isOpen ? "rotate-180 text-[#00D2FF]" : ""
+                    className={`h-4 w-4 shrink-0 text-[#71717A] transition-transform duration-200 dark:text-[#9E9C94] ${
+                      isOpen ? "rotate-180 text-[#0F766E] dark:text-[#2DD4BF]" : ""
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <div className="border-t border-white/[0.06] px-5 py-4 text-xs leading-relaxed text-[#B8B8C8] sm:text-sm">
+                  <div className="px-5 pb-4 text-xs leading-relaxed text-[#52525B] sm:text-sm dark:text-[#A8A69E]">
                     {item.a}
                   </div>
                 )}

@@ -1,36 +1,32 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
 import {
   AlertTriangle,
-  ImageIcon,
+  BookOpen,
   Lightbulb,
   ListChecks,
   Play,
-  PlayCircle,
-  Sparkles,
-  Zap,
 } from "lucide-react";
 
 const showcaseSamples = [
   {
     id: "figural",
-    label: "TIU Figural + Diagram",
-    badge: "Kunci: D (+5 Poin)",
-    topic: "Figural • Matriks 9 Kotak Superposisi XOR",
+    label: "TIU Figural",
+    badge: "Kunci: D (+5 poin)",
+    topic: "Matriks 9 Kotak · Pola XOR",
     concept:
-      "Untuk pemula: hukum XOR artinya 'yang sama saling menghapus, yang muncul sekali tetap bertahan'. Bayangkan kamu menumpuk Kolom 1 di atas Kolom 2 — kelopak yang bertumpuk langsung hilang, sisanya jadi jawaban!",
+      "Intinya simpel: aturan XOR berarti gambar yang posisinya sama saling menghapus, sedangkan yang cuma muncul sekali tetap bertahan. Bayangkan kamu menumpuk Kolom 1 di atas Kolom 2 — yang dobel hilang, sisanya jadi jawaban.",
     steps: [
       "Tumpukkan 3 kelopak Kolom 1 dengan 3 kelopak Kolom 2 pada Baris 3.",
-      "Kelopak yang posisinya SAMA di kedua kotak (tanda ✕ merah di diagram) saling meniadakan.",
-      "Kelopak yang hanya muncul di salah satu kotak (warna hijau) bertahan membentuk Gambar D.",
+      "Kelopak yang posisinya sama di kedua kotak (posisi 2 dan 4) saling menghapus.",
+      "Kelopak yang tersisa tinggal posisi 1 dan 3, persis seperti Gambar D.",
     ],
     traps: [
-      "Opsi A menjebak karena menggabungkan semua kelopak tanpa menghapus yang bertumpuk (jebakan OR).",
-      "Opsi B keliru karena justru hanya menyisakan kelopak yang sama (irisan/AND).",
+      "Opsi A menjebak karena menggabungkan semua kelopak tanpa menghapus yang bertumpuk.",
+      "Opsi B malah cuma menyisakan kelopak yang sama (kebalikannya).",
     ],
-    tip: "Trik Cepat: Cukup cek 1 kelopak yang sama di Baris 1—kalau di Kolom 3 hilang, 100% itu pola XOR!",
+    tip: "Trik cepat: cek 1 bentuk yang sama di Baris 1. Kalau di Kolom 3 hilang, hampir pasti soalnya pakai pola XOR.",
     videoTitle: "TIU CPNS — Trik Cepat Figural Matriks 9 Kotak",
     videoChannel: "Privat Al Faiz",
     diagramKind: "xor" as const,
@@ -38,40 +34,40 @@ const showcaseSamples = [
   {
     id: "silogisme",
     label: "TIU Silogisme",
-    badge: "Kunci: A (+5 Poin)",
-    topic: "Silogisme 3 Premis • Kontraposisi & De Morgan",
+    badge: "Kunci: A (+5 poin)",
+    topic: "Silogisme 3 Premis · Kontraposisi",
     concept:
-      "Untuk pemula: kita dilarang menebak di luar teks soal! Simbol (→) artinya 'maka', (∧) artinya 'DAN', (∨) artinya 'ATAU', dan (¬) artinya 'TIDAK'. Aturan sakti: jika A → B, maka TIDAK B → TIDAK A.",
+      "Aturan paling aman di silogisme: jangan menebak di luar kalimat soal. Kalau diketahui 'Jika A maka B', maka kebalikan yang pasti benar adalah 'Jika bukan B maka bukan A'.",
     steps: [
-      "Premis 2 dibalik (kontraposisi): Layak insentif → Pengawasan aktif DAN Kepuasan tidak rendah.",
-      "Karena Instansi Alpha layak insentif, kedua syarat di kanan otomatis PASTI benar.",
-      "Premis 1 butuh layanan digital aktif untuk WBK. Karena Alpha belum digital, maka Alpha PASTI belum WBK.",
+      "Balik Premis 2: karena Alpha layak insentif, berarti pengawasan aktif DAN kepuasan publiknya tidak rendah.",
+      "Cek Premis 1: syarat WBK harus layanan digital aktif DAN pengawasan berjalan.",
+      "Karena layanan digital Alpha belum aktif, maka Alpha pasti belum WBK.",
     ],
     traps: [
-      "Opsi B adalah jebakan paling banyak memakan korban: lawan kata 'rendah' adalah 'tidak rendah' (bisa sedang), bukan otomatis 'tinggi'!",
-      "Opsi C mengabaikan kata 'DAN' pada syarat WBK — gagal satu syarat berarti gugur.",
+      "Opsi B paling sering bikin keliru: lawan kata 'rendah' itu 'tidak rendah' (bisa sedang), bukan otomatis 'tinggi'.",
+      "Opsi C lupa kata penghubung 'DAN' — gagal satu syarat saja artinya tidak terpenuhi.",
     ],
-    tip: "Trik Cepat: Begitu lihat kata 'tidak rendah' vs 'tinggi' di opsi A dan B, langsung curigai salah satunya adalah jebakan negasi!",
-    videoTitle: "SOAL SILOGISME CPNS HOTS — Trik Cepat Sesuai Real Test",
+    tip: "Kalau ketemu dua opsi mirip yang cuma beda kata 'tidak rendah' vs 'tinggi', biasanya yang pakai 'tidak rendah' itu yang tepat secara logika.",
+    videoTitle: "SOAL SILOGISME CPNS — Cara Cepat Sesuai Tes Asli",
     videoChannel: "VIRACUN",
     diagramKind: "logic" as const,
   },
   {
     id: "tkp",
     label: "TKP Poin 5 vs 4",
-    badge: "Skala: B:5 · A:4 · C:3 · D:2 · E:1",
-    topic: "Pelayanan Publik • Dilema Jalur Prioritas",
+    badge: "Urutan nilai: B(5) · A(4) · C(3) · D(2) · E(1)",
+    topic: "Pelayanan Publik · Dilema Antrean",
     concept:
-      "Untuk pemula: di TKP, Poin 4 dan Poin 5 sama-sama terlihat baik! Bedanya, Poin 5 selalu menyatukan EMPATI cepat sekaligus KEPATUHAN SOP & komunikasi transparan agar tidak menimbulkan masalah baru.",
+      "Di TKP, opsi poin 4 dan poin 5 biasanya sama-sama kelihatan baik. Bedanya, opsi poin 5 menggabungkan empati cepat sekaligus tetap rapi secara SOP dan transparan biar tidak memicu konflik baru.",
     steps: [
-      "Opsi B (Poin 5) mengumumkan aturan jalur prioritas secara terbuka, memverifikasi darurat singkat, dan melayani di jalur khusus tanpa menggeser antrean warga lain.",
+      "Opsi B (Poin 5) menyampaikan aturan jalur prioritas secara terbuka, cek singkat kondisi daruratnya, lalu melayani di jalur khusus tanpa menggeser antrean warga lain.",
     ],
     traps: [
-      "Opsi A (Poin 4 — jebakan terdekat!) terlihat empatik dan cepat, tapi memotong antrean reguler tanpa transparansi aturan resmi berisiko memicu keributan warga.",
-      "Opsi C (Poin 3) melempar tanggung jawab negara ke persetujuan warga; Opsi D (Poin 2) kaku mengabaikan SOP prioritas.",
+      "Opsi A (Poin 4) kelihatan ramah dan gercep, tapi mendahulukan di loket reguler tanpa penjelasan aturan berisiko bikin warga lain protes.",
+      "Opsi C (Poin 3) melempar keputusan ke warga; Opsi D (Poin 2) terlalu kaku tanpa solusi.",
     ],
-    tip: "Trik Cepat TKP: Jika ragu antara dua opsi baik, pilih yang paling rapi secara prosedur DAN paling menjaga keadilan semua pihak!",
-    videoTitle: "Serial TKP CPNS — Pelayanan Publik (Cara Raih Poin 5)",
+    tip: "Kalau bingung memilih antara dua jawaban yang sama-sama sopan, pilih yang paling beres secara prosedur sekaligus adil untuk semua orang.",
+    videoTitle: "Bedah TKP CPNS — Pelayanan Publik Biar Dapat Poin 5",
     videoChannel: "Fandi AP",
     diagramKind: "tkp" as const,
   },
@@ -82,42 +78,39 @@ export function ExplanationShowcase() {
   const sample = showcaseSamples[activeIdx];
 
   return (
-    <section id="pembahasan" className="relative border-t border-white/[0.06] py-20 sm:py-28">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-10 -z-10 flex justify-center"
-      >
-        <div className="h-[360px] w-[760px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,210,255,0.12)_0%,rgba(139,92,246,0.1)_45%,transparent_72%)] blur-3xl" />
-      </div>
-
+    <section
+      id="pembahasan"
+      className="border-t border-[#E7E4DC] bg-[#F4F2EC]/60 py-20 sm:py-24 dark:border-white/[0.08] dark:bg-[#151513]"
+    >
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
-            <Sparkles className="h-3 w-3" />
-            Standar Pembahasan TembusASN
-          </span>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Soalnya tingkat dewa — pembahasannya{" "}
-            <span className="font-serif text-[1.12em] font-normal italic text-[#00D2FF]">
-              ramah pemula
-            </span>
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#9A9AA6] sm:text-base">
-            Tidak masalah kalau kamu baru belajar dari nol. Lihat bagaimana setiap soal dibedah
-            secara terstruktur agar mudah dipahami sekali baca:
-          </p>
+        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+          <div className="max-w-xl">
+            <p className="text-xs font-semibold tracking-wide text-[#0F766E] dark:text-[#2DD4BF]">
+              Contoh pembahasan di dalam soal
+            </p>
+            <h2 className="mt-3 text-3xl font-bold tracking-[-0.025em] text-[#18181B] sm:text-4xl dark:text-[#F4F3EE]">
+              Soalnya memang menantang, tapi pembahasannya ditulis biar{" "}
+              <span className="font-serif text-[1.12em] font-normal italic text-[#0F766E] dark:text-[#2DD4BF]">
+                enak diikuti
+              </span>{" "}
+              dari nol.
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#52525B] dark:text-[#A8A69E]">
+              Nggak sekadar kasih huruf kunci jawaban. Setiap soal diurai pelan supaya kamu tahu
+              kenapa satu opsi benar dan kenapa opsi lain menipu.
+            </p>
+          </div>
 
-          {/* Interactive Sample Switcher */}
-          <div className="mt-7 inline-flex flex-wrap justify-center gap-1 rounded-xl border border-white/[0.09] bg-[#121216] p-1 text-xs">
+          <div className="inline-flex shrink-0 flex-wrap gap-1 rounded-xl border border-[#E2DFD5] bg-white p-1 text-xs dark:border-white/[0.1] dark:bg-[#1A1A18]">
             {showcaseSamples.map((item, idx) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setActiveIdx(idx)}
-                className={`rounded-lg px-3.5 py-2 font-semibold transition-all ${
+                className={`rounded-lg px-3 py-2 font-semibold transition-colors ${
                   activeIdx === idx
-                    ? "bg-[#00D2FF]/15 text-[#7DE2FF] shadow-[inset_0_0_0_1px_rgba(0,210,255,0.3)]"
-                    : "text-[#8E8E9E] hover:text-white"
+                    ? "bg-[#0F766E] text-white"
+                    : "text-[#52525B] hover:text-[#18181B] dark:text-[#A8A69E] dark:hover:text-white"
                 }`}
               >
                 {item.label}
@@ -126,87 +119,91 @@ export function ExplanationShowcase() {
           </div>
         </div>
 
-        {/* Authentic Live-Style Pembahasan Preview Card */}
-        <motion.div
-          key={sample.id}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="mt-8 overflow-hidden rounded-2xl border border-[#00D2FF]/25 bg-gradient-to-b from-[#0E1420] to-[#0A0D14] shadow-[0_24px_70px_-24px_rgba(0,0,0,0.85)]"
-        >
-          {/* Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#00D2FF]/[0.05] px-5 py-3.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#00D2FF]/15 text-[#7DE2FF]">
-                <Sparkles className="h-3.5 w-3.5" />
-              </span>
-              <span className="text-xs font-bold text-[#BAE6FD]">
-                Contoh Tampilan Pembahasan • {sample.topic}
-              </span>
+        {/* Clean Paper Notebook Card */}
+        <div className="mt-8 overflow-hidden rounded-2xl border border-[#E2DFD5] bg-white shadow-[0_12px_32px_-24px_rgba(24,24,27,0.14)] dark:border-white/[0.1] dark:bg-[#191917] dark:shadow-none">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE7DF] bg-[#FAF9F5] px-5 py-3.5 dark:border-white/[0.08] dark:bg-[#141412]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#18181B] dark:text-[#F4F3EE]">
+              <BookOpen className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+              <span>{sample.topic}</span>
             </div>
-            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-300">
+            <span className="rounded-md bg-[#ECFDF5] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0F766E] dark:bg-[#0F766E]/20 dark:text-[#2DD4BF]">
               {sample.badge}
             </span>
           </div>
 
           <div className="space-y-4 p-5 sm:p-6">
-            {/* 1. Konsep dari Nol */}
-            <div className="rounded-xl border border-[#00D2FF]/20 bg-[#00D2FF]/[0.05] p-4">
-              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#7DE2FF]">
+            {/* 1. Konsep */}
+            <div className="rounded-xl border border-[#E7E4DC] bg-[#FAF9F5] p-4 dark:border-white/[0.08] dark:bg-[#141412]">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#0F766E] dark:text-[#2DD4BF]">
                 <Lightbulb className="h-3.5 w-3.5" />
-                1. Pahami dari Nol (Konsep Dasar)
+                Pahami intinya dulu
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-[#DCE7F5] sm:text-sm">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#3F3F46] sm:text-sm dark:text-[#D4D3CC]">
                 {sample.concept}
               </p>
             </div>
 
-            {/* 2. Mini Visual Diagram Preview */}
-            <div className="rounded-xl border border-emerald-500/20 bg-[#080C14] p-4">
-              <div className="mb-2.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                <ImageIcon className="h-3.5 w-3.5" />
-                2. Ilustrasi Visual Pembahasan
+            {/* 2. Mini Visual */}
+            <div className="rounded-xl border border-[#E7E4DC] bg-white p-4 dark:border-white/[0.08] dark:bg-[#161614]">
+              <div className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#9E9C94]">
+                Ilustrasi ringkas
               </div>
 
               {sample.diagramKind === "xor" && (
                 <div className="grid grid-cols-1 items-center gap-3 text-center sm:grid-cols-7">
-                  <div className="rounded-lg border border-white/[0.07] bg-[#0F172A] p-3 sm:col-span-2">
-                    <div className="text-[10px] font-semibold text-[#94A3B8]">KOLOM 1</div>
-                    <div className="mt-1 font-mono text-xs font-bold text-[#38BDF8]">
+                  <div className="rounded-lg border border-[#EAE7DF] bg-[#FAF9F5] p-3 sm:col-span-2 dark:border-white/[0.08] dark:bg-[#1D1D1A]">
+                    <div className="text-[10px] font-semibold text-[#71717A] dark:text-[#9E9C94]">
+                      KOLOM 1
+                    </div>
+                    <div className="mt-1 font-mono text-xs font-bold text-[#18181B] dark:text-white">
                       Kelopak: 1, 2, 4
                     </div>
                   </div>
-                  <div className="font-mono text-lg font-bold text-[#00D2FF]">⊕</div>
-                  <div className="rounded-lg border border-white/[0.07] bg-[#0F172A] p-3 sm:col-span-2">
-                    <div className="text-[10px] font-semibold text-[#94A3B8]">KOLOM 2</div>
-                    <div className="mt-1 font-mono text-xs font-bold text-[#C084FC]">
+                  <div className="font-mono text-lg font-bold text-[#0F766E] dark:text-[#2DD4BF]">
+                    ⊕
+                  </div>
+                  <div className="rounded-lg border border-[#EAE7DF] bg-[#FAF9F5] p-3 sm:col-span-2 dark:border-white/[0.08] dark:bg-[#1D1D1A]">
+                    <div className="text-[10px] font-semibold text-[#71717A] dark:text-[#9E9C94]">
+                      KOLOM 2
+                    </div>
+                    <div className="mt-1 font-mono text-xs font-bold text-[#18181B] dark:text-white">
                       Kelopak: 2, 3, 4
                     </div>
                   </div>
-                  <div className="font-mono text-lg font-bold text-emerald-400">=</div>
-                  <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3">
-                    <div className="text-[10px] font-bold text-emerald-300">HASIL (D)</div>
-                    <div className="mt-1 font-mono text-xs font-bold text-white">1 &amp; 3</div>
-                    <div className="text-[9.5px] text-rose-300">✕ 2 &amp; 4 hapus</div>
+                  <div className="font-mono text-lg font-bold text-[#71717A]">=</div>
+                  <div className="rounded-lg border border-[#0F766E]/35 bg-[#F0FDFA] p-3 dark:border-[#2DD4BF]/35 dark:bg-[#0F766E]/15">
+                    <div className="text-[10px] font-bold text-[#0F766E] dark:text-[#2DD4BF]">
+                      HASIL (D)
+                    </div>
+                    <div className="mt-1 font-mono text-xs font-bold text-[#18181B] dark:text-white">
+                      1 &amp; 3
+                    </div>
+                    <div className="text-[10px] text-[#BE123C] dark:text-rose-300">
+                      2 &amp; 4 hapus
+                    </div>
                   </div>
                 </div>
               )}
 
               {sample.diagramKind === "logic" && (
                 <div className="grid grid-cols-1 items-center gap-3 text-center sm:grid-cols-5">
-                  <div className="rounded-lg border border-[#38BDF8]/30 bg-[#0F172A] p-3 sm:col-span-2">
-                    <div className="text-[10px] font-bold text-[#7DD3FC]">PREMIS ASLI</div>
-                    <div className="mt-1 text-xs font-bold text-white">
-                      Jika WBK → Digital ∧ Pengawasan
+                  <div className="rounded-lg border border-[#EAE7DF] bg-[#FAF9F5] p-3 sm:col-span-2 dark:border-white/[0.08] dark:bg-[#1D1D1A]">
+                    <div className="text-[10px] font-bold text-[#71717A] dark:text-[#9E9C94]">
+                      KALIMAT ASLI
+                    </div>
+                    <div className="mt-1 text-xs font-bold text-[#18181B] dark:text-white">
+                      Jika WBK → Digital &amp; Pengawasan
                     </div>
                   </div>
-                  <div className="font-mono text-xl font-bold text-emerald-400">≡</div>
-                  <div className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 p-3 sm:col-span-2">
-                    <div className="text-[10px] font-bold text-emerald-300">
-                      KONTRAPOSISI (PASTI SETARA!)
+                  <div className="font-mono text-xl font-bold text-[#0F766E] dark:text-[#2DD4BF]">
+                    ≡
+                  </div>
+                  <div className="rounded-lg border border-[#0F766E]/35 bg-[#F0FDFA] p-3 sm:col-span-2 dark:border-[#2DD4BF]/35 dark:bg-[#0F766E]/15">
+                    <div className="text-[10px] font-bold text-[#0F766E] dark:text-[#2DD4BF]">
+                      KESIMPULAN SETARA
                     </div>
-                    <div className="mt-1 text-xs font-bold text-white">
-                      Belum Digital → PASTI Belum WBK
+                    <div className="mt-1 text-xs font-bold text-[#18181B] dark:text-white">
+                      Belum Digital → Pasti Belum WBK
                     </div>
                   </div>
                 </div>
@@ -215,15 +212,40 @@ export function ExplanationShowcase() {
               {sample.diagramKind === "tkp" && (
                 <div className="grid grid-cols-5 gap-2 text-center">
                   {[
-                    { k: "B", pt: 5, note: "SOP + Empati", tone: "border-emerald-500/50 bg-emerald-500/15 text-emerald-200" },
-                    { k: "A", pt: 4, note: "Jebakan 4", tone: "border-sky-500/35 bg-sky-500/10 text-sky-200" },
-                    { k: "C", pt: 3, note: "Ragu-ragu", tone: "border-white/10 bg-white/[0.03] text-[#A4A4B4]" },
-                    { k: "D", pt: 2, note: "Kaku", tone: "border-white/10 bg-white/[0.02] text-[#8A8A9A]" },
-                    { k: "E", pt: 1, note: "Pasif", tone: "border-white/10 bg-white/[0.02] text-[#707080]" },
+                    {
+                      k: "B",
+                      pt: 5,
+                      note: "SOP + Empati",
+                      tone: "border-[#0F766E]/40 bg-[#F0FDFA] text-[#0F766E] dark:border-[#2DD4BF]/40 dark:bg-[#0F766E]/20 dark:text-[#5EEAD4]",
+                    },
+                    {
+                      k: "A",
+                      pt: 4,
+                      note: "Jebakan 4",
+                      tone: "border-[#D97706]/35 bg-[#FFFBEB] text-[#B45309] dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-300",
+                    },
+                    {
+                      k: "C",
+                      pt: 3,
+                      note: "Ragu-ragu",
+                      tone: "border-[#E7E4DC] bg-[#FAF9F5] text-[#52525B] dark:border-white/[0.08] dark:bg-[#1D1D1A] dark:text-[#A8A69E]",
+                    },
+                    {
+                      k: "D",
+                      pt: 2,
+                      note: "Kaku",
+                      tone: "border-[#E7E4DC] bg-[#FAF9F5] text-[#71717A] dark:border-white/[0.08] dark:bg-[#1D1D1A] dark:text-[#8E8C84]",
+                    },
+                    {
+                      k: "E",
+                      pt: 1,
+                      note: "Pasif",
+                      tone: "border-[#E7E4DC] bg-[#FAF9F5] text-[#71717A] dark:border-white/[0.08] dark:bg-[#1D1D1A] dark:text-[#8E8C84]",
+                    },
                   ].map((item) => (
                     <div key={item.k} className={`rounded-lg border p-2 ${item.tone}`}>
                       <div className="font-mono text-xs font-bold">
-                        {item.k} ({item.pt} pt)
+                        {item.k} ({item.pt})
                       </div>
                       <div className="mt-0.5 text-[10px] opacity-85">{item.note}</div>
                     </div>
@@ -232,20 +254,20 @@ export function ExplanationShowcase() {
               )}
             </div>
 
-            {/* 3 & 4. Steps + Traps Side-by-Side on Desktop */}
+            {/* 3. Langkah & Jebakan */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4">
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                  <ListChecks className="h-3.5 w-3.5" />
-                  3. Langkah Penyelesaian Bertahap
+              <div className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F5]/70 p-4 dark:border-white/[0.08] dark:bg-[#141412]">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#18181B] dark:text-white">
+                  <ListChecks className="h-3.5 w-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                  Urutan ngerjainnya
                 </div>
                 <ol className="mt-2.5 space-y-2">
                   {sample.steps.map((st, i) => (
                     <li
                       key={i}
-                      className="flex items-start gap-2.5 text-xs leading-relaxed text-[#E4E7F2]"
+                      className="flex items-start gap-2.5 text-xs leading-relaxed text-[#3F3F46] dark:text-[#D4D3CC]"
                     >
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-emerald-500/35 bg-emerald-500/15 font-mono text-[10px] font-bold text-emerald-300">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#ECFDF5] font-mono text-[10px] font-bold text-[#0F766E] dark:bg-[#0F766E]/20 dark:text-[#2DD4BF]">
                         {i + 1}
                       </span>
                       <span>{st}</span>
@@ -254,18 +276,18 @@ export function ExplanationShowcase() {
                 </ol>
               </div>
 
-              <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-4">
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+              <div className="rounded-xl border border-[#F3E5C8] bg-[#FFFDF7] p-4 dark:border-amber-500/20 dark:bg-amber-500/[0.05]">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#B45309] dark:text-amber-300">
                   <AlertTriangle className="h-3.5 w-3.5" />
-                  4. Kenapa Opsi Lain Menjebak?
+                  Bagian yang sering bikin ketipu
                 </div>
                 <ul className="mt-2.5 space-y-2">
                   {sample.traps.map((tr, i) => (
                     <li
                       key={i}
-                      className="flex items-start gap-2 text-xs leading-relaxed text-[#E5DFD2]"
+                      className="flex items-start gap-2 text-xs leading-relaxed text-[#52525B] dark:text-[#D4D3CC]"
                     >
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D97706]" />
                       <span>{tr}</span>
                     </li>
                   ))}
@@ -273,29 +295,32 @@ export function ExplanationShowcase() {
               </div>
             </div>
 
-            {/* 5. Tip + YouTube Reference Bar */}
+            {/* 4. Catatan Cepat & Referensi Video */}
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <div className="flex items-start gap-2.5 rounded-xl border border-purple-500/25 bg-purple-500/[0.07] p-3.5 text-xs leading-relaxed text-[#E7DDFC]">
-                <Zap className="mt-0.5 h-4 w-4 shrink-0 text-purple-300" />
-                <span>{sample.tip}</span>
+              <div className="rounded-xl border border-[#E7E4DC] bg-[#FAF9F5] p-3.5 text-xs leading-relaxed text-[#3F3F46] dark:border-white/[0.08] dark:bg-[#141412] dark:text-[#D4D3CC]">
+                <strong className="text-[#18181B] dark:text-white">Catatan cepat: </strong>
+                {sample.tip}
               </div>
 
-              <div className="flex items-center gap-3 rounded-xl border border-white/[0.09] bg-[#111520] p-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-rose-600/90 text-white">
-                  <Play className="ml-0.5 h-4 w-4 fill-current" />
+              <div className="flex items-center gap-3 rounded-xl border border-[#E7E4DC] bg-[#FAF9F5] p-3 dark:border-white/[0.08] dark:bg-[#141412]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#BE123C] text-white">
+                  <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-rose-300">
-                    <PlayCircle className="h-3 w-3" />
-                    Video Referensi YouTube
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#9E9C94]">
+                    Video tambahan di YouTube
                   </div>
-                  <p className="truncate text-xs font-semibold text-white">{sample.videoTitle}</p>
-                  <p className="text-[11px] text-[#8E9EB5]">Channel: {sample.videoChannel}</p>
+                  <p className="truncate text-xs font-semibold text-[#18181B] dark:text-white">
+                    {sample.videoTitle}
+                  </p>
+                  <p className="text-[11px] text-[#71717A] dark:text-[#9E9C94]">
+                    Channel: {sample.videoChannel}
+                  </p>
                 </div>
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

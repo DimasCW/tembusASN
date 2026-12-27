@@ -1,131 +1,87 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight, CheckCircle2, MessageCircle } from "lucide-react";
+import { ArrowRight, MessageCircle } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { siteConfig } from "@/lib/config";
 
 export function FinalCtaAndFooter() {
   return (
     <>
-      <section className="py-16 sm:py-24">
+      <section className="py-16 sm:py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.05 }}
-            transition={{ duration: 0.5 }}
-            className="relative overflow-hidden rounded-3xl border border-white/[0.1] bg-[#121215] px-6 py-14 text-center sm:px-12 sm:py-16"
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_70%_at_50%_0%,rgba(0,210,255,0.2),rgba(139,92,246,0.12)_45%,transparent_80%)]"
-            />
-            <div className="relative mx-auto max-w-2xl">
-              <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Jangan tunggu hari H untuk tahu seberapa{" "}
-                <span className="font-serif text-[1.12em] font-normal italic text-[#00D2FF]">
-                  siap
-                </span>{" "}
-                kamu sebenarnya
+          <div className="rounded-2xl border border-[#DFDCD2] bg-[#F3F1EA] px-6 py-12 sm:px-12 sm:py-14 dark:border-white/[0.09] dark:bg-[#191917]">
+            <div className="max-w-2xl">
+              <h2 className="text-2xl font-bold tracking-[-0.025em] text-[#18181B] sm:text-3xl dark:text-[#F4F3EE]">
+                Nggak usah nunggu pengumuman resmi baru mulai latihan.
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-[#A4A4B4] sm:text-base">
-                Kerjakan 30 Paket SKD Super HOTS Gratis (3.300 soal) + akses Mode Drilling, Bank
-                Salah Otomatis, 48 Flashcard Sakti, Roadmap 30 Hari, Radar Waktu &amp; pembahasan
-                penuh gratis di Paket HOTS #01 — plus 33 Paket Eksklusif VIP Ultra HOTS bagi akun
-                berlangganan.
+              <p className="mt-3 text-sm leading-relaxed text-[#52525B] sm:text-base dark:text-[#A8A69E]">
+                Mulai saja dulu dari 10 menit hari ini atau kerjakan Paket #01 yang sudah gratis
+                beserta pembahasannya. Pelan-pelan tapi rutin jauh lebih aman daripada kebut
+                semalam.
               </p>
-              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href="/login?mode=register"
-                  className="btn-glow inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-6 py-3.5 text-sm font-semibold text-[#06090F] transition-all hover:brightness-110 sm:w-auto"
+                  className="btn-glow inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] dark:hover:bg-[#14B8A6] dark:hover:text-[#091311]"
                 >
-                  Mulai Semua Program Gratis
+                  Buat Akun Gratis Sekarang
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <a
                   href={siteConfig.community.whatsappGroupUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-6 py-3.5 text-sm font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20 sm:w-auto"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#D8D4C8] bg-white px-6 py-3 text-sm font-medium text-[#18181B] transition-colors hover:bg-[#FAF9F5] dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-[#F4F3EE] dark:hover:bg-white/[0.08]"
                 >
-                  <MessageCircle className="h-4 w-4" />
-                  Gabung Grup WA Pejuang
+                  <MessageCircle className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                  Gabung Grup WA Pejuang CPNS
                 </a>
               </div>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-[#848494]">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                  63 Paket (30 Gratis + 33 Eksklusif VIP)
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#00D2FF]" />
-                  Drilling · Bank Salah · 48 Flashcard · Roadmap 30H
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#A78BFA]" />
-                  Daftar instan Google / Email (tanpa verifikasi)
-                </span>
-              </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
-      <footer className="border-t border-white/[0.08] bg-[#09090B] py-10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
-          <div className="flex flex-col items-center gap-2 sm:items-start">
+      <footer className="border-t border-[#E7E4DC] bg-[#FAF9F5] py-10 dark:border-white/[0.08] dark:bg-[#111110]">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-1.5">
             <BrandLogo />
-            <p className="text-xs text-[#727280]">{siteConfig.tagline}.</p>
+            <p className="text-xs text-[#71717A] dark:text-[#8E8C84]">{siteConfig.tagline}.</p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-[#8C8C9A]">
-            <Link href="/#simulasi" className="transition-colors hover:text-white">
-              Simulasi CAT
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#52525B] dark:text-[#A8A69E]">
+            <Link href="/#simulasi" className="hover:text-[#18181B] dark:hover:text-white">
+              Coba Soal
             </Link>
-            <Link href="/formasi" className="text-[#7DE2FF] transition-colors hover:text-white">
-              Formasi 2026–2027
+            <Link href="/formasi" className="hover:text-[#18181B] dark:hover:text-white">
+              Info Formasi
             </Link>
-            <Link href="/#program" className="transition-colors hover:text-white">
-              Program Belajar
+            <Link href="/prediktor" className="hover:text-[#18181B] dark:hover:text-white">
+              Prediktor SKB
             </Link>
-            <Link href="/#referral" className="text-emerald-300 transition-colors hover:text-emerald-200">
-              Referral Komisi
-            </Link>
-            <Link href="/#fitur" className="transition-colors hover:text-white">
-              Keunggulan
-            </Link>
-            <Link href="/#pembahasan" className="transition-colors hover:text-white">
+            <Link href="/#pembahasan" className="hover:text-[#18181B] dark:hover:text-white">
               Pembahasan
             </Link>
-            <Link href="/#perbandingan" className="transition-colors hover:text-white">
+            <Link href="/#perbandingan" className="hover:text-[#18181B] dark:hover:text-white">
               Perbandingan
             </Link>
-            <Link href="/belajar" className="transition-colors hover:text-white">
-              Panduan Belajar
+            <Link href="/#referral" className="hover:text-[#18181B] dark:hover:text-white">
+              Referral
             </Link>
-            <Link href="/#faq" className="transition-colors hover:text-white">
-              FAQ
+            <Link href="/belajar" className="hover:text-[#18181B] dark:hover:text-white">
+              Panduan
             </Link>
-            <a
-              href={siteConfig.community.whatsappGroupUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-emerald-300 transition-colors hover:text-emerald-200"
-            >
-              Komunitas WA
-            </a>
-            <Link href="/login" className="transition-colors hover:text-white">
-              Masuk
-            </Link>
-            <Link href="/pricing" className="transition-colors hover:text-white">
+            <Link href="/pricing" className="hover:text-[#18181B] dark:hover:text-white">
               Akses Penuh
+            </Link>
+            <Link href="/login" className="hover:text-[#18181B] dark:hover:text-white">
+              Masuk
             </Link>
           </div>
 
-          <p className="text-xs text-[#60606E]">
-            &copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
+          <p className="text-xs text-[#71717A] dark:text-[#78766E]">
+            &copy; {new Date().getFullYear()} {siteConfig.name}
           </p>
         </div>
       </footer>

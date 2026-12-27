@@ -17,11 +17,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const initialMode = params.mode === "register" ? "register" : "login";
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#0A0A0C] px-4 py-12">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-32 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,210,255,0.18)_0%,rgba(139,92,246,0.12)_45%,transparent_72%)] blur-3xl"
-      />
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#FAF9F5] px-4 py-12 dark:bg-[#111110]">
       <div className="fixed top-4 right-4 z-20">
         <ThemeToggle />
       </div>

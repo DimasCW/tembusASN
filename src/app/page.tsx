@@ -1,13 +1,10 @@
 import { Navbar } from "@/components/landing/navbar";
 import { HeroSection } from "@/components/landing/hero-section";
 import { InstitutionStrip } from "@/components/landing/institution-strip";
-import { PainShiftSection } from "@/components/landing/pain-shift-section";
 import { FeaturesBento } from "@/components/landing/features-bento";
-import { ProgramsShowcase } from "@/components/landing/programs-showcase";
 import { ExplanationShowcase } from "@/components/landing/explanation-showcase";
 import { ComparisonSection } from "@/components/landing/comparison-section";
 import { ReferralSection } from "@/components/landing/referral-section";
-import { HowItWorksSection } from "@/components/landing/how-it-works-section";
 import { TestimonialsSection } from "@/components/landing/testimonials-section";
 import { FaqSection } from "@/components/landing/faq-section";
 import { FinalCtaAndFooter } from "@/components/landing/footer-cta";
@@ -18,26 +15,26 @@ const homepageFaqSchema = {
   mainEntity: [
     {
       "@type": "Question",
-      name: "Apa saja yang bisa dicoba gratis di Try Out CPNS TembusASN (Tembus ASN)?",
+      name: "Apa saja yang bisa langsung dicoba gratis di TembusASN?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Di TembusASN (Tembus ASN), kamu bisa mengerjakan 30 paket Try Out CPNS gratis (3.300 soal TWK, TIU Figural, TKP untuk edisi 2026 & 2027), Mode Drilling 18 Topik, Bank Salah Otomatis, 48 Flashcard Sakti, Catatan H-3, Roadmap 30 Hari, Radar Waktu, serta bonus kunci & pembahasan penuh gratis di Paket HOTS #01 (2026 & 2027). Tersedia pula 33 paket Eksklusif VIP Ultra HOTS (total 63 paket / 6.930 soal selaras KepmenPANRB 674/2026) bagi akun berlangganan.",
+        text: "Kamu bisa langsung kerjakan 30 paket tryout reguler (3.300 soal TWK, TIU Figural, dan TKP edisi 2026–2027) secara gratis, lengkap dengan Mode Drilling, Bank Salah, 48 Flashcard Audio, Roadmap 30 Hari, Arena By-1, serta pembahasan lengkap gratis di Paket #01. Kalau butuh latihan tambahan, ada 33 paket VIP sesuai KepmenPANRB 674/2026 (total 63 paket / 6.930 soal).",
       },
     },
     {
       "@type": "Question",
-      name: "Apakah Try Out SKD CPNS di TembusASN sesuai standar CAT BKN?",
+      name: "Apakah tampilan dan penilaiannya sudah sesuai standar CAT BKN?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Ya. Setiap paket berisi 110 soal (30 TWK, 35 TIU termasuk Figural visual A-E, dan 45 TKP skala poin 1-5) dengan timer 100 menit serta penilaian Passing Grade otomatis TWK 65, TIU 80, dan TKP 166.",
+        text: "Ya. Setiap paket berisi 110 soal (30 TWK, 35 TIU termasuk Figural gambar A–E, dan 45 TKP skala nilai 1–5) dengan waktu 100 menit serta perhitungan Passing Grade otomatis TWK 65, TIU 80, dan TKP 166.",
       },
     },
     {
       "@type": "Question",
-      name: "Bagaimana cara kerja Program Referral & Bagi Hasil TembusASN?",
+      name: "Bagaimana cara kerja program referral TembusASN?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Setiap akun termasuk akun gratis mendapat link referral unik. Teman yang upgrade mendapat diskon Rp 2.000-Rp 3.000, sementara pengajak menerima komisi Rp 4.000-Rp 10.000 yang bisa dicairkan tunai (min. Rp 25.000) atau ditukar menjadi Akses Premium gratis.",
+        text: "Semua akun, termasuk akun gratis, otomatis punya link referral sendiri. Teman yang upgrade dapat potongan Rp 2.000–Rp 3.000, sedangkan kamu mendapat komisi Rp 4.000–Rp 10.000 yang bisa dicairkan (minimal Rp 25.000) atau ditukar jadi akses penuh gratis.",
       },
     },
   ],
@@ -45,7 +42,7 @@ const homepageFaqSchema = {
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#0A0A0C]">
+    <div className="min-h-screen bg-[#FAF9F5] text-[#18181B] dark:bg-[#111110] dark:text-[#F4F3EE]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homepageFaqSchema) }}
@@ -54,13 +51,10 @@ export default function HomePage() {
       <main>
         <HeroSection />
         <InstitutionStrip />
-        <PainShiftSection />
         <FeaturesBento />
-        <ProgramsShowcase />
         <ExplanationShowcase />
         <ComparisonSection />
         <ReferralSection />
-        <HowItWorksSection />
         <TestimonialsSection />
         <FaqSection />
       </main>

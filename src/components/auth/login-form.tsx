@@ -2,7 +2,15 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowRight, ExternalLink, Loader2, Mail, Lock, ShieldCheck } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  ExternalLink,
+  Loader2,
+  Mail,
+  Lock,
+  ShieldCheck,
+} from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { siteConfig } from "@/lib/config";
 
@@ -59,7 +67,7 @@ export function LoginForm({
       : errorCode === "oauth_failed"
         ? {
             type: "error",
-            text: "Login Google gagal atau dibatalkan. Jika kamu membuka dari Threads/IG, silakan Buka di Chrome/Safari atau daftar instan pakai Email di bawah.",
+            text: "Login Google gagal atau dibatalkan. Kalau kamu buka dari Threads/IG, buka lewat Chrome/Safari atau langsung daftar pakai Email di bawah.",
           }
         : null
   );
@@ -127,7 +135,6 @@ export function LoginForm({
     const cleanEmail = email.trim().toLowerCase();
 
     if (mode === "register") {
-      // Gunakan pendaftaran instan server-side agar bebas batas 2 email/jam SMTP Supabase
       try {
         const regRes = await fetch("/api/auth/register", {
           method: "POST",
@@ -164,7 +171,6 @@ export function LoginForm({
         return;
       }
 
-      // Langsung masuk otomatis setelah akun terbuat & terverifikasi
       const { error: signInErr } = await supabase.auth.signInWithPassword({
         email: cleanEmail,
         password,
@@ -174,7 +180,7 @@ export function LoginForm({
         setMode("login");
         setMessage({
           type: "success",
-          text: "Akun berhasil dibuat! Silakan klik Masuk ke Dashboard untuk melanjutkan.",
+          text: "Akun berhasil dibuat. Silakan klik Masuk untuk lanjut ke dashboard.",
         });
         return;
       }
@@ -211,7 +217,7 @@ export function LoginForm({
       } else {
         setMessage({
           type: "error",
-          text: "Email atau kata sandi tidak sesuai. Jika sebelumnya daftar lewat Google, klik tombol 'Lanjutkan dengan Google'.",
+          text: "Email atau kata sandi belum cocok. Kalau dulu daftar lewat Google, klik tombol 'Lanjutkan dengan Google'.",
         });
       }
       return;
@@ -229,25 +235,27 @@ export function LoginForm({
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-white/[0.1] bg-[#121215]/95 p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)] backdrop-blur-xl sm:p-8">
+    <div className="w-full max-w-md rounded-2xl border border-[#E4E0D5] bg-white p-6 shadow-[0_14px_38px_-24px_rgba(24,24,27,0.14)] sm:p-8 dark:border-white/[0.1] dark:bg-[#191917] dark:shadow-none">
       <div className="text-center">
-        <h1 className="text-2xl font-bold tracking-tight text-white">
-          {mode === "login" ? `Masuk ke ${siteConfig.name}` : `Buat Akun Gratis`}
+        <h1 className="text-2xl font-bold tracking-tight text-[#18181B] dark:text-[#F4F3EE]">
+          {mode === "login" ? `Masuk ke ${siteConfig.name}` : "Buat akun gratis"}
         </h1>
-        <p className="mt-1.5 text-xs leading-relaxed text-[#9A9AA6]">
+        <p className="mt-1.5 text-xs leading-relaxed text-[#52525B] dark:text-[#A8A69E]">
           {mode === "login"
-            ? "Masuk untuk mengakses semua paket simulasi CAT SKD dan menyimpan riwayat nilaimu."
-            : "Daftar gratis dalam 10 detik untuk mulai mengerjakan paket simulasi CAT SKD."}
+            ? "Lanjutkan latihan CAT SKD dan pantau riwayat nilaimu."
+            : "Biar progres, Bank Salah, dan 30 paket gratis langsung tersimpan rapi."}
         </p>
       </div>
 
       {isInAppBrowser && (
-        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-3 text-xs leading-relaxed text-amber-200">
-          <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#F3D399] bg-[#FFFBEB] px-3.5 py-3 text-xs leading-relaxed text-[#78350F] dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200">
+          <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309] dark:text-amber-300" />
           <span>
-            Kamu membuka dari browser dalam aplikasi (Threads / IG / TikTok).{" "}
-            <strong className="text-white">Daftar &amp; Masuk pakai Email di bawah langsung bisa tanpa verifikasi.</strong>{" "}
-            Jika ingin Login Google, ketuk menu <strong>⋮ / ⋯ → Buka di Chrome / Safari</strong>.
+            Kamu buka dari browser aplikasi (Threads / IG / TikTok).{" "}
+            <strong className="text-[#18181B] dark:text-white">
+              Daftar &amp; masuk pakai Email di bawah langsung bisa tanpa verifikasi.
+            </strong>{" "}
+            Kalau mau pakai Google, ketuk menu <strong>⋮ / ⋯ → Buka di Chrome / Safari</strong>.
           </span>
         </div>
       )}
@@ -256,8 +264,8 @@ export function LoginForm({
         <div
           className={`mt-5 flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
             message.type === "error"
-              ? "border-rose-500/35 bg-rose-500/10 text-rose-200"
-              : "border-emerald-500/35 bg-emerald-500/10 text-emerald-200"
+              ? "border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-500/35 dark:bg-rose-500/10 dark:text-rose-200"
+              : "border-[#CCFBF1] bg-[#F0FDFA] text-[#115E59] dark:border-[#2DD4BF]/35 dark:bg-[#0F766E]/15 dark:text-[#CCFBF1]"
           }`}
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -265,12 +273,12 @@ export function LoginForm({
         </div>
       )}
 
-      {/* Primary Google One-Click Login */}
+      {/* Google One-Click Login */}
       <button
         type="button"
         onClick={handleGoogleLogin}
         disabled={loading}
-        className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/[0.14] bg-white/[0.06] px-4 py-3 text-sm font-semibold text-white transition-all hover:border-white/[0.25] hover:bg-white/[0.1] disabled:opacity-60"
+        className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#DDD9CE] bg-[#FAF9F5] px-4 py-3 text-sm font-semibold text-[#18181B] transition-colors hover:bg-[#F3F1EA] disabled:opacity-60 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
       >
         <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
           <path
@@ -294,16 +302,18 @@ export function LoginForm({
       </button>
 
       <div className="my-5 flex items-center gap-3">
-        <div className="h-px flex-1 bg-white/[0.08]" />
-        <span className="text-[11px] uppercase tracking-wider text-[#6A6A78]">atau email</span>
-        <div className="h-px flex-1 bg-white/[0.08]" />
+        <div className="h-px flex-1 bg-[#EAE7DF] dark:bg-white/[0.08]" />
+        <span className="text-[11px] uppercase tracking-wider text-[#71717A] dark:text-[#8E8C84]">
+          atau email
+        </span>
+        <div className="h-px flex-1 bg-[#EAE7DF] dark:bg-white/[0.08]" />
       </div>
 
       <form onSubmit={handleEmailSubmit} className="space-y-3.5">
         {mode === "register" && (
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#B4B4C2]">
-              Nama Lengkap
+            <label className="mb-1.5 block text-xs font-medium text-[#3F3F46] dark:text-[#D4D3CC]">
+              Nama lengkap
             </label>
             <input
               type="text"
@@ -311,30 +321,34 @@ export function LoginForm({
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Contoh: Budi Santoso"
-              className="w-full rounded-xl border border-white/[0.1] bg-[#0B0B0E] px-3.5 py-2.5 text-sm text-white placeholder-[#5B5B68] outline-none transition-colors focus:border-[#00D2FF]/60"
+              className="w-full rounded-xl border border-[#DDD9CE] bg-[#FAF9F5] px-3.5 py-2.5 text-sm text-[#18181B] placeholder-[#A1A1AA] outline-none transition-colors focus:border-[#0F766E] dark:border-white/[0.12] dark:bg-[#131311] dark:text-white dark:focus:border-[#2DD4BF]"
             />
           </div>
         )}
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-[#B4B4C2]">Email</label>
+          <label className="mb-1.5 block text-xs font-medium text-[#3F3F46] dark:text-[#D4D3CC]">
+            Email
+          </label>
           <div className="relative">
-            <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#666674]" />
+            <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#71717A]" />
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@email.com"
-              className="w-full rounded-xl border border-white/[0.1] bg-[#0B0B0E] py-2.5 pr-3.5 pl-10 text-sm text-white placeholder-[#5B5B68] outline-none transition-colors focus:border-[#00D2FF]/60"
+              className="w-full rounded-xl border border-[#DDD9CE] bg-[#FAF9F5] py-2.5 pr-3.5 pl-10 text-sm text-[#18181B] placeholder-[#A1A1AA] outline-none transition-colors focus:border-[#0F766E] dark:border-white/[0.12] dark:bg-[#131311] dark:text-white dark:focus:border-[#2DD4BF]"
             />
           </div>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-[#B4B4C2]">Kata Sandi</label>
+          <label className="mb-1.5 block text-xs font-medium text-[#3F3F46] dark:text-[#D4D3CC]">
+            Kata sandi
+          </label>
           <div className="relative">
-            <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#666674]" />
+            <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#71717A]" />
             <input
               type="password"
               required
@@ -342,7 +356,7 @@ export function LoginForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimal 6 karakter"
-              className="w-full rounded-xl border border-white/[0.1] bg-[#0B0B0E] py-2.5 pr-3.5 pl-10 text-sm text-white placeholder-[#5B5B68] outline-none transition-colors focus:border-[#00D2FF]/60"
+              className="w-full rounded-xl border border-[#DDD9CE] bg-[#FAF9F5] py-2.5 pr-3.5 pl-10 text-sm text-[#18181B] placeholder-[#A1A1AA] outline-none transition-colors focus:border-[#0F766E] dark:border-white/[0.12] dark:bg-[#131311] dark:text-white dark:focus:border-[#2DD4BF]"
             />
           </div>
         </div>
@@ -350,7 +364,7 @@ export function LoginForm({
         <button
           type="submit"
           disabled={loading}
-          className="btn-glow mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-4 py-3 text-sm font-semibold text-[#06090F] transition-all hover:brightness-110 disabled:opacity-60"
+          className="btn-glow mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] disabled:opacity-60"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -363,7 +377,7 @@ export function LoginForm({
         </button>
       </form>
 
-      <div className="mt-5 text-center text-xs text-[#8C8C9A]">
+      <div className="mt-5 text-center text-xs text-[#52525B] dark:text-[#A8A69E]">
         {mode === "login" ? (
           <>
             Belum punya akun?{" "}
@@ -373,7 +387,7 @@ export function LoginForm({
                 setMode("register");
                 setMessage(null);
               }}
-              className="font-semibold text-[#00D2FF] hover:underline"
+              className="font-semibold text-[#0F766E] hover:underline dark:text-[#2DD4BF]"
             >
               Daftar gratis
             </button>
@@ -387,7 +401,7 @@ export function LoginForm({
                 setMode("login");
                 setMessage(null);
               }}
-              className="font-semibold text-[#00D2FF] hover:underline"
+              className="font-semibold text-[#0F766E] hover:underline dark:text-[#2DD4BF]"
             >
               Masuk di sini
             </button>
@@ -395,12 +409,12 @@ export function LoginForm({
         )}
       </div>
 
-      <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-white/[0.06] pt-4 text-[11px] text-[#6E6E7C]">
-        <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+      <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-[#EAE7DF] pt-4 text-[11px] text-[#71717A] dark:border-white/[0.08] dark:text-[#8E8C84]">
+        <ShieldCheck className="h-3.5 w-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
         <span>
           {supabaseReady
-            ? "Akun gratis langsung mendapat akses simulasi CAT SKD."
-            : "Mode dev lokal aktif — tombol masuk menggunakan sesi simulasi lokal."}
+            ? "Akun gratis langsung bisa kerjakan 30 paket tryout."
+            : "Mode dev lokal aktif — tombol masuk menggunakan sesi simulasi."}
         </span>
       </div>
     </div>

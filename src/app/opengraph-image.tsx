@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "TembusASN (Tembus ASN) — Try Out CPNS Gratis & Simulasi CAT SKD BKN 2026–2027";
+  "TembusASN — Latihan Try Out CPNS & Simulasi CAT SKD BKN 2026–2027";
 export const size = {
   width: 1200,
   height: 630,
@@ -18,14 +18,14 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "56px 64px",
-          background:
-            "radial-gradient(circle at 82% 18%, rgba(0,210,255,0.22), transparent 45%), radial-gradient(circle at 18% 85%, rgba(139,92,246,0.2), transparent 45%), linear-gradient(135deg, #090B12 0%, #0F1422 55%, #120F24 100%)",
-          color: "#F8FAFC",
+          padding: "56px 68px",
+          background: "#FAF9F5",
+          color: "#18181B",
           fontFamily: "system-ui, sans-serif",
+          border: "16px solid #F3F1EA",
         }}
       >
-        {/* Top Row: Brand & Tag */}
+        {/* Top Row: Brand & Edition */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <div
@@ -33,8 +33,7 @@ export default function OpenGraphImage() {
                 width: 48,
                 height: 48,
                 borderRadius: 12,
-                background: "linear-gradient(135deg, #0E2336, #1E1B4B)",
-                border: "1px solid rgba(0,210,255,0.45)",
+                background: "#0F766E",
                 display: "flex",
                 alignItems: "flex-end",
                 justifyContent: "center",
@@ -42,13 +41,13 @@ export default function OpenGraphImage() {
                 paddingBottom: 10,
               }}
             >
-              <div style={{ width: 8, height: 14, borderRadius: 3, background: "#38BDF8" }} />
-              <div style={{ width: 8, height: 22, borderRadius: 3, background: "#00D2FF" }} />
-              <div style={{ width: 8, height: 28, borderRadius: 3, background: "#67E8F9" }} />
+              <div style={{ width: 8, height: 14, borderRadius: 3, background: "rgba(255,255,255,0.82)" }} />
+              <div style={{ width: 8, height: 22, borderRadius: 3, background: "rgba(255,255,255,0.92)" }} />
+              <div style={{ width: 8, height: 28, borderRadius: 3, background: "#FFFFFF" }} />
             </div>
-            <div style={{ display: "flex", fontSize: 34, fontWeight: 800, letterSpacing: -0.5 }}>
-              <span style={{ color: "#FFFFFF" }}>Tembus</span>
-              <span style={{ color: "#00D2FF" }}>ASN</span>
+            <div style={{ display: "flex", fontSize: 34, fontWeight: 800, letterSpacing: -0.6 }}>
+              <span style={{ color: "#18181B" }}>Tembus</span>
+              <span style={{ color: "#0F766E" }}>ASN</span>
             </div>
           </div>
 
@@ -58,33 +57,33 @@ export default function OpenGraphImage() {
               alignItems: "center",
               padding: "10px 20px",
               borderRadius: 999,
-              border: "1px solid rgba(52,211,153,0.45)",
-              background: "rgba(16,185,129,0.14)",
-              color: "#6EE7B7",
-              fontSize: 20,
+              border: "1px solid rgba(15,118,110,0.25)",
+              background: "#ECFDF5",
+              color: "#0F766E",
+              fontSize: 19,
               fontWeight: 700,
             }}
           >
-            Try Out CPNS Gratis • 2026 &amp; 2027
+            CPNS 2026 &amp; 2027 · KepmenPANRB 674/2026
           </div>
         </div>
 
         {/* Center Headline */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 980 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 960 }}>
           <div
             style={{
-              fontSize: 58,
+              fontSize: 56,
               fontWeight: 800,
               lineHeight: 1.12,
-              letterSpacing: -1.2,
-              color: "#FFFFFF",
+              letterSpacing: -1.4,
+              color: "#18181B",
             }}
           >
-            Try Out CPNS Gratis &amp; Simulasi CAT SKD BKN Super HOTS
+            Latihan SKD CPNS yang tenang, rapi, dan bisa langsung mulai gratis.
           </div>
-          <div style={{ fontSize: 26, color: "#B8C4D8", lineHeight: 1.4 }}>
-            63 Paket (6.930 Soal: 30 Gratis + 33 Eksklusif VIP 674/2026) • Mode Drilling • Bank Salah
-            • 48 Flashcard • Roadmap 30 Hari
+          <div style={{ fontSize: 25, color: "#52525B", lineHeight: 1.45 }}>
+            30 paket gratis + 33 paket VIP (6.930 soal TWK, TIU Figural, TKP), pembahasan enak
+            dibaca dari nol, Arena By-1, dan Bank Salah otomatis.
           </div>
         </div>
 
@@ -94,16 +93,16 @@ export default function OpenGraphImage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderTop: "1px solid rgba(255,255,255,0.12)",
+            borderTop: "1px solid #E5E1D8",
             paddingTop: 24,
           }}
         >
-          <div style={{ display: "flex", gap: 28, fontSize: 21, color: "#CBD5E1" }}>
-            <span>✓ 110 Soal • 100 Menit</span>
-            <span>✓ 378 Figural Visual A–E</span>
-            <span>✓ Passing Grade Otomatis</span>
+          <div style={{ display: "flex", gap: 30, fontSize: 20, color: "#3F3F46", fontWeight: 600 }}>
+            <span>110 Soal · 100 Menit</span>
+            <span>378 Figural Gambar A–E</span>
+            <span>Passing Grade Otomatis</span>
           </div>
-          <div style={{ fontSize: 22, fontWeight: 700, color: "#7DE2FF" }}>
+          <div style={{ fontSize: 22, fontWeight: 700, color: "#0F766E" }}>
             tembusasn.my.id
           </div>
         </div>

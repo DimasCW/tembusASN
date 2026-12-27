@@ -103,8 +103,8 @@ export function ExamWorkspace({
     }
   }
   const [theme, setTheme] = useState<"dark" | "light">(() => {
-    if (typeof window === "undefined") return "dark";
-    const saved = window.localStorage.getItem("tembusasn_exam_theme");
+    if (typeof window === "undefined") return "light";
+    const saved = window.localStorage.getItem("tembusasn_exam_theme_v2");
     if (saved === "light" || saved === "dark") return saved;
     return readStoredTheme();
   });

@@ -4,9 +4,9 @@
  */
 export const siteConfig = {
   name: "TembusASN",
-  tagline: "Simulasi CAT SKD CPNS Super HOTS Berstandar BKN",
+  tagline: "Ruang latihan CAT SKD CPNS yang rapi dan terukur",
   description:
-    "Uji kesiapan SKD CPNS gratis (110 soal TWK, TIU Figural bergambar, TKP skala 1–5) dengan timer 100 menit, Passing Grade otomatis, dan pembahasan ramah pemula lengkap dengan diagram visual & video.",
+    "Latihan SKD CPNS berstandar CAT BKN (110 soal TWK, TIU Figural bergambar, dan TKP skala 1–5) dengan timer 100 menit, cek Passing Grade otomatis, dan pembahasan yang enak dibaca dari nol.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://tembusasn.my.id",
   supportEmail: "halo@tembusasn.my.id",
 
@@ -21,31 +21,31 @@ export const siteConfig = {
   plans: {
     free: {
       id: "free" as const,
-      name: "Gratis",
+      name: "Akun Gratis",
       price: 0,
       periodLabel: "Selamanya",
       durationDays: null,
       description:
-        "Gratis kerjakan 30 Paket Tryout (3.300 soal) & pakai semua fitur belajar (CAT SKD, Drilling, Bank Salah, 48 Flashcard, Roadmap 30 Hari) dengan pembahasan gratis di Paket HOTS #01 (2026 & 2027).",
+        "Bisa langsung kerjakan 30 paket tryout (3.300 soal) beserta semua alat belajarnya. Pembahasan lengkap gratis di Paket #01 (edisi 2026 & 2027).",
     },
     yearly: {
       id: "yearly" as const,
-      name: "Premium 1 Tahun",
+      name: "Akses 1 Tahun",
       price: 15_000,
       periodLabel: "/ tahun",
       durationDays: 365,
       description:
-        "Buka penuh 63 paket (6.930 soal: 30 paket Reguler + 33 paket Eksklusif VIP Ultra HOTS KepmenPANRB 674/2026), kunci jawaban, cara jawab cepat & Drilling Instan selama 1 tahun.",
+        "Buka semua 63 paket (30 paket reguler + 33 paket VIP sesuai KepmenPANRB 674/2026), pembahasan lengkap dengan diagram, dan latihan tanpa batas selama setahun.",
     },
     lifetime: {
       id: "lifetime" as const,
-      name: "Premium Selamanya",
+      name: "Akses Selamanya",
       price: 35_000,
       periodLabel: "sekali bayar",
       durationDays: null,
-      badge: "Paling Hemat",
+      badge: "Paling Awet",
       description:
-        "Fitur 100% sama dengan paket 1 tahun, aktif permanen selamanya lintas periode CPNS tanpa biaya perpanjangan.",
+        "Isinya sama persis dengan paket 1 tahun, cuma bayar sekali saja dan aktif terus sampai periode CPNS berikutnya.",
     },
   },
 
@@ -72,7 +72,7 @@ export const siteConfig = {
     whatsappGroupUrl:
       process.env.NEXT_PUBLIC_WA_COMMUNITY_URL ||
       "https://chat.whatsapp.com/GVyFyfwVh7o3dU5N0ISAdp?s=cl&p=a&iam=2",
-    channelName: "Komunitas WA Pejuang TembusASN",
+    channelName: "Grup WA Pejuang CPNS",
   },
 
   /** Target Zona Aman Perankingan 3x Formasi (di atas PG minimal 311) */

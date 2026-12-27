@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowRight,
@@ -10,8 +9,6 @@ import {
   Clock,
   Flag,
   PlayCircle,
-  ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 
 type SampleTabId = "TIU" | "FIGURAL" | "TWK" | "TKP";
@@ -39,9 +36,9 @@ const sampleTabs: SampleTab[] = [
     id: "TIU",
     label: "TIU Logika",
     number: 36,
-    topic: "Silogisme 3 Premis • Super HOTS",
+    topic: "Silogisme 3 Premis",
     question:
-      "(1) Jika instansi meraih predikat WBK, maka layanan digital aktif DAN pengawasan internal berjalan.\n(2) Jika pengawasan internal tidak berjalan ATAU kepuasan publik rendah, maka instansi tidak layak dapat insentif.\n(3) Instansi Alpha layak dapat insentif, tetapi layanan digitalnya belum aktif. Kesimpulan pasti benar adalah...",
+      "(1) Jika instansi meraih predikat WBK, maka layanan digital aktif DAN pengawasan internal berjalan.\n(2) Jika pengawasan internal tidak berjalan ATAU kepuasan publik rendah, maka instansi tidak layak dapat insentif.\n(3) Instansi Alpha layak dapat insentif, tetapi layanan digitalnya belum aktif. Kesimpulan yang pasti benar adalah...",
     options: [
       {
         key: "A",
@@ -66,17 +63,17 @@ const sampleTabs: SampleTab[] = [
     ],
     correctKey: "A",
     rightFeedback:
-      "Tajam! Kamu berhasil lolos dari jebakan opsi B — lawan kata 'rendah' adalah 'tidak rendah' (bisa sedang), bukan otomatis 'tinggi'.",
+      "Pas banget. Kamu nggak ketipu opsi B: lawan kata 'rendah' itu 'tidak rendah' (bisa saja sedang), belum tentu 'tinggi'.",
     trapFeedback:
-      "Hati-hati, ini jebakan klasik SKD! Banyak peserta terkecoh menyamakan 'tidak rendah' menjadi 'tinggi' atau lupa aturan kontraposisi. Di TembusASN, langkahnya dibedah dari nol.",
+      "Sering banget ketipu di sini. Banyak yang langsung nyamain 'tidak rendah' jadi 'tinggi', padahal di logika silogisme keduanya beda. Di pembahasan, alurnya diurai pelan dari awal.",
   },
   {
     id: "FIGURAL",
-    label: "Figural Visual",
+    label: "TIU Figural",
     number: 61,
-    topic: "Figural • Rotasi Bertingkat + Orbit",
+    topic: "Rotasi Bertingkat + Orbit",
     question:
-      "Kelopak biru berputar searah jarum jam dengan sudut makin besar (+45°, +90°, lalu +135°), isi kelopak bergantian penuh-kosong, sedangkan mutiara ungu berputar BERLAWANAN jarum jam (-90°). Pola ke-4 (?) adalah...",
+      "Kelopak hijau berputar searah jarum jam dengan sudut makin besar (+45°, +90°, lalu +135°), isinya bergantian penuh dan kosong, sedangkan titik jingga berputar berlawanan jarum jam (-90°). Pola ke-4 (?) adalah...",
     options: [
       { key: "A", text: "Gambar A", figuralVariant: { deg: 225, filled: false, pearlDeg: 90 } },
       { key: "B", text: "Gambar B", figuralVariant: { deg: 270, filled: false, pearlDeg: 90 } },
@@ -86,15 +83,15 @@ const sampleTabs: SampleTab[] = [
     ],
     correctKey: "B",
     rightFeedback:
-      "Keren! Mata visualmu jeli — kelopak +135° menuju 270° (kiri), isi jadi kosong, dan mutiara mundur -90° ke kanan (90°).",
+      "Jeli banget. Kelopaknya maju +135° ke kiri (270°), isinya kosong, dan titik jingganya mundur -90° ke kanan.",
     trapFeedback:
-      "Terkecoh 1 variabel! Soal Figural TembusASN sengaja menguji 3 perubahan sekaligus — dan pembahasannya menampilkan diagram panah langkah demi langkah biar pemula langsung paham.",
+      "Kelewat satu perubahan kecil saja langsung geser opsi. Di ruang pembahasan, tiap langkah putarannya digambarkan pakai panah biar enak diikutin.",
   },
   {
     id: "TWK",
     label: "TWK Penalaran",
     number: 1,
-    topic: "Pilar Negara • Pasal 7B UUD 1945",
+    topic: "Pasal 7B UUD 1945",
     question:
       "DPR menyepakati pendapat Wakil Presiden melakukan perbuatan tercela (hadir 70%, setuju 2/3), lalu dalam 82 hari MK memutus pendapat DPR terbukti menurut hukum. Sebagian fraksi mendesak MPR langsung memberhentikan tanpa voting karena putusan MK final. Penilaian konstitusional yang tepat adalah...",
     options: [
@@ -121,17 +118,17 @@ const sampleTabs: SampleTab[] = [
     ],
     correctKey: "B",
     rightFeedback:
-      "Tepat sekali! Amar MK membuktikan secara hukum, tetapi keputusan pemberhentian akhir tetap melalui sidang & kuorum politik MPR (Pasal 7B).",
+      "Betul. Putusan MK memang membuktikan secara hukum, tapi keputusan akhir pemberhentian tetap lewat sidang dan kuorum MPR di Pasal 7B.",
     trapFeedback:
-      "Jebakan kata 'final dan mengikat'! Banyak peserta mengira putusan MK otomatis memberhentikan tanpa sidang MPR. Pembahasan kami meluruskan logika pasalnya pelan-pelan.",
+      "Kata 'final dan mengikat' memang sering bikin ragu. Padahal menurut Pasal 7B UUD 1945, MPR tetap wajib bersidang dengan syarat kuorum 3/4 hadir dan 2/3 setuju.",
   },
   {
     id: "TKP",
     label: "TKP 5 vs 4",
     number: 66,
-    topic: "Pelayanan Publik • Dilema Antrean",
+    topic: "Pelayanan Publik",
     question:
-      "Di tengah antrean loket kependudukan yang padat dan warga mulai memprotes penyerobotan, seorang ibu menggendong balita demam tinggi memohon didahulukan. Instansi sebenarnya punya aturan jalur prioritas namun belum terpajang jelas di papan luar. Sikap terbaik Anda adalah...",
+      "Di tengah antrean loket kependudukan yang padat dan warga mulai protes soal penyerobotan, seorang ibu menggendong balita demam tinggi memohon didahulukan. Instansi sebenarnya punya aturan jalur prioritas tapi belum terpajang jelas di papan luar. Sikap terbaik kamu adalah...",
     options: [
       {
         key: "A",
@@ -156,9 +153,9 @@ const sampleTabs: SampleTab[] = [
     ],
     correctKey: "B",
     rightFeedback:
-      "Skor 5/5! Opsi B menyatukan empati, transparansi publik, dan kepatuhan SOP tanpa memicu gesekan antrean reguler (Opsi A adalah jebakan Skor 4!).",
+      "Dapat poin 5. Opsi B menjaga empati sekaligus tetap rapi secara SOP dan transparan ke warga lain. Opsi A itu jebakan poin 4.",
     trapFeedback:
-      "Inilah jebakan khas TKP Poin 4 vs 5! Opsi A memang terasa cepat & empatik, tetapi mendahulukan di jalur reguler tanpa transparansi berisiko memicu konflik warga. Opsi B meraih Poin 5.",
+      "Ini contoh klasik beda poin 4 dan poin 5 di TKP. Opsi A kelihatan ramah dan cepat, tapi memotong antrean reguler bisa memicu ribut baru. Opsi B lebih aman sekaligus solutif.",
   },
 ];
 
@@ -198,21 +195,21 @@ function MiniOrganicPetal({
         cy="0"
         r="26"
         fill="none"
-        stroke="#334155"
-        strokeWidth="1.4"
+        stroke="#A1A1AA"
+        strokeWidth="1.3"
         strokeDasharray="3 3"
       />
       <g transform={`rotate(${deg})`}>
         <path
           d="M 0,-21 C 11,-10 13,4 0,15 C -13,4 -11,-10 0,-21 Z"
-          fill={filled ? "#38BDF8" : "rgba(56,189,248,0.12)"}
-          stroke="#38BDF8"
+          fill={filled ? "#0F766E" : "rgba(15,118,110,0.12)"}
+          stroke="#0F766E"
           strokeWidth="2"
           strokeLinejoin="round"
         />
-        <circle cx="0" cy="-14" r="2" fill="#F8FAFC" />
+        <circle cx="0" cy="-14" r="2" fill="#FAF9F5" />
       </g>
-      <circle cx={px} cy={py} r="4.8" fill="#C084FC" stroke="#F8FAFC" strokeWidth="1.2" />
+      <circle cx={px} cy={py} r="4.8" fill="#D97706" stroke="#FAF9F5" strokeWidth="1.2" />
     </svg>
   );
 }
@@ -226,188 +223,112 @@ export function HeroSection() {
   const isRight = selectedKey === current.correctKey;
 
   return (
-    <section className="relative overflow-hidden pt-14 pb-20 sm:pt-20 sm:pb-28">
-      {/* Ambient Radial Glow (#00D2FF + Soft Purple #8B5CF6) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-40 -z-10 flex justify-center overflow-hidden"
-      >
-        <div className="h-[540px] w-[920px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,210,255,0.22)_0%,rgba(139,92,246,0.16)_42%,rgba(10,10,12,0)_74%)] blur-3xl" />
-      </div>
-      <div
-        aria-hidden="true"
-        className="bg-grid-subtle pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_70%_55%_at_50%_20%,#000_40%,transparent_100%)]"
-      />
-
+    <section className="pt-12 pb-16 sm:pt-16 sm:pb-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Centered Psychological Value-First Copy (Zero Hard-Selling) */}
-        <div className="mx-auto max-w-3xl text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/[0.11] bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-[#D6D6E4] backdrop-blur-md"
-          >
-            <span className="flex h-2 w-2 rounded-full bg-[#00D2FF] shadow-[0_0_10px_#00D2FF]" />
-            <span>
-              63 Paket SKD Super HOTS (30 Gratis + 33 Eksklusif VIP 674/2026) · Drilling · Bank Salah · 48 Flashcard — Gratis Dicoba!
-            </span>
-          </motion.div>
+        {/* Editorial Left-Aligned Header — Instant Render, Zero Neon Blobs */}
+        <div className="max-w-3xl">
+          <p className="text-xs font-semibold tracking-wide text-[#0F766E] dark:text-[#2DD4BF]">
+            Simulasi CAT SKD CPNS 2026 &amp; 2027 · Mengacu KepmenPANRB 674/2026
+          </p>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.06 }}
-            className="text-4xl font-bold tracking-tight text-white sm:text-6xl sm:leading-[1.08]"
-          >
-            Latihan di soal yang lebih{" "}
-            <span className="bg-gradient-to-r from-[#00D2FF] via-[#7DE2FF] to-[#A78BFA] bg-clip-text font-serif text-[1.12em] font-normal italic text-transparent">
-              kejam
+          <h1 className="mt-4 text-4xl font-bold tracking-[-0.03em] text-[#18181B] sm:text-5xl sm:leading-[1.1] lg:text-[56px] dark:text-[#F4F3EE]">
+            Belajar SKD CPNS nggak harus ribet atau mahal, yang penting{" "}
+            <span className="font-serif text-[1.12em] font-normal italic text-[#0F766E] dark:text-[#2DD4BF]">
+              terukur
             </span>{" "}
-            dari ujian aslinya — biar hari H terasa{" "}
-            <span className="bg-gradient-to-r from-[#A78BFA] via-[#D8B4FE] to-[#00D2FF] bg-clip-text font-serif text-[1.12em] font-normal italic text-transparent">
-              tenang
-            </span>
-          </motion.h1>
+            setiap hari.
+          </h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.12 }}
-            className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#A0A0B0] sm:text-lg"
-          >
-            Banyak peserta pintar gugur bukan karena kurang belajar, melainkan{" "}
-            <span className="text-[#E4E4EE]">kaget menghadapi soal jebakan di bawah tekanan 100 menit</span>.
-            Uji kesiapan SKD-mu lewat simulasi CAT 110 soal level Super HOTS, lengkap dengan
-            Figural visual bergambar dan pembahasan ramah pemula dari nol.
-          </motion.p>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#52525B] sm:text-[17px] dark:text-[#A8A69E]">
+            Banyak pejuang CPNS sebenarnya sudah belajar lama, tapi tetap keteteran pas lihat
+            waktu 100 menit jalan di layar CAT. Di sini kamu bisa langsung latihan di{" "}
+            <span className="font-medium text-[#18181B] dark:text-[#F4F3EE]">
+              30 paket soal gratis (3.300 soal)
+            </span>{" "}
+            dengan tampilan bersih seperti ujian asli, plus pembahasan yang enak dibaca dari nol.
+          </p>
 
-          {/* Dual CTA — Zero-Risk Micro-Commitment */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.18 }}
-            className="mt-9 flex flex-col items-center justify-center gap-3.5 sm:flex-row"
-          >
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link
               href="/login?mode=register"
-              className="btn-glow inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-6 py-3.5 text-sm font-semibold text-[#06090F] transition-all hover:brightness-110 sm:w-auto"
+              className="btn-glow inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] dark:hover:bg-[#14B8A6] dark:hover:text-[#091311]"
             >
-              Mulai Tryout &amp; Drilling Gratis
+              Mulai Latihan Gratis
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="#simulasi"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.03] px-6 py-3.5 text-sm font-medium text-[#E4E4EC] backdrop-blur-md transition-colors hover:border-white/[0.22] hover:bg-white/[0.06] sm:w-auto"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#DDD9CE] bg-white px-6 py-3.5 text-sm font-medium text-[#18181B] transition-colors hover:bg-[#F3F1EA] dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-[#F4F3EE] dark:hover:bg-white/[0.08]"
             >
-              <PlayCircle className="h-4 w-4 text-[#00D2FF]" />
-              Coba 1 Soal Jebakan di Bawah
+              <PlayCircle className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+              Coba 1 soal dulu di bawah
             </Link>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.26 }}
-            className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-[#848494]"
-          >
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-              Daftar instan Google / Email · 30 Paket Gratis Dikerjakan
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#00D2FF]" />
-              Drilling · Bank Salah · 48 Flashcard · Roadmap 30 Hari
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-[#A78BFA]" />
-              Mode Gelap &amp; Mode Terang Seluruh Web
-            </span>
-          </motion.div>
+          <p className="mt-4 text-xs text-[#71717A] dark:text-[#8E8C84]">
+            Daftar cukup pakai Google atau Email. Langsung dapat 30 paket tryout reguler, Arena
+            By-1, Bank Salah, dan pembahasan penuh gratis di Paket #01.
+          </p>
         </div>
 
-        {/* Floating Interactive CAT UI Mockup — Live Curiosity & Instant Feedback Loop */}
-        <motion.div
-          id="simulasi"
-          initial={{ opacity: 0, y: 28 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.22 }}
-          className="relative mx-auto mt-14 max-w-5xl"
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-6 -inset-y-4 -z-10 rounded-3xl bg-gradient-to-b from-[#00D2FF]/20 via-[#8B5CF6]/12 to-transparent opacity-80 blur-2xl"
-          />
-
-          <div className="mb-3 flex items-center justify-center gap-2 text-xs text-[#9A9AA8]">
-            <Sparkles className="h-3.5 w-3.5 text-[#00D2FF]" />
+        {/* Interactive Exam Sheet Preview */}
+        <div id="simulasi" className="mt-12">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#52525B] dark:text-[#A8A69E]">
             <span>
-              <strong className="text-white">Coba klik jawaban langsung di bawah</strong> — uji
-              apakah kamu bisa lolos dari jebakan soal Super HOTS kami:
+              Biar nggak cuma lihat tulisan, coba langsung klik salah satu jawaban di bawah:
+            </span>
+            <span className="font-mono text-[11px] text-[#71717A] dark:text-[#8E8C84]">
+              Contoh tampilan ruang CAT · Paket #01
             </span>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-white/[0.11] bg-[#121215]/95 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85)] backdrop-blur-xl">
-            {/* Mockup Top Window Header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#0E0E11] px-4 py-3 sm:px-6">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                </div>
-                <span className="text-xs font-medium text-[#8C8C9A]">
-                  Simulasi CAT SKD — Paket Super HOTS #01 (Gratis)
-                </span>
+          <div className="overflow-hidden rounded-2xl border border-[#E2DFD5] bg-white shadow-[0_14px_40px_-24px_rgba(24,24,27,0.16)] dark:border-white/[0.1] dark:bg-[#191917] dark:shadow-none">
+            {/* Top Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE7DF] bg-[#F5F3EC] px-4 py-3 sm:px-6 dark:border-white/[0.08] dark:bg-[#141412]">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {sampleTabs.map((tab, idx) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTabIdx(idx)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      activeTabIdx === idx
+                        ? "bg-white text-[#0F766E] shadow-xs ring-1 ring-[#DFDCD2] dark:bg-[#232320] dark:text-[#2DD4BF] dark:ring-white/[0.1]"
+                        : "text-[#52525B] hover:text-[#18181B] dark:text-[#9E9C94] dark:hover:text-white"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="flex flex-wrap items-center rounded-lg border border-white/[0.08] bg-white/[0.03] p-0.5 text-[11px] sm:text-xs">
-                  {sampleTabs.map((tab, idx) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setActiveTabIdx(idx)}
-                      className={`rounded-md px-2.5 py-1 font-semibold transition-all ${
-                        activeTabIdx === idx
-                          ? "bg-[#00D2FF]/15 text-[#00D2FF] shadow-[inset_0_0_0_1px_rgba(0,210,255,0.3)]"
-                          : "text-[#8C8C9A] hover:text-white"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#00D2FF]/25 bg-[#00D2FF]/10 px-2.5 py-1 font-mono text-xs font-semibold text-[#7DE2FF]">
-                  <Clock className="h-3.5 w-3.5" />
-                  01:38:42
-                </div>
+              <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DFD5] bg-white px-2.5 py-1 font-mono text-xs font-semibold text-[#18181B] dark:border-white/[0.1] dark:bg-[#1E1E1B] dark:text-[#F4F3EE]">
+                <Clock className="h-3.5 w-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                01:38:42
               </div>
             </div>
 
-            {/* Mockup Body */}
-            <div className="grid grid-cols-1 divide-y divide-white/[0.08] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-              {/* Left: Interactive Question Area */}
+            {/* Body */}
+            <div className="grid grid-cols-1 divide-y divide-[#EAE7DF] lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-white/[0.08]">
+              {/* Question Column */}
               <div className="p-5 sm:p-7 lg:col-span-8">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md border border-[#00D2FF]/30 bg-[#00D2FF]/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-[#00D2FF]">
-                      Soal No. {current.number}
+                    <span className="rounded-md bg-[#ECFDF5] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#0F766E] dark:bg-[#0F766E]/20 dark:text-[#2DD4BF]">
+                      No. {current.number}
                     </span>
-                    <span className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 text-xs text-[#9A9AA6]">
+                    <span className="text-xs font-medium text-[#71717A] dark:text-[#9E9C94]">
                       {current.topic}
                     </span>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-xs text-amber-300/80">
+                  <span className="inline-flex items-center gap-1 text-xs text-[#B45309] dark:text-amber-300">
                     <Flag className="h-3 w-3" />
-                    Ragu-ragu
+                    Tandai ragu-ragu
                   </span>
                 </div>
 
-                {/* Mini Figural Prompt Preview when on FIGURAL tab */}
                 {current.id === "FIGURAL" && (
-                  <div className="mb-4 grid grid-cols-4 gap-2 rounded-xl border border-white/[0.08] bg-[#0B0F1A] p-3">
+                  <div className="mb-4 grid grid-cols-4 gap-2 rounded-xl border border-[#EAE7DF] bg-[#FAF9F5] p-3 dark:border-white/[0.08] dark:bg-[#131311]">
                     {[
                       { label: "Pola 1", deg: 0, filled: true, pearlDeg: 0 },
                       { label: "Pola 2", deg: 45, filled: false, pearlDeg: 270 },
@@ -415,31 +336,34 @@ export function HeroSection() {
                     ].map((step) => (
                       <div
                         key={step.label}
-                        className="rounded-lg border border-white/[0.07] bg-[#111827] py-2 text-center"
+                        className="rounded-lg border border-[#E7E4DC] bg-white py-2 text-center dark:border-white/[0.07] dark:bg-[#1B1B19]"
                       >
-                        <div className="mb-1 text-[10px] font-semibold text-[#8E9EB5]">
+                        <div className="mb-1 text-[10px] font-semibold text-[#71717A] dark:text-[#9E9C94]">
                           {step.label}
                         </div>
                         <MiniOrganicPetal
                           deg={step.deg}
                           filled={step.filled}
                           pearlDeg={step.pearlDeg}
-                          size={50}
+                          size={48}
                         />
                       </div>
                     ))}
-                    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#00D2FF]/50 bg-[#00D2FF]/[0.06] py-2">
-                      <div className="text-[10px] font-semibold text-[#7DE2FF]">Pola 4</div>
-                      <div className="mt-1 font-mono text-2xl font-bold text-[#00D2FF]">?</div>
+                    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#0F766E]/50 bg-[#F0FDFA] py-2 dark:border-[#2DD4BF]/40 dark:bg-[#0F766E]/10">
+                      <div className="text-[10px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                        Pola 4
+                      </div>
+                      <div className="mt-1 font-mono text-2xl font-bold text-[#0F766E] dark:text-[#2DD4BF]">
+                        ?
+                      </div>
                     </div>
                   </div>
                 )}
 
-                <p className="whitespace-pre-line text-sm leading-relaxed text-[#ECECF4] sm:text-[15px]">
+                <p className="whitespace-pre-line text-sm leading-relaxed text-[#18181B] sm:text-[15px] dark:text-[#F4F3EE]">
                   {current.question}
                 </p>
 
-                {/* Options: Visual A-E Grid for Figural OR Clean List for Text */}
                 {current.id === "FIGURAL" ? (
                   <div className="mt-5 grid grid-cols-5 gap-2">
                     {current.options.map((opt) => {
@@ -454,15 +378,15 @@ export function HeroSection() {
                               [current.id]: opt.key,
                             }))
                           }
-                          className={`flex flex-col items-center rounded-xl border p-2 transition-all ${
+                          className={`flex flex-col items-center rounded-xl border p-2 transition-colors ${
                             isSelected
                               ? opt.key === current.correctKey
-                                ? "border-emerald-400/70 bg-emerald-500/15 ring-1 ring-emerald-400/40"
-                                : "border-amber-400/70 bg-amber-500/15 ring-1 ring-amber-400/40"
-                              : "border-white/[0.08] bg-[#0B0F1A] hover:border-white/[0.2]"
+                                ? "border-[#0F766E] bg-[#F0FDFA] ring-1 ring-[#0F766E]/30 dark:border-[#2DD4BF] dark:bg-[#0F766E]/20"
+                                : "border-[#D97706] bg-[#FFFBEB] ring-1 ring-[#D97706]/30 dark:border-amber-400 dark:bg-amber-500/15"
+                              : "border-[#E7E4DC] bg-[#FAF9F5] hover:border-[#CFCAC0] dark:border-white/[0.08] dark:bg-[#141412] dark:hover:border-white/[0.2]"
                           }`}
                         >
-                          <span className="mb-1 font-mono text-[11px] font-bold text-[#C8D4E6]">
+                          <span className="mb-1 font-mono text-[11px] font-bold text-[#3F3F46] dark:text-[#D4D3CC]">
                             {opt.key}
                           </span>
                           {opt.figuralVariant && (
@@ -470,7 +394,7 @@ export function HeroSection() {
                               deg={opt.figuralVariant.deg}
                               filled={opt.figuralVariant.filled}
                               pearlDeg={opt.figuralVariant.pearlDeg}
-                              size={46}
+                              size={44}
                             />
                           )}
                         </button>
@@ -478,7 +402,7 @@ export function HeroSection() {
                     })}
                   </div>
                 ) : (
-                  <div className="mt-5 space-y-2.5">
+                  <div className="mt-5 space-y-2">
                     {current.options.map((opt) => {
                       const isSelected = selectedKey === opt.key;
                       return (
@@ -491,21 +415,21 @@ export function HeroSection() {
                               [current.id]: opt.key,
                             }))
                           }
-                          className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs transition-all sm:text-sm ${
+                          className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs transition-colors sm:text-sm ${
                             isSelected
                               ? opt.key === current.correctKey
-                                ? "border-emerald-400/60 bg-emerald-500/10 text-white"
-                                : "border-amber-400/60 bg-amber-500/10 text-white"
-                              : "border-white/[0.07] bg-white/[0.02] text-[#B8B8C6] hover:border-white/[0.16] hover:bg-white/[0.04]"
+                                ? "border-[#0F766E] bg-[#F0FDFA] text-[#18181B] dark:border-[#2DD4BF] dark:bg-[#0F766E]/20 dark:text-white"
+                                : "border-[#D97706] bg-[#FFFBEB] text-[#18181B] dark:border-amber-400 dark:bg-amber-500/15 dark:text-white"
+                              : "border-[#EAE7DF] bg-[#FAF9F5]/60 text-[#3F3F46] hover:border-[#D5D0C4] hover:bg-[#F3F1EA] dark:border-white/[0.08] dark:bg-white/[0.02] dark:text-[#D4D3CC] dark:hover:border-white/[0.16] dark:hover:bg-white/[0.05]"
                           }`}
                         >
                           <span
                             className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
                               isSelected
                                 ? opt.key === current.correctKey
-                                  ? "bg-emerald-400 text-[#051811]"
-                                  : "bg-amber-400 text-[#1D1203]"
-                                : "border border-white/15 bg-white/[0.04] text-[#9A9AA6]"
+                                  ? "bg-[#0F766E] text-white"
+                                  : "bg-[#D97706] text-white"
+                                : "border border-[#DCD8CD] bg-white text-[#52525B] dark:border-white/[0.14] dark:bg-white/[0.05] dark:text-[#A8A69E]"
                             }`}
                           >
                             {opt.key}
@@ -517,46 +441,47 @@ export function HeroSection() {
                   </div>
                 )}
 
-                {/* Instant Psychological Feedback Teaser (Triggers Curiosity + AHA! Moment) */}
                 {selectedKey ? (
                   <div
                     className={`mt-4 flex flex-col justify-between gap-3 rounded-xl border p-3.5 sm:flex-row sm:items-center ${
                       isRight
-                        ? "border-emerald-500/35 bg-emerald-500/[0.08] text-emerald-100"
-                        : "border-amber-500/35 bg-amber-500/[0.08] text-amber-100"
+                        ? "border-[#0F766E]/25 bg-[#F0FDFA] text-[#134E4A] dark:border-[#2DD4BF]/30 dark:bg-[#0F766E]/15 dark:text-[#CCFBF1]"
+                        : "border-[#D97706]/30 bg-[#FFFBEB] text-[#78350F] dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-100"
                     }`}
                   >
                     <div className="flex items-start gap-2.5 text-xs leading-relaxed">
                       {isRight ? (
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" />
                       ) : (
-                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706] dark:text-amber-400" />
                       )}
                       <span>{isRight ? current.rightFeedback : current.trapFeedback}</span>
                     </div>
                     <Link
                       href="/login?mode=register"
-                      className="inline-flex shrink-0 items-center gap-1 self-start rounded-lg bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-white/20 sm:self-center"
+                      className="inline-flex shrink-0 items-center gap-1 self-start rounded-lg bg-[#0F766E] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#115E59] sm:self-center"
                     >
-                      Coba 110 Soal Gratis
+                      Coba 110 soal gratis
                       <ArrowRight className="h-3 w-3" />
                     </Link>
                   </div>
                 ) : (
-                  <p className="mt-4 text-center text-[11px] text-[#7A7A8B]">
-                    Pilih salah satu opsi di atas untuk menguji ketelitianmu secara instan.
+                  <p className="mt-4 text-xs text-[#71717A] dark:text-[#8E8C84]">
+                    Klik salah satu pilihan di atas untuk langsung melihat koreksinya.
                   </p>
                 )}
               </div>
 
-              {/* Right: Navigation Grid & Live Score Preview */}
-              <div className="flex flex-col justify-between bg-[#0F0F13] p-5 sm:p-6 lg:col-span-4">
+              {/* Right Navigation Preview */}
+              <div className="flex flex-col justify-between bg-[#F7F5EF] p-5 sm:p-6 lg:col-span-4 dark:bg-[#141412]">
                 <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#8C8C9A]">
-                      Navigasi Soal (1–110)
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[#52525B] dark:text-[#A8A69E]">
+                      Nomor Soal (1–110)
                     </span>
-                    <span className="text-xs font-medium text-emerald-400">84/110 Terjawab</span>
+                    <span className="font-medium text-[#0F766E] dark:text-[#2DD4BF]">
+                      84 terjawab
+                    </span>
                   </div>
 
                   <div className="mt-3 grid grid-cols-6 gap-1.5">
@@ -564,12 +489,12 @@ export function HeroSection() {
                       const num = idx + 19;
                       const style =
                         status === "active"
-                          ? "border-[#00D2FF] bg-[#00D2FF]/20 text-[#00D2FF] ring-1 ring-[#00D2FF]/50"
+                          ? "border-[#0F766E] bg-[#0F766E] text-white"
                           : status === "answered"
-                            ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
+                            ? "border-[#99F6E4] bg-[#ECFDF5] text-[#0F766E] dark:border-[#0F766E]/40 dark:bg-[#0F766E]/20 dark:text-[#5EEAD4]"
                             : status === "flagged"
-                              ? "border-amber-500/35 bg-amber-500/15 text-amber-300"
-                              : "border-white/[0.08] bg-white/[0.02] text-[#6F6F7D]";
+                              ? "border-[#FCD34D] bg-[#FEF3C7] text-[#B45309] dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300"
+                              : "border-[#E4E0D5] bg-white text-[#71717A] dark:border-white/[0.08] dark:bg-[#1C1C1A] dark:text-[#78766E]";
                       return (
                         <div
                           key={num}
@@ -581,28 +506,34 @@ export function HeroSection() {
                     })}
                   </div>
 
-                  {/* Passing Grade Summary Card */}
-                  <div className="mt-5 rounded-xl border border-white/[0.08] bg-[#141418] p-3.5">
+                  {/* Passing Grade Snapshot */}
+                  <div className="mt-5 rounded-xl border border-[#E4E0D5] bg-white p-3.5 dark:border-white/[0.08] dark:bg-[#1A1A18]">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[#A8A8B6]">Evaluasi Passing Grade</span>
-                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                        LULUS PG
+                      <span className="font-medium text-[#52525B] dark:text-[#A8A69E]">
+                        Ringkasan Skor
+                      </span>
+                      <span className="rounded-md bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-semibold text-[#0F766E] dark:bg-[#0F766E]/20 dark:text-[#2DD4BF]">
+                        Lulus PG
                       </span>
                     </div>
-                    <div className="mt-3 space-y-2 text-[11px]">
+                    <div className="mt-3 space-y-2.5 text-[11px]">
                       {[
-                        { label: "TWK", score: 115, pg: 65, pct: "77%", bar: "from-[#00D2FF] to-sky-400" },
-                        { label: "TIU", score: 140, pg: 80, pct: "80%", bar: "from-[#8B5CF6] to-fuchsia-400" },
-                        { label: "TKP", score: 192, pg: 166, pct: "85%", bar: "from-emerald-400 to-teal-300" },
+                        { label: "TWK", score: 115, pg: 65, pct: "77%" },
+                        { label: "TIU", score: 140, pg: 80, pct: "80%" },
+                        { label: "TKP", score: 192, pg: 166, pct: "85%" },
                       ].map((row) => (
                         <div key={row.label}>
-                          <div className="mb-1 flex justify-between text-[#B4B4C2]">
-                            <span>{row.label} (PG {row.pg})</span>
-                            <span className="font-semibold text-white">{row.score}</span>
+                          <div className="mb-1 flex justify-between text-[#52525B] dark:text-[#A8A69E]">
+                            <span>
+                              {row.label} (PG {row.pg})
+                            </span>
+                            <span className="font-mono font-semibold text-[#18181B] dark:text-white">
+                              {row.score}
+                            </span>
                           </div>
-                          <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+                          <div className="h-1.5 overflow-hidden rounded-full bg-[#ECE9E0] dark:bg-white/[0.08]">
                             <div
-                              className={`h-full rounded-full bg-gradient-to-r ${row.bar}`}
+                              className="h-full rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]"
                               style={{ width: row.pct }}
                             />
                           </div>
@@ -612,17 +543,16 @@ export function HeroSection() {
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-[11px] text-[#8E8E9E]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5 text-[#00D2FF]" />
-                    Auto-save anti-hilang
+                <div className="mt-4 flex items-center justify-between rounded-lg border border-[#E4E0D5] bg-white px-3 py-2 text-[11px] text-[#52525B] dark:border-white/[0.08] dark:bg-[#1A1A18] dark:text-[#A8A69E]">
+                  <span>Jawaban otomatis tersimpan</span>
+                  <span className="font-mono font-semibold text-[#18181B] dark:text-white">
+                    447 / 550
                   </span>
-                  <span className="font-mono font-semibold text-white">447 / 550</span>
                 </div>
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

@@ -2,24 +2,23 @@ import { Navbar } from "@/components/landing/navbar";
 import { PricingSection } from "@/components/landing/pricing-section";
 import { FinalCtaAndFooter } from "@/components/landing/footer-cta";
 import { getAuthenticatedSession } from "@/lib/auth/session";
-import { HelpCircle } from "lucide-react";
 
 const faqs = [
   {
     q: "Apa bedanya paket Rp 15.000/tahun dan Rp 35.000 selamanya?",
-    a: "Fiturnya 100% sama: membuka penuh 63 paket (6.930 soal: 30 paket Reguler 2026 & 2027 + 33 paket Eksklusif VIP Ultra HOTS selaras KepmenPANRB 674/2026), Mode Drilling 18 topik, Bank Salah Otomatis (Spaced Repetition), Resep Belajar 1-Klik, Radar Waktu Per Soal, 48 Flashcard & Cheat Sheet 1 Halaman, serta Roadmap 30 Hari Tembus NIP. Bedanya hanya di masa berlaku: Rp 15.000 aktif 365 hari, sedangkan Rp 35.000 aktif selamanya tanpa perpanjangan.",
+    a: "Fiturnya 100% sama: terbuka semua 63 paket (30 paket reguler + 33 paket VIP sesuai KepmenPANRB 674/2026), pembahasan lengkap dengan diagram, Mode Drilling 18 topik, Bank Salah otomatis, Gym TIU tanpa batas, dan Peta Kisi-Kisi. Bedanya cuma di durasi: Rp 15.000 aktif 365 hari, sedangkan Rp 35.000 aktif terus tanpa perpanjangan.",
   },
   {
-    q: "Apa saja yang didapat di akun Gratis (Rp 0)?",
-    a: "Akun gratis langsung bisa mengerjakan 30 Paket Tryout Reguler (3.300 soal CPNS 2026 & 2027) secara gratis serta memakai seluruh fitur TembusASN: Resep Belajar 1-Klik, Radar Waktu, 48 Flashcard & Cheat Sheet, Catatan H-3, Roadmap 30 Hari, Ranking Nasional, dan Kartu Skor 9:16 — plus BONUS Kunci Jawaban, Pembahasan Penuh, Mode Drilling, dan Bank Salah di Paket HOTS #01 (2026 & 2027). Upgrade Premium membuka kunci & pembahasan seluruh 30 paket tersebut PLUS akses penuh 33 Paket Eksklusif VIP Ultra HOTS KepmenPANRB 674/2026 (total 63 paket / 6.930 soal).",
+    q: "Kalau belum mau bayar, akun gratis dapat apa saja?",
+    a: "Akun gratis tetap bisa kerjakan 30 paket tryout reguler (3.300 soal edisi 2026 & 2027), main Arena By-1, coba Mode Survival, Prediktor SKB, 48 Flashcard Audio, Catatan H-3, dan Roadmap 30 Hari — plus kunci dan pembahasan lengkap gratis di Paket #01 (2026 & 2027).",
   },
   {
-    q: "Kalau saya beli paket 1 Tahun dulu, bisakah nanti upgrade ke Selamanya?",
-    a: "Bisa. Kapan pun kamu membeli paket Rp 35.000 Selamanya, akunmu langsung berubah permanen tanpa masa kedaluwarsa. Jika kamu memperpanjang paket 1 Tahun sebelum habis, masa aktif akan ditambah +365 hari dari tanggal berakhir sebelumnya.",
+    q: "Kalau beli paket 1 Tahun dulu, nanti bisa lanjut ke Selamanya?",
+    a: "Bisa. Kapan pun kamu ambil paket Rp 35.000 Selamanya, status akunmu langsung jadi permanen tanpa masa kedaluwarsa.",
   },
   {
-    q: "Bagaimana cara pembayarannya dan berapa lama aktifnya?",
-    a: "Pembayaran dilakukan melalui Transfer Bank ke rekening BRI atau BNI a.n. DIMAS CHANDRA WINATA, lalu kirim bukti transfer ke WhatsApp Admin (0813-7175-8592). Setelah diverifikasi, Akses Penuh langsung aktif di akunmu.",
+    q: "Cara bayarnya lewat apa dan berapa lama aktifnya?",
+    a: "Transfer Bank ke rekening BRI atau BNI a.n. DIMAS CHANDRA WINATA, lalu kirim bukti transfer ke WhatsApp Admin (0813-7175-8592). Begitu dicek, akses penuh langsung aktif di akunmu.",
   },
 ];
 
@@ -27,7 +26,7 @@ export default async function PricingPage() {
   const session = await getAuthenticatedSession();
 
   return (
-    <div className="min-h-screen bg-[#0A0A0C]">
+    <div className="min-h-screen bg-[#FAF9F5] text-[#18181B] dark:bg-[#111110] dark:text-[#F4F3EE]">
       <Navbar />
       <main>
         <PricingSection
@@ -35,14 +34,13 @@ export default async function PricingPage() {
           currentPlan={session?.planType ?? "free"}
         />
 
-        <section className="border-t border-white/[0.06] py-20">
+        <section className="border-t border-[#E7E4DC] bg-[#F4F2EC]/60 py-16 sm:py-20 dark:border-white/[0.08] dark:bg-[#151513]">
           <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-10 text-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-xs font-medium text-[#C8C8D4]">
-                <HelpCircle className="h-3.5 w-3.5 text-[#00D2FF]" />
-                Pertanyaan Umum
-              </span>
-              <h2 className="mt-4 text-2xl font-bold text-white sm:text-3xl">
+            <div className="mb-8">
+              <p className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                Pertanyaan seputar pembayaran
+              </p>
+              <h2 className="mt-2 text-2xl font-bold text-[#18181B] sm:text-3xl dark:text-[#F4F3EE]">
                 Hal yang sering ditanyakan
               </h2>
             </div>
@@ -51,10 +49,14 @@ export default async function PricingPage() {
               {faqs.map((item) => (
                 <div
                   key={item.q}
-                  className="rounded-2xl border border-white/[0.08] bg-[#121215] p-5 sm:p-6"
+                  className="rounded-2xl border border-[#E4E0D5] bg-white p-5 sm:p-6 dark:border-white/[0.09] dark:bg-[#191917]"
                 >
-                  <h3 className="text-sm font-semibold text-white sm:text-base">{item.q}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#9A9AA6]">{item.a}</p>
+                  <h3 className="text-sm font-semibold text-[#18181B] sm:text-base dark:text-white">
+                    {item.q}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#52525B] sm:text-sm dark:text-[#A8A69E]">
+                    {item.a}
+                  </p>
                 </div>
               ))}
             </div>
