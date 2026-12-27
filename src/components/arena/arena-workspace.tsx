@@ -122,6 +122,11 @@ export function ArenaWorkspace({
   const [expandedReviewId, setExpandedReviewId] = useState<string | null>(null);
   const autoSubmittedRef = useRef(false);
   const autoJoinAttemptedRef = useRef(false);
+  const activeMatchIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    activeMatchIdRef.current = match?.id ?? null;
+  }, [match]);
 
   const refreshLobby = useCallback(async () => {
     try {
@@ -145,9 +150,15 @@ export function ArenaWorkspace({
         return;
       }
       const state = (await res.json()) as ArenaMatchStateView;
+      // Abaikan respon polling basi jika user sudah berpindah ke pertandingan lain
+      if (!resetIdx && activeMatchIdRef.current && activeMatchIdRef.current !== matchId && state.id !== activeMatchIdRef.current) {
+        return;
+      }
+      const switchedRoom = state.id !== matchId;
+      activeMatchIdRef.current = state.id;
       setMatch(state);
       setDisplaySeconds(state.remainingSeconds);
-      if (resetIdx) {
+      if (resetIdx || switchedRoom) {
         setCurrentIdx(0);
         setWaitElapsedSec(0);
         setExpandedReviewId(null);
@@ -218,7 +229,7 @@ export function ArenaWorkspace({
       (match.status === "open" && match.me.finished);
     if (!needsPoll) return;
 
-    const intervalMs = match.status === "waiting" ? 2000 : 2500;
+    const intervalMs = match.status === "waiting" ? 1500 : 2500;
     const id = window.setInterval(() => {
       void loadMatch(match.id, false);
     }, intervalMs);

@@ -282,6 +282,140 @@ export async function ensureArenaRating(
   return { rating: mapRatingRow(inserted), migrationRequired: false };
 }
 
+const LIVE_HEARTBEAT_WINDOW_MS = 90 * 1000;
+
+/**
+ * Reconcile atomik untuk antrean ranked_live:
+ * - Refresh heartbeat (updated_at) agar pemain yang menunggu > 2 menit tetap terdeteksi online.
+ * - Jika ada pemain lain yang juga sedang waiting (termasuk karena klik Start bersamaan di milidetik yang sama),
+ *   gabungkan kedua pemain ke 1 pertandingan secara atomik tanpa deadlock!
+ */
+async function reconcileWaitingLiveMatch(
+  myMatch: Pick<
+    RawMatchRow,
+    | "id"
+    | "room_code"
+    | "match_type"
+    | "mode"
+    | "question_pool"
+    | "status"
+    | "player1_id"
+    | "player1_name"
+    | "player1_rating_before"
+    | "created_at"
+  >
+): Promise<{ matchId: string; roomCode: string; paired: boolean }> {
+  if (myMatch.status !== "waiting" || myMatch.match_type !== "ranked_live") {
+    return { matchId: myMatch.id, roomCode: myMatch.room_code, paired: false };
+  }
+
+  const supabase = createServiceRoleClient();
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+  const heartbeatCutoffIso = new Date(nowMs - LIVE_HEARTBEAT_WINDOW_MS).toISOString();
+
+  // 1. Refresh heartbeat updated_at pada room waiting kita (hanya jika masih waiting & kosong)
+  await supabase
+    .from("arena_matches")
+    .update({ updated_at: nowIso })
+    .eq("id", myMatch.id)
+    .eq("status", "waiting")
+    .is("player2_id", null);
+
+  // 2. Cari antrean waiting lain yang masih aktif heartbeat-nya di mode & pool yang sama
+  const { data: others } = await supabase
+    .from("arena_matches")
+    .select("id, room_code, player1_rating_before, created_at")
+    .eq("status", "waiting")
+    .eq("match_type", "ranked_live")
+    .eq("mode", myMatch.mode)
+    .eq("question_pool", myMatch.question_pool)
+    .neq("player1_id", myMatch.player1_id)
+    .is("player2_id", null)
+    .gte("updated_at", heartbeatCutoffIso)
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true })
+    .limit(10);
+
+  if (!others || others.length === 0) {
+    return { matchId: myMatch.id, roomCode: myMatch.room_code, paired: false };
+  }
+
+  const myCreatedMs = new Date(myMatch.created_at).getTime();
+  const waitedSec = (nowMs - myCreatedMs) / 1000;
+
+  // Tie-breaker deterministik: room yang lebih baru mengalah & gabung ke room yang lebih lama
+  // agar dua pemain tidak saling klaim di saat yang sama. Jika sudah > 3 dtk, boleh klaim siapa saja.
+  const eligible = others.filter((cand) => {
+    if (waitedSec >= 3) return true;
+    const candMs = new Date(String(cand.created_at)).getTime();
+    if (candMs !== myCreatedMs) return candMs < myCreatedMs;
+    return String(cand.id) < myMatch.id;
+  });
+
+  if (eligible.length === 0) {
+    return { matchId: myMatch.id, roomCode: myMatch.room_code, paired: false };
+  }
+
+  // Urutkan berdasarkan selisih rating terdekat (tetap terima beda rating berapa pun!)
+  const sorted = [...eligible].sort(
+    (a, b) =>
+      Math.abs(Number(a.player1_rating_before) - myMatch.player1_rating_before) -
+      Math.abs(Number(b.player1_rating_before) - myMatch.player1_rating_before)
+  );
+
+  // 3. Kunci atomik: batalkan room waiting kita dulu sebelum klaim lawan agar tidak bisa double-match
+  const { data: cancelledSelf } = await supabase
+    .from("arena_matches")
+    .update({ status: "cancelled", updated_at: nowIso })
+    .eq("id", myMatch.id)
+    .eq("status", "waiting")
+    .is("player2_id", null)
+    .select("id")
+    .maybeSingle();
+
+  if (!cancelledSelf) {
+    // Seseorang baru saja masuk ke room kita! Kita sudah matched di myMatch.id.
+    return { matchId: myMatch.id, roomCode: myMatch.room_code, paired: true };
+  }
+
+  for (const cand of sorted) {
+    const { data: claimed } = await supabase
+      .from("arena_matches")
+      .update({
+        player2_id: myMatch.player1_id,
+        player2_name: myMatch.player1_name,
+        player2_rating_before: myMatch.player1_rating_before,
+        status: "active",
+        started_at: nowIso,
+        updated_at: nowIso,
+      })
+      .eq("id", cand.id)
+      .eq("status", "waiting")
+      .is("player2_id", null)
+      .select("id, room_code")
+      .maybeSingle();
+
+    if (claimed) {
+      return {
+        matchId: String(claimed.id),
+        roomCode: String(claimed.room_code),
+        paired: true,
+      };
+    }
+  }
+
+  // Semua kandidat kebetulan terambil/batal di milidetik itu → hidupkan kembali room waiting kita
+  await supabase
+    .from("arena_matches")
+    .update({ status: "waiting", updated_at: new Date().toISOString() })
+    .eq("id", myMatch.id)
+    .eq("status", "cancelled")
+    .is("player2_id", null);
+
+  return { matchId: myMatch.id, roomCode: myMatch.room_code, paired: false };
+}
+
 export async function getArenaLobbyData(
   userId: string,
   displayName: string
@@ -301,7 +435,7 @@ export async function getArenaLobbyData(
   }
 
   const supabase = createServiceRoleClient();
-  const liveCutoffIso = new Date(Date.now() - 2 * 60 * 1000).toISOString();
+  const liveCutoffIso = new Date(Date.now() - LIVE_HEARTBEAT_WINDOW_MS).toISOString();
   const activeCutoffIso = new Date(Date.now() - 15 * 60 * 1000).toISOString();
 
   const [
@@ -336,7 +470,7 @@ export async function getArenaLobbyData(
       .select("id", { count: "exact", head: true })
       .eq("status", "waiting")
       .eq("match_type", "ranked_live")
-      .gte("created_at", liveCutoffIso),
+      .gte("updated_at", liveCutoffIso),
     supabase
       .from("arena_matches")
       .select("*")
@@ -385,7 +519,7 @@ export async function getArenaLobbyData(
         );
       }
       if (m.status === "waiting") {
-        return new Date(m.created_at).getTime() >= new Date(liveCutoffIso).getTime();
+        return new Date(m.updated_at).getTime() >= new Date(liveCutoffIso).getTime();
       }
       if (m.status === "open" && m.player1_id === userId && !m.player1_finished_at) {
         return new Date(m.created_at).getTime() >= new Date(activeCutoffIso).getTime();
@@ -534,7 +668,7 @@ export async function startOrJoinLiveMatchmaking(params: {
   }
 
   const supabase = createServiceRoleClient();
-  const liveCutoffIso = new Date(Date.now() - 2 * 60 * 1000).toISOString();
+  const liveCutoffIso = new Date(Date.now() - LIVE_HEARTBEAT_WINDOW_MS).toISOString();
 
   // Batalkan antrean lama milik user sendiri agar tidak bentrok
   await supabase
@@ -542,9 +676,10 @@ export async function startOrJoinLiveMatchmaking(params: {
     .update({ status: "cancelled", updated_at: new Date().toISOString() })
     .eq("player1_id", params.userId)
     .eq("status", "waiting")
-    .eq("match_type", "ranked_live");
+    .eq("match_type", "ranked_live")
+    .is("player2_id", null);
 
-  // Cari lawan orang asli yang sedang antre (<= 2 menit terakhir)
+  // Cari lawan orang asli yang sedang antre (heartbeat aktif <= 90 detik terakhir)
   const { data: candidates } = await supabase
     .from("arena_matches")
     .select("id, room_code, player1_rating_before")
@@ -554,7 +689,7 @@ export async function startOrJoinLiveMatchmaking(params: {
     .eq("question_pool", params.pool)
     .neq("player1_id", params.userId)
     .is("player2_id", null)
-    .gte("created_at", liveCutoffIso)
+    .gte("updated_at", liveCutoffIso)
     .order("created_at", { ascending: true })
     .limit(10);
 
@@ -613,17 +748,31 @@ export async function startOrJoinLiveMatchmaking(params: {
       player1_name: myRating.displayName,
       player1_rating_before: myRating.rating,
     })
-    .select("id, room_code")
+    .select("id, room_code, created_at")
     .single();
 
   if (createErr || !created) {
     throw new Error(createErr?.message ?? "Gagal masuk antrean Arena By-1.");
   }
 
+  // Reconcile langsung pasca-insert untuk mencegah deadlock jika 2 pemain klik Start bersamaan!
+  const reconciled = await reconcileWaitingLiveMatch({
+    id: String(created.id),
+    room_code: String(created.room_code),
+    match_type: "ranked_live",
+    mode: params.mode,
+    question_pool: params.pool,
+    status: "waiting",
+    player1_id: params.userId,
+    player1_name: myRating.displayName,
+    player1_rating_before: myRating.rating,
+    created_at: String(created.created_at),
+  });
+
   return {
-    matchId: String(created.id),
-    roomCode: String(created.room_code),
-    matchedImmediately: false,
+    matchId: reconciled.matchId,
+    roomCode: reconciled.roomCode,
+    matchedImmediately: reconciled.paired,
   };
 }
 
@@ -1054,14 +1203,49 @@ export async function getArenaMatchState(params: {
   await trySettleMatch(params.matchId);
 
   const supabase = createServiceRoleClient();
-  const { data: raw } = await supabase
+  const { data: rawInitial } = await supabase
     .from("arena_matches")
     .select("*")
     .eq("id", params.matchId)
     .maybeSingle();
 
-  if (!raw) return null;
-  const m = raw as RawMatchRow;
+  if (!rawInitial) return null;
+  let m = rawInitial as RawMatchRow;
+
+  const isP1Initial = m.player1_id === params.userId;
+  const isP2Initial = m.player2_id === params.userId;
+  if (!isP1Initial && !isP2Initial) return null;
+
+  // Saat masih waiting di ranked_live: kirim heartbeat + cek apakah ada lawan lain yang juga waiting
+  if (m.status === "waiting" && m.match_type === "ranked_live" && isP1Initial) {
+    const reconciled = await reconcileWaitingLiveMatch(m);
+    if (reconciled.paired) {
+      const { data: pairedRaw } = await supabase
+        .from("arena_matches")
+        .select("*")
+        .eq("id", reconciled.matchId)
+        .maybeSingle();
+      if (pairedRaw) {
+        m = pairedRaw as RawMatchRow;
+      }
+    }
+  } else if (m.status === "cancelled" && m.match_type === "ranked_live" && isP1Initial) {
+    // Jika polling terlambat datang sesaat setelah room ini dilebur ke match aktif, arahkan ke match aktifnya
+    const recentIso = new Date(Date.now() - 60 * 1000).toISOString();
+    const { data: mergedActive } = await supabase
+      .from("arena_matches")
+      .select("*")
+      .eq("player2_id", params.userId)
+      .eq("match_type", "ranked_live")
+      .eq("status", "active")
+      .gte("started_at", recentIso)
+      .order("started_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (mergedActive) {
+      m = mergedActive as RawMatchRow;
+    }
+  }
 
   const isP1 = m.player1_id === params.userId;
   const isP2 = m.player2_id === params.userId;
