@@ -206,14 +206,24 @@ html.light .bg-\[\#121215\]\/95 {
 /* 2. Sidebar & Secondary Inset Surfaces -> Cool Crisp Paper */
 html.light .bg-\[\#0D0D10\],
 html.light .bg-\[\#0D0E13\],
+html.light .bg-\[\#0D1320\],
+html.light .bg-\[\#0D1624\],
+html.light .bg-\[\#0D1826\],
 html.light .bg-\[\#0E0E11\],
 html.light .bg-\[\#0E0E12\],
 html.light .bg-\[\#0F0F13\],
+html.light .bg-\[\#0F1724\],
+html.light .bg-\[\#08101C\],
 html.light .bg-\[\#0A0F16\],
 html.light .bg-\[\#0A0B10\],
 html.light .bg-\[\#0B0B0E\],
 html.light .bg-\[\#0B0B0E\]\/70,
 html.light .bg-\[\#0B0B0E\]\/80,
+html.light .bg-\[\#0B0C10\],
+html.light .bg-\[\#0B0C11\],
+html.light .bg-\[\#0B0C12\],
+html.light .bg-\[\#0B0C13\],
+html.light .bg-\[\#0B0C14\],
 html.light .bg-\[\#0B0D12\],
 html.light .bg-\[\#0B0D14\],
 html.light .bg-\[\#0B0E16\],
@@ -238,33 +248,41 @@ html.light aside.bg-\[\#0D0D10\] {
 html.light .bg-\[\#121215\],
 html.light .bg-\[\#121215\]\/70,
 html.light .bg-\[\#121216\],
+html.light .bg-\[\#121218\],
+html.light .bg-\[\#111216\],
 html.light .bg-\[\#111217\],
+html.light .bg-\[\#111218\],
 html.light .bg-\[\#111520\],
 html.light .bg-\[\#111622\],
 html.light .bg-\[\#111827\],
+html.light .bg-\[\#111924\],
 html.light .bg-\[\#12141E\],
 html.light .bg-\[\#12151E\],
 html.light .bg-\[\#121622\],
 html.light .bg-\[\#121822\],
 html.light .bg-\[\#121826\],
+html.light .bg-\[\#131622\],
 html.light .bg-\[\#141418\],
 html.light .bg-\[\#141419\],
 html.light .bg-\[\#141A24\],
 html.light .bg-\[\#151A28\],
+html.light .bg-\[\#18181D\],
 html.light .bg-\[\#18181E\],
 html.light .bg-\[\#0F172A\] {
   background-color: #FFFFFF;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
-/* 4. Legacy Cyan-Blue Primary CTA Gradients -> Solid Cobalt Ink */
-html.light .from-\[\#00D2FF\].to-\[\#3B82F6\] {
+/* 4. Legacy Cyan-Blue Primary CTA Gradients & Solid Cyan Pills -> Solid Cobalt Ink */
+html.light .from-\[\#00D2FF\].to-\[\#3B82F6\],
+html.light .bg-\[\#00D2FF\] {
   background-image: none;
   background-color: #1D4ED8;
   color: #FFFFFF;
 }
 
-html.light .from-\[\#00D2FF\].to-\[\#3B82F6\]:hover {
+html.light .from-\[\#00D2FF\].to-\[\#3B82F6\]:hover,
+html.light .bg-\[\#00D2FF\]:hover {
   background-color: #1E40AF;
   color: #FFFFFF;
 }
@@ -275,16 +293,32 @@ html.light .from-\[\#0E1E1B\] {
   --tw-gradient-from: #F0FDF4;
 }
 
-html.light .from-\[\#171324\] {
+html.light .from-\[\#19150E\],
+html.light .from-\[\#1A1610\] {
+  --tw-gradient-from: #FEFCE8;
+}
+
+html.light .from-\[\#171324\],
+html.light .from-\[\#161128\],
+html.light .from-\[\#161325\],
+html.light .from-\[\#171327\] {
   --tw-gradient-from: #F8FAFC;
 }
 
 html.light .from-\[\#0D131E\],
 html.light .from-\[\#0E1420\],
+html.light .from-\[\#0E1728\],
 html.light .from-\[\#0E1A2B\],
+html.light .from-\[\#0F1729\],
+html.light .from-\[\#0F1828\],
+html.light .from-\[\#101826\],
+html.light .from-\[\#101828\],
 html.light .from-\[\#11151F\],
+html.light .from-\[\#111827\],
 html.light .from-\[\#111827\]\/90,
 html.light .from-\[\#111926\],
+html.light .from-\[\#111927\],
+html.light .from-\[\#111928\],
 html.light .from-\[\#111A24\],
 html.light .from-\[\#111B27\],
 html.light .from-\[\#121926\],
@@ -297,6 +331,8 @@ html.light .via-\[\#0F1724\],
 html.light .via-\[\#111520\],
 html.light .via-\[\#121215\],
 html.light .via-\[\#121218\],
+html.light .via-\[\#121219\],
+html.light .via-\[\#12121A\],
 html.light .via-\[\#121420\],
 html.light .via-\[\#12161A\],
 html.light .via-\[\#151310\],
@@ -305,13 +341,19 @@ html.light .via-\[\#151412\] {
 }
 
 html.light .to-\[\#0A0D14\],
+html.light .to-\[\#0D1624\],
 html.light .to-\[\#0E1016\],
 html.light .to-\[\#101014\],
+html.light .to-\[\#111115\],
 html.light .to-\[\#111116\],
 html.light .to-\[\#111216\],
+html.light .to-\[\#111524\],
 html.light .to-\[\#121215\],
 html.light .to-\[\#121216\],
-html.light .to-\[\#171226\] {
+html.light .to-\[\#161326\],
+html.light .to-\[\#171226\],
+html.light .to-\[\#171326\],
+html.light .to-\[\#191129\] {
   --tw-gradient-to: #FFFFFF;
 }
 
@@ -417,6 +459,8 @@ html.light .divide-white\/\[0\.08\] > :not(:last-child) {
 html.light .text-white,
 html.light .text-\[\#F4F4F6\],
 html.light .text-\[\#F2F2F8\],
+html.light .text-\[\#F2F2F7\],
+html.light .text-\[\#F0F0F5\],
 html.light .text-\[\#EFEFF6\],
 html.light .text-\[\#ECECF4\],
 html.light .text-\[\#ECECF2\],
@@ -426,8 +470,10 @@ html.light .text-\[\#FFF8E8\] {
   color: #0F172A;
 }
 
+html.light .text-\[\#E4E7F2\],
 html.light .text-\[\#E4E4EE\],
 html.light .text-\[\#E4E4EC\],
+html.light .text-\[\#E4DFD3\],
 html.light .text-\[\#E2E4EE\],
 html.light .text-\[\#E2E2EE\],
 html.light .text-\[\#E0E0EA\],
@@ -440,6 +486,9 @@ html.light .text-\[\#D8D8E4\],
 html.light .text-\[\#D8D0BE\],
 html.light .text-\[\#D6DDF0\],
 html.light .text-\[\#D6D6E4\],
+html.light .text-\[\#D6D2C8\],
+html.light .text-\[\#D4E2F2\],
+html.light .text-\[\#D4D8E4\],
 html.light .text-\[\#D4D4E2\],
 html.light .text-\[\#D4D4E0\],
 html.light .text-\[\#D4D4DE\],
@@ -450,26 +499,34 @@ html.light .text-\[\#D0D8E8\],
 html.light .text-\[\#D0D0DC\],
 html.light .text-\[\#C8D8E8\],
 html.light .text-\[\#C8D4E6\],
+html.light .text-\[\#C8D4E4\],
 html.light .text-\[\#C8D4E0\],
+html.light .text-\[\#C8D0DC\],
+html.light .text-\[\#C8C8D6\],
 html.light .text-\[\#C8C8D4\],
 html.light .text-\[\#C8C8D2\],
+html.light .text-\[\#C4C4D2\],
 html.light .text-\[\#E7DDFC\],
 html.light .text-\[\#E5DFD2\],
 html.light .text-\[\#EAF6FF\],
-html.light .text-\[\#BDEEFF\] {
+html.light .text-\[\#BDEEFF\],
+html.light .text-slate-200 {
   color: #1E293B;
 }
 
 html.light .text-\[\#C2C2D0\],
 html.light .text-\[\#B8B8C8\],
 html.light .text-\[\#B8B8C6\],
+html.light .text-\[\#B4C4D8\],
 html.light .text-\[\#B4C4D4\],
 html.light .text-\[\#B4C4BC\],
 html.light .text-\[\#B4C2D8\],
 html.light .text-\[\#B4C0D4\],
+html.light .text-\[\#B4B4C8\],
 html.light .text-\[\#B4B4C4\],
 html.light .text-\[\#B4B4C2\],
 html.light .text-\[\#B0B8C2\],
+html.light .text-\[\#A8B0C2\],
 html.light .text-\[\#A8A8B8\],
 html.light .text-\[\#A8A8B6\],
 html.light .text-\[\#A4A8B8\],
@@ -494,6 +551,7 @@ html.light .text-\[\#7C7C8B\],
 html.light .text-\[\#7A7A8C\],
 html.light .text-\[\#7A7A8B\],
 html.light .text-\[\#7A7A88\],
+html.light .text-\[\#787888\],
 html.light .text-\[\#787886\],
 html.light .text-\[\#727282\],
 html.light .text-\[\#727280\],
@@ -528,6 +586,8 @@ html.light .text-\[\#38BDF8\],
 html.light .text-\[\#7DD3FC\],
 html.light .text-\[\#BAE6FD\],
 html.light .text-\[\#D4F3FF\],
+html.light .text-sky-200,
+html.light .text-sky-300,
 html.light .hover\:text-\[\#7DE2FF\]:hover {
   color: #1D4ED8;
 }
@@ -541,7 +601,8 @@ html.light .text-\[\#A7D3C2\] {
 
 html.light .text-amber-300,
 html.light .text-amber-200,
-html.light .text-amber-100 {
+html.light .text-amber-100,
+html.light .text-amber-50 {
   color: #B45309;
 }
 
@@ -565,7 +626,8 @@ html.light .text-blue-300 {
   color: #1D4ED8;
 }
 
-html.light .text-orange-300 {
+html.light .text-orange-300,
+html.light .text-orange-200 {
   color: #C2410C;
 }
 
@@ -600,7 +662,8 @@ html.light [data-preserve-dark="true"] .text-white {
   color: #FFFFFF;
 }
 
-html.light .from-\[\#00D2FF\].to-\[\#3B82F6\].text-\[\#06090F\] {
+html.light .from-\[\#00D2FF\].to-\[\#3B82F6\].text-\[\#06090F\],
+html.light .bg-\[\#00D2FF\].text-\[\#06090F\] {
   color: #FFFFFF;
 }
 
