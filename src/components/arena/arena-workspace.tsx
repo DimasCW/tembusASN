@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowLeft,
@@ -9,18 +10,17 @@ import {
   AtSign,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Copy,
   Crown,
   Flame,
+  Info,
   Loader2,
   Lock,
   Maximize2,
   MessageCircle,
-  Radio,
   RefreshCw,
-  ShieldCheck,
-  Sparkles,
   Swords,
   Trophy,
   Users,
@@ -53,6 +53,32 @@ interface ArenaWorkspaceProps {
   initialMatchId?: string | null;
 }
 
+const MODE_META: Record<
+  ArenaMode,
+  { emoji: string; accentBorder: string; accentBg: string }
+> = {
+  ALL: {
+    emoji: "⚡",
+    accentBorder: "border-[#00D2FF]/60",
+    accentBg: "bg-[#00D2FF]/12",
+  },
+  TWK: {
+    emoji: "🏛️",
+    accentBorder: "border-sky-400/60",
+    accentBg: "bg-sky-500/12",
+  },
+  TIU: {
+    emoji: "🧠",
+    accentBorder: "border-purple-400/60",
+    accentBg: "bg-purple-500/12",
+  },
+  TKP: {
+    emoji: "🤝",
+    accentBorder: "border-emerald-400/60",
+    accentBg: "bg-emerald-500/12",
+  },
+};
+
 function formatClock(sec: number): string {
   const safe = Math.max(0, Math.floor(sec));
   const m = String(Math.floor(safe / 60)).padStart(2, "0");
@@ -60,12 +86,11 @@ function formatClock(sec: number): string {
   return `${m}:${s}`;
 }
 
-function formatTimeAgo(iso: string): string {
-  const diffSec = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
-  if (diffSec < 60) return "baru saja";
-  if (diffSec < 3600) return `${Math.floor(diffSec / 60)} menit lalu`;
-  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} jam lalu`;
-  return `${Math.floor(diffSec / 86400)} hari lalu`;
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "AS";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
 
 export function ArenaWorkspace({
@@ -80,6 +105,7 @@ export function ArenaWorkspace({
   const [selectedMode, setSelectedMode] = useState<ArenaMode>("ALL");
   const [selectedPool, setSelectedPool] = useState<ArenaPool>("regular");
   const [lobbyTab, setLobbyTab] = useState<"open" | "leaderboard" | "history">("open");
+  const [showTiers, setShowTiers] = useState(false);
   const [joinCodeInput, setJoinCodeInput] = useState(initialJoinCode ?? "");
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -92,6 +118,7 @@ export function ArenaWorkspace({
   const [displaySeconds, setDisplaySeconds] = useState(360);
   const [waitElapsedSec, setWaitElapsedSec] = useState(0);
   const [zoomImage, setZoomImage] = useState<{ src: string; alt: string } | null>(null);
+  const [expandedReviewId, setExpandedReviewId] = useState<string | null>(null);
   const autoSubmittedRef = useRef(false);
   const autoJoinAttemptedRef = useRef(false);
 
@@ -102,7 +129,7 @@ export function ArenaWorkspace({
       const data = (await res.json()) as ArenaLobbyData;
       setLobby(data);
     } catch {
-      // ignore transient network errors
+      // ignore transient errors
     }
   }, []);
 
@@ -122,6 +149,7 @@ export function ArenaWorkspace({
       if (resetIdx) {
         setCurrentIdx(0);
         setWaitElapsedSec(0);
+        setExpandedReviewId(null);
         autoSubmittedRef.current = false;
         const initAns: Record<string, OptionKey> = {};
         for (const q of state.questions) {
@@ -171,7 +199,7 @@ export function ArenaWorkspace({
     return () => window.clearTimeout(timer);
   }, [initialJoinCode, initialMatchId, loadMatch, lobby.migrationRequired]);
 
-  // Lobby background refresh every 12 seconds when in lobby
+  // Lobby background refresh
   useEffect(() => {
     if (match || lobby.migrationRequired) return;
     const id = window.setInterval(() => {
@@ -180,7 +208,7 @@ export function ArenaWorkspace({
     return () => window.clearInterval(id);
   }, [match, lobby.migrationRequired, refreshLobby]);
 
-  // Real-time polling during waiting / active battle / waiting for opponent finish
+  // Live polling during match
   useEffect(() => {
     if (!match) return;
     const needsPoll =
@@ -196,7 +224,7 @@ export function ArenaWorkspace({
     return () => window.clearInterval(id);
   }, [match, loadMatch]);
 
-  // Wait elapsed counter while in waiting radar
+  // Wait elapsed counter
   useEffect(() => {
     if (!match || match.status !== "waiting") return;
     const id = window.setInterval(() => {
@@ -232,7 +260,6 @@ export function ArenaWorkspace({
     }
   }, [match, busyAction, localAnswers, refreshLobby]);
 
-  // Local smooth countdown while player is actively answering
   const isActivelyPlaying = Boolean(
     match &&
       !match.me.finished &&
@@ -347,7 +374,7 @@ export function ArenaWorkspace({
         setMatch(data.state);
         setDisplaySeconds(data.state.remainingSeconds);
       } else {
-        setError(data.error ?? "Gagal mengubah ke Tantangan Terbuka.");
+        setError(data.error ?? "Gagal membuka Tantangan Terbuka.");
       }
     } catch {
       setError("Koneksi bermasalah.");
@@ -377,7 +404,6 @@ export function ArenaWorkspace({
   function handleSelectOption(questionId: string, selectedKey: OptionKey) {
     if (!match || !isActivelyPlaying) return;
     setLocalAnswers((prev) => ({ ...prev, [questionId]: selectedKey }));
-    // Sync secara asinkron ke server agar progress bar lawan bergerak live!
     fetch(`/api/arena/match/${encodeURIComponent(match.id)}/action`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -400,18 +426,15 @@ export function ArenaWorkspace({
   // ======================= MIGRATION REQUIRED GUARD =======================
   if (lobby.migrationRequired) {
     return (
-      <div className="mx-auto max-w-2xl rounded-3xl border border-amber-500/35 bg-[#121216] p-7 text-center">
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-400/40 bg-amber-500/15 text-amber-300">
-          <Swords className="h-6 w-6" />
-        </span>
-        <h1 className="mt-4 text-xl font-bold text-white">
-          Arena By-1 Ranked Hampir Siap!
-        </h1>
-        <p className="mt-2 text-xs leading-relaxed text-[#A4A8B8] sm:text-sm">
-          Tabel database Arena (`arena_ratings` &amp; `arena_matches`) belum dijalankan di Supabase.
-          Admin cukup jalankan file SQL{" "}
+      <div className="mx-auto max-w-lg rounded-3xl border border-white/[0.08] bg-[#121215] p-8 text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/15 text-2xl">
+          ⚔️
+        </div>
+        <h1 className="mt-4 text-lg font-bold text-white">Arena By-1 Hampir Siap!</h1>
+        <p className="mt-2 text-xs leading-relaxed text-[#9A9AA6]">
+          Jalankan file migrasi{" "}
           <code className="rounded bg-white/[0.08] px-1.5 py-0.5 text-amber-200">
-            supabase/migrations/202612270001_arena_1v1_ranked.sql
+            202612270001_arena_1v1_ranked.sql
           </code>{" "}
           di Supabase SQL Editor, lalu muat ulang halaman ini.
         </p>
@@ -419,68 +442,69 @@ export function ArenaWorkspace({
     );
   }
 
-  // ======================= VIEW B: WAITING RADAR =======================
+  // ======================= VIEW B: PLAYFUL WAITING RADAR =======================
   if (match && match.status === "waiting") {
     const inviteLink = buildInviteLink(match.roomCode);
     const inviteText = [
-      `⚔️ *AYO BY-1 SKD CPNS RANKED LIVE!*`,
-      `Aku tantang kamu adu cepat & tepat ${ARENA_MODES[match.mode].label} di TembusASN!`,
-      `• Kode Room: *${match.roomCode}*`,
-      `• Link langsung masuk arena: ${inviteLink}`,
-      referralCode ? `(Bonus kode diskon Rp 2rb–3rb: ${referralCode})` : "",
-    ]
-      .filter(Boolean)
-      .join("\n");
+      `⚔️ Ayo By-1 SKD CPNS (${ARENA_MODES[match.mode].shortLabel}) lawan aku di TembusASN!`,
+      `Kode Room: ${match.roomCode}`,
+      inviteLink,
+    ].join("\n");
 
     const waInviteHref = `https://wa.me/?text=${encodeURIComponent(inviteText)}`;
     const threadsInviteHref = `https://www.threads.net/intent/post?text=${encodeURIComponent(inviteText)}`;
-    const myTier = getRankTier(match.me.ratingBefore);
 
     return (
-      <div className="mx-auto max-w-2xl space-y-5">
-        <div className="relative overflow-hidden rounded-3xl border border-[#00D2FF]/35 bg-gradient-to-b from-[#0E182B] via-[#121219] to-[#111116] p-6 text-center sm:p-9">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-[#00D2FF]/45 bg-[#00D2FF]/15 text-[#7DE2FF] shadow-[0_0_40px_rgba(0,210,255,0.35)]">
-            <Radio className="h-8 w-8 animate-pulse" />
+      <div className="mx-auto max-w-lg py-2">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.97 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="rounded-3xl border border-white/[0.08] bg-[#121215] p-7 text-center sm:p-9"
+        >
+          {/* Animated Concentric Radar */}
+          <div className="relative mx-auto flex h-24 w-24 items-center justify-center">
+            <motion.span
+              animate={{ scale: [1, 1.75], opacity: [0.45, 0] }}
+              transition={{ duration: 2, repeat: Infinity, ease: "easeOut" }}
+              className="absolute inset-0 rounded-full border-2 border-[#00D2FF]"
+            />
+            <motion.span
+              animate={{ scale: [1, 1.45], opacity: [0.35, 0] }}
+              transition={{ duration: 2, delay: 0.65, repeat: Infinity, ease: "easeOut" }}
+              className="absolute inset-0 rounded-full border-2 border-purple-400"
+            />
+            <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#00D2FF]/20 to-purple-500/20 text-3xl shadow-inner">
+              {MODE_META[match.mode].emoji}
+            </div>
           </div>
 
-          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-purple-400/35 bg-purple-500/15 px-3 py-1 text-xs font-bold text-purple-200">
+          <h1 className="mt-5 text-xl font-extrabold text-white">
             {match.matchType === "private_room"
-              ? "Room By-1 Teman • Menunggu Lawan Gabung"
-              : `Mencari Lawan Orang Asli Online... (${waitElapsedSec} dtk)`}
-          </span>
-
-          <h1 className="mt-3 text-2xl font-bold text-white">
-            {ARENA_MODES[match.mode].label}
+              ? "Menunggu Teman Gabung..."
+              : "Mencari Lawan Asli..."}
           </h1>
-          <p className="mt-1 text-xs text-[#A4A8B8]">
-            {myTier.icon} {match.me.name} ({match.me.ratingBefore} RP) •{" "}
-            {match.questionPool === "vip" ? "Pool Eksklusif VIP 674/2026" : "Pool Reguler (Gratis)"}
+          <p className="mt-1 text-xs text-[#9A9AA6]">
+            {ARENA_MODES[match.mode].label} ·{" "}
+            <span className="font-mono text-[#7DE2FF]">{waitElapsedSec} dtk</span>
           </p>
 
-          {/* Kode Room Besar */}
-          <div className="mx-auto mt-6 max-w-md rounded-2xl border border-white/[0.1] bg-[#0A0B10] p-4">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#8C8C9A]">
-              Kode Room By-1 (Bisa langsung diundang ke teman!)
-            </p>
-            <div className="mt-2 flex items-center justify-center gap-3">
-              <span className="font-mono text-3xl font-black tracking-[0.22em] text-[#00D2FF]">
+          {/* Minimalist Copyable Code Pill */}
+          <div className="mt-6 rounded-2xl bg-[#0B0B0E] p-4">
+            <p className="text-[11px] font-medium text-[#8C8C9A]">Kode Room</p>
+            <div className="mt-1.5 flex items-center justify-center gap-2.5">
+              <span className="font-mono text-2xl font-black tracking-[0.22em] text-white">
                 {match.roomCode}
               </span>
               <button
                 type="button"
                 onClick={() => void handleCopy("room-code", match.roomCode)}
-                className="inline-flex items-center gap-1 rounded-xl border border-white/[0.12] bg-white/[0.05] px-3 py-2 text-xs font-semibold text-white hover:bg-white/[0.1]"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-white/[0.06] text-[#D4D4E0] transition-colors hover:bg-white/[0.12] hover:text-white"
+                title="Salin kode"
               >
                 {copiedKey === "room-code" ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-400" />
-                    Tersalin
-                  </>
+                  <Check className="h-4 w-4 text-emerald-400" />
                 ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    Salin
-                  </>
+                  <Copy className="h-3.5 w-3.5" />
                 )}
               </button>
             </div>
@@ -490,71 +514,65 @@ export function ArenaWorkspace({
                 href={waInviteHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-[#05180E] hover:bg-emerald-400"
+                className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-2 text-xs font-bold text-[#05180E] transition-transform hover:scale-[1.02]"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
-                Undang via WA
+                Undang WA
               </a>
               <a
                 href={threadsInviteHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-purple-400/35 bg-purple-500/15 px-3.5 py-2 text-xs font-bold text-purple-200 hover:bg-purple-500/25"
+                className="inline-flex items-center gap-1.5 rounded-full bg-purple-500/20 px-4 py-2 text-xs font-bold text-purple-200 transition-transform hover:scale-[1.02]"
               >
                 <AtSign className="h-3.5 w-3.5" />
-                Tantang di Threads
+                Threads
               </a>
               <button
                 type="button"
                 onClick={() => void handleCopy("invite-link", inviteLink)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.12] bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-[#D4D4E0] hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-4 py-2 text-xs font-semibold text-[#D4D4E0] hover:bg-white/[0.12]"
               >
-                {copiedKey === "invite-link" ? "Link Tersalin!" : "Salin Link"}
+                {copiedKey === "invite-link" ? "Tersalin ✓" : "Salin Link"}
               </button>
             </div>
           </div>
 
-          {/* Smart Hybrid Escape Hatch: Main Duluan & Buka di Papan Tantangan Terbuka */}
-          <div className="mt-6 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.07] p-4 text-left">
-            <p className="text-xs font-bold text-emerald-200">
-              Tidak mau menunggu di jam sepi? Tetap bisa lawan orang asli!
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-[#B8CEC5]">
-              Klik tombol di bawah untuk langsung mengerjakan 10 soal sekarang. Skormu akan tayang
-              di <strong>Papan Tantangan Terbuka</strong> agar lawan orang asli berikutnya langsung
-              adu skor &amp; menghitung Rank Point ELO kalian berdua!
-            </p>
-            <button
+          {/* Clean 1-Tap Escape Hatch */}
+          <div className="mt-5">
+            <motion.button
+              whileTap={{ scale: 0.98 }}
               type="button"
               disabled={busyAction !== null}
               onClick={() => void handleConvertToOpen()}
-              className="btn-glow mt-3 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-4 py-2.5 text-xs font-bold text-[#06090F] hover:brightness-110 disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border-b-[3px] border-[#0284C7] bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-5 py-3 text-xs font-extrabold text-[#06090F] transition-all hover:brightness-110 active:translate-y-[2px] disabled:opacity-60"
             >
               {busyAction === "convert_open" ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Zap className="h-3.5 w-3.5" />
+                <Zap className="h-4 w-4" />
               )}
-              Main Sekarang &amp; Buka Tantangan Terbuka
-            </button>
+              Main Duluan &amp; Pasang di Papan Tantangan
+            </motion.button>
+            <p className="mt-2 text-[11px] text-[#7E7E8C]">
+              Skormu langsung tayang agar ditantang pejuang asli berikutnya.
+            </p>
           </div>
 
-          <div className="mt-5">
-            <button
-              type="button"
-              disabled={busyAction !== null}
-              onClick={() => void handleCancelWaiting()}
-              className="text-xs font-medium text-[#8C8C9A] hover:text-rose-300"
-            >
-              Batalkan &amp; Kembali ke Lobby
-            </button>
-          </div>
-        </div>
+          <button
+            type="button"
+            disabled={busyAction !== null}
+            onClick={() => void handleCancelWaiting()}
+            className="mt-5 text-xs font-medium text-[#8C8C9A] transition-colors hover:text-rose-300"
+          >
+            Batalkan
+          </button>
+        </motion.div>
       </div>
     );
   }
 
-  // ======================= VIEW C: LIVE 1V1 BATTLE =======================
+  // ======================= VIEW C: MINIMALIST PLAYFUL LIVE BATTLE =======================
   if (match && isActivelyPlaying) {
     const q = match.questions[currentIdx];
     const totalQ = match.questions.length;
@@ -564,269 +582,278 @@ export function ArenaWorkspace({
     const isLowTime = displaySeconds <= 60;
 
     return (
-      <div className="mx-auto max-w-4xl space-y-5">
-        {/* Live VS HUD Scoreboard */}
-        <div className="rounded-2xl border border-[#00D2FF]/30 bg-gradient-to-r from-[#0E1626] via-[#121218] to-[#1A1228] p-4 sm:p-5">
+      <div className="mx-auto max-w-3xl space-y-5">
+        {/* Sleek Floating VS Duel Bar */}
+        <div className="rounded-3xl border border-white/[0.08] bg-[#121215] px-4 py-3.5 sm:px-6">
           <div className="grid grid-cols-11 items-center gap-2 sm:gap-4">
             {/* ME */}
-            <div className="col-span-4">
-              <div className="flex items-center gap-1.5">
-                <span className="truncate text-xs font-bold text-white sm:text-sm">
-                  {match.me.name}
-                </span>
-                <span className="hidden rounded-full border border-[#00D2FF]/35 bg-[#00D2FF]/15 px-1.5 py-0.5 text-[9px] font-bold text-[#7DE2FF] sm:inline">
-                  KAMU
-                </span>
+            <div className="col-span-4 flex items-center gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#00D2FF] to-[#3B82F6] text-xs font-black text-[#06090F]">
+                {getInitials(match.me.name)}
               </div>
-              <p className="text-[10px] text-[#9A9AA6]">
-                {myTier.icon} {match.me.ratingBefore} RP
-              </p>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.08]">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] transition-all duration-300"
-                  style={{ width: `${Math.round((myAnswered / Math.max(1, totalQ)) * 100)}%` }}
-                />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="truncate text-xs font-bold text-white">{match.me.name}</span>
+                  <span className="font-mono text-[10px] font-bold text-[#7DE2FF]">
+                    {myAnswered}/{totalQ}
+                  </span>
+                </div>
+                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[0.08]">
+                  <motion.div
+                    className="h-full rounded-full bg-gradient-to-r from-[#00D2FF] to-[#3B82F6]"
+                    animate={{ width: `${Math.round((myAnswered / Math.max(1, totalQ)) * 100)}%` }}
+                    transition={{ type: "spring", stiffness: 200, damping: 24 }}
+                  />
+                </div>
+                <p className="mt-0.5 text-[10px] text-[#8C8C9A]">
+                  {myTier.icon} {match.me.ratingBefore} RP
+                </p>
               </div>
-              <p className="mt-1 font-mono text-[10px] text-[#7DE2FF]">
-                {myAnswered}/{totalQ} dijawab
-              </p>
             </div>
 
-            {/* CENTER TIMER */}
-            <div className="col-span-3 text-center">
+            {/* CENTER TIMER PILL */}
+            <div className="col-span-3 flex flex-col items-center">
               <div
-                className={`inline-flex items-center justify-center gap-1 rounded-xl border px-2.5 py-1.5 font-mono text-sm font-black sm:text-base ${
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-mono text-xs font-black sm:text-sm ${
                   isLowTime
-                    ? "border-rose-500/55 bg-rose-500/15 text-rose-300"
-                    : "border-white/[0.12] bg-[#090A0F] text-white"
+                    ? "bg-rose-500/20 text-rose-300"
+                    : "bg-[#0B0B0E] text-white"
                 }`}
               >
                 <Clock className="h-3.5 w-3.5 text-[#00D2FF]" />
                 {formatClock(displaySeconds)}
               </div>
-              <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-purple-300">
-                ⚔️ {ARENA_MODES[match.mode].shortLabel}
-              </p>
+              <span className="mt-1 text-[10px] font-bold text-[#8C8C9A]">
+                {MODE_META[match.mode].emoji} {ARENA_MODES[match.mode].shortLabel}
+              </span>
             </div>
 
             {/* OPPONENT */}
-            <div className="col-span-4 text-right">
+            <div className="col-span-4 flex flex-row-reverse items-center gap-2.5 text-right">
               {match.opponent ? (
                 <>
-                  <div className="flex items-center justify-end gap-1.5">
-                    <span className="truncate text-xs font-bold text-white sm:text-sm">
-                      {match.opponent.name}
-                    </span>
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-purple-400 to-rose-400 text-xs font-black text-white">
+                    {getInitials(match.opponent.name)}
                   </div>
-                  <p className="text-[10px] text-[#9A9AA6]">
-                    {oppTier?.icon} {match.opponent.ratingBefore} RP
-                  </p>
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.08]">
-                    <div
-                      className="ml-auto h-full rounded-full bg-gradient-to-l from-purple-400 to-rose-400 transition-all duration-500"
-                      style={{
-                        width: `${Math.round(
-                          (match.opponent.answeredCount / Math.max(1, totalQ)) * 100
-                        )}%`,
-                      }}
-                    />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-row-reverse items-center justify-between gap-1">
+                      <span className="truncate text-xs font-bold text-white">
+                        {match.opponent.name}
+                      </span>
+                      <span className="font-mono text-[10px] font-bold text-purple-300">
+                        {match.opponent.finished ? "✓" : `${match.opponent.answeredCount}/${totalQ}`}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[0.08]">
+                      <motion.div
+                        className="ml-auto h-full rounded-full bg-gradient-to-l from-purple-400 to-rose-400"
+                        animate={{
+                          width: `${Math.round(
+                            (match.opponent.answeredCount / Math.max(1, totalQ)) * 100
+                          )}%`,
+                        }}
+                        transition={{ type: "spring", stiffness: 200, damping: 24 }}
+                      />
+                    </div>
+                    <p className="mt-0.5 text-[10px] text-[#8C8C9A]">
+                      {oppTier?.icon} {match.opponent.ratingBefore} RP
+                    </p>
                   </div>
-                  <p className="mt-1 font-mono text-[10px] text-purple-200">
-                    {match.opponent.finished
-                      ? match.opponent.score !== null
-                        ? `Selesai • ${match.opponent.score}/50`
-                        : "Lawan sudah selesai (10/10)!"
-                      : `${match.opponent.answeredCount}/${totalQ} dijawab`}
-                  </p>
                 </>
               ) : (
-                <div className="text-right">
-                  <p className="text-xs font-bold text-emerald-300">Tantangan Terbuka</p>
-                  <p className="mt-0.5 text-[10px] text-[#9A9AA6]">
-                    Cetak skor terbaikmu untuk ditantang pejuang asli lain!
-                  </p>
+                <div className="min-w-0 flex-1">
+                  <span className="inline-flex rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                    Tantangan Terbuka
+                  </span>
+                  <p className="mt-1 text-[10px] text-[#8C8C9A]">Cetak skor terbaik!</p>
                 </div>
               )}
             </div>
           </div>
         </div>
 
-        {/* 10-Number Quick Navigator + Finish Button */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* Minimalist Stepper Row */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <div className="flex flex-wrap gap-1.5">
             {match.questions.map((item, idx) => {
               const active = idx === currentIdx;
               const answered = Boolean(localAnswers[item.id]);
               return (
-                <button
+                <motion.button
                   key={item.id}
+                  whileTap={{ scale: 0.9 }}
                   type="button"
                   onClick={() => setCurrentIdx(idx)}
-                  className={`h-8 w-8 rounded-lg font-mono text-xs font-bold transition-all ${
+                  className={`h-8 w-8 rounded-full font-mono text-xs font-bold transition-all ${
                     active
-                      ? "border border-[#00D2FF] bg-[#00D2FF] text-[#06090F]"
+                      ? "bg-[#00D2FF] text-[#06090F] shadow-[0_0_16px_rgba(0,210,255,0.45)]"
                       : answered
-                        ? "border border-emerald-500/45 bg-emerald-500/15 text-emerald-300"
-                        : "border border-white/[0.1] bg-[#121216] text-[#8C8C9A] hover:text-white"
+                        ? "bg-emerald-500/20 text-emerald-300"
+                        : "bg-[#121215] text-[#8C8C9A] hover:text-white"
                   }`}
                 >
                   {idx + 1}
-                </button>
+                </motion.button>
               );
             })}
           </div>
 
-          <button
+          <motion.button
+            whileTap={{ scale: 0.96 }}
             type="button"
             disabled={busyAction === "submit"}
             onClick={() => void handleSubmitMatch()}
-            className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-[#05180E] hover:bg-emerald-400 disabled:opacity-60"
+            className="rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-extrabold text-[#05180E] transition-all hover:bg-emerald-400 disabled:opacity-60"
           >
-            {busyAction === "submit" ? "Menghitung..." : `Kirim & Selesai (${myAnswered}/${totalQ})`}
-          </button>
+            {busyAction === "submit" ? "Menilai..." : `Selesai (${myAnswered}/${totalQ})`}
+          </motion.button>
         </div>
 
         {error && (
-          <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+          <div className="rounded-2xl border border-rose-500/35 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
             {error}
           </div>
         )}
 
-        {/* Active Question Card */}
+        {/* Airy Question Card */}
         {q && (
-          <div className="rounded-2xl border border-white/[0.09] bg-[#121216] p-5 sm:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="rounded-md border border-[#00D2FF]/35 bg-[#00D2FF]/12 px-2 py-0.5 font-mono text-[11px] font-bold text-[#7DE2FF]">
-                  #{q.order} • {q.subtest}
-                </span>
-                <span className="text-xs font-medium text-[#9A9AA6]">{q.topic}</span>
-              </div>
-              <span className="font-mono text-[11px] text-[#787886]">
-                Room {match.roomCode}
-              </span>
-            </div>
-
-            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[#F2F2F7] sm:text-[15px]">
-              {q.question_text}
-            </p>
-
-            {/* Support Figural / Diagram Image on Question */}
-            {q.image_url && (
-              <div className="mt-4 overflow-hidden rounded-xl border border-white/[0.1] bg-[#0B0C11] p-3">
-                <div className="relative mx-auto max-w-lg">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={q.image_url}
-                    alt={`Ilustrasi soal ${q.order}`}
-                    className="mx-auto max-h-64 w-auto rounded-lg object-contain"
-                  />
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setZoomImage({ src: q.image_url!, alt: `Ilustrasi soal ${q.order}` })
-                    }
-                    className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-lg border border-white/20 bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-black"
-                  >
-                    <Maximize2 className="h-3 w-3" />
-                    Perbesar
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Options A–E (supports visual Figural option images!) */}
-            <div
-              className={`mt-5 grid gap-2.5 ${
-                q.options.some((o) => o.image_url)
-                  ? "grid-cols-2 sm:grid-cols-3"
-                  : "grid-cols-1"
-              }`}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={q.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18 }}
+              className="rounded-3xl border border-white/[0.08] bg-[#121215] p-5 sm:p-7"
             >
-              {q.options.map((opt) => {
-                const picked = localAnswers[q.id] === opt.key;
-                return (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    onClick={() => handleSelectOption(q.id, opt.key)}
-                    className={`flex items-start gap-3 rounded-xl border p-3.5 text-left text-xs transition-all sm:text-sm ${
-                      picked
-                        ? "border-[#00D2FF] bg-[#00D2FF]/12 text-white shadow-[0_0_24px_-10px_rgba(0,210,255,0.6)]"
-                        : "border-white/[0.08] bg-[#0B0C11] text-[#D4D4E0] hover:border-white/[0.22] hover:bg-white/[0.03]"
-                    }`}
-                  >
-                    <span
-                      className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold ${
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B0B0E] px-3 py-1 text-[11px] font-bold text-[#7DE2FF]">
+                  #{q.order} · {q.subtest}
+                </span>
+                <span className="truncate text-[11px] text-[#8C8C9A]">{q.topic}</span>
+              </div>
+
+              <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-[#F2F2F7] sm:text-[15px]">
+                {q.question_text}
+              </p>
+
+              {q.image_url && (
+                <div className="mt-4 overflow-hidden rounded-2xl bg-[#0B0B0E] p-3">
+                  <div className="relative mx-auto max-w-lg">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={q.image_url}
+                      alt={`Ilustrasi soal ${q.order}`}
+                      className="mx-auto max-h-64 w-auto rounded-xl object-contain"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setZoomImage({ src: q.image_url!, alt: `Ilustrasi soal ${q.order}` })
+                      }
+                      className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-3 py-1 text-[11px] font-semibold text-white"
+                    >
+                      <Maximize2 className="h-3 w-3" />
+                      Perbesar
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div
+                className={`mt-5 grid gap-2.5 ${
+                  q.options.some((o) => o.image_url)
+                    ? "grid-cols-2 sm:grid-cols-3"
+                    : "grid-cols-1"
+                }`}
+              >
+                {q.options.map((opt) => {
+                  const picked = localAnswers[q.id] === opt.key;
+                  return (
+                    <motion.button
+                      key={opt.key}
+                      whileTap={{ scale: 0.985 }}
+                      type="button"
+                      onClick={() => handleSelectOption(q.id, opt.key)}
+                      className={`flex items-start gap-3 rounded-2xl border p-3.5 text-left text-xs transition-all sm:text-sm ${
                         picked
-                          ? "bg-[#00D2FF] text-[#06090F]"
-                          : "border border-white/[0.12] bg-white/[0.04] text-[#9A9AA6]"
+                          ? "border-[#00D2FF] bg-[#00D2FF]/12 text-white shadow-[0_0_24px_-10px_rgba(0,210,255,0.55)]"
+                          : "border-white/[0.07] bg-[#0B0B0E] text-[#D4D4E0] hover:border-white/[0.18]"
                       }`}
                     >
-                      {opt.key}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      {opt.image_url && (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={opt.image_url}
-                          alt={`Opsi ${opt.key}`}
-                          className="mb-1.5 max-h-28 w-auto rounded-md bg-white/[0.03] object-contain"
-                        />
-                      )}
-                      {opt.text && <span className="leading-relaxed">{opt.text}</span>}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+                      <span
+                        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-extrabold ${
+                          picked
+                            ? "bg-[#00D2FF] text-[#06090F]"
+                            : "bg-white/[0.06] text-[#9A9AA6]"
+                        }`}
+                      >
+                        {opt.key}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        {opt.image_url && (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={opt.image_url}
+                            alt={`Opsi ${opt.key}`}
+                            className="mb-1.5 max-h-28 w-auto rounded-lg object-contain"
+                          />
+                        )}
+                        {opt.text && <span className="leading-relaxed">{opt.text}</span>}
+                      </div>
+                    </motion.button>
+                  );
+                })}
+              </div>
 
-            <div className="mt-6 flex items-center justify-between border-t border-white/[0.08] pt-4">
-              <button
-                type="button"
-                disabled={currentIdx === 0}
-                onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/[0.08] disabled:opacity-40"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Sebelumnya
-              </button>
-
-              {currentIdx < totalQ - 1 ? (
+              <div className="mt-6 flex items-center justify-between pt-2">
                 <button
                   type="button"
-                  onClick={() => setCurrentIdx((i) => Math.min(totalQ - 1, i + 1))}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-5 py-2.5 text-xs font-bold text-[#06090F] hover:brightness-110"
+                  disabled={currentIdx === 0}
+                  onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0B0B0E] px-4 py-2.5 text-xs font-semibold text-[#D4D4E0] hover:text-white disabled:opacity-35"
                 >
-                  Soal Berikutnya
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Kembali
                 </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled={busyAction === "submit"}
-                  onClick={() => void handleSubmitMatch()}
-                  className="btn-glow inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-[#05180E] hover:bg-emerald-400 disabled:opacity-60"
-                >
-                  {busyAction === "submit" ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                  )}
-                  Kirim &amp; Lihat Hasil Duel
-                </button>
-              )}
-            </div>
-          </div>
+
+                {currentIdx < totalQ - 1 ? (
+                  <motion.button
+                    whileTap={{ scale: 0.96 }}
+                    type="button"
+                    onClick={() => setCurrentIdx((i) => Math.min(totalQ - 1, i + 1))}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-5 py-2.5 text-xs font-extrabold text-[#06090F]"
+                  >
+                    Lanjut
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </motion.button>
+                ) : (
+                  <motion.button
+                    whileTap={{ scale: 0.96 }}
+                    type="button"
+                    disabled={busyAction === "submit"}
+                    onClick={() => void handleSubmitMatch()}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-5 py-2.5 text-xs font-extrabold text-[#05180E] disabled:opacity-60"
+                  >
+                    {busyAction === "submit" ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                    )}
+                    Kirim Jawaban
+                  </motion.button>
+                )}
+              </div>
+            </motion.div>
+          </AnimatePresence>
         )}
 
-        {/* Image Zoom Modal */}
         {zoomImage && (
           <div
             onClick={() => setZoomImage(null)}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
           >
-            <div className="relative max-h-[90vh] max-w-4xl rounded-2xl border border-white/15 bg-[#121216] p-4">
+            <div className="relative max-h-[90vh] max-w-4xl rounded-3xl border border-white/15 bg-[#121215] p-4">
               <button
                 type="button"
                 onClick={() => setZoomImage(null)}
@@ -838,7 +865,7 @@ export function ArenaWorkspace({
               <img
                 src={zoomImage.src}
                 alt={zoomImage.alt}
-                className="max-h-[82vh] w-auto rounded-xl object-contain"
+                className="max-h-[82vh] w-auto rounded-2xl object-contain"
               />
             </div>
           </div>
@@ -847,24 +874,23 @@ export function ArenaWorkspace({
     );
   }
 
-  // ======================= VIEW D: WAITING FOR LIVE OPPONENT TO FINISH =======================
+  // ======================= VIEW D: WAITING OPPONENT FINISH =======================
   if (match && match.status === "active" && match.me.finished) {
     return (
-      <div className="mx-auto max-w-xl rounded-3xl border border-[#00D2FF]/35 bg-[#121218] p-7 text-center sm:p-10">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-300">
-          <CheckCircle2 className="h-7 w-7" />
-        </div>
-        <h1 className="mt-4 text-xl font-bold text-white">
-          Kamu Selesai Lebih Cepat ({formatClock(match.me.timeSec ?? 0)})!
-        </h1>
-        <p className="mt-2 text-xs leading-relaxed text-[#A4A8B8] sm:text-sm">
-          Skor sementaramu:{" "}
-          <strong className="font-mono text-[#00D2FF]">{match.me.score}/50</strong>. Sedang
-          menunggu <strong className="text-white">{match.opponent?.name ?? "Lawan"}</strong>{" "}
-          menyelesaikan soal ({match.opponent?.answeredCount ?? 0}/{match.questions.length} dijawab)...
-        </p>
-        <div className="mx-auto mt-5 max-w-xs">
-          <div className="h-2.5 overflow-hidden rounded-full bg-white/[0.08]">
+      <div className="mx-auto max-w-md py-4">
+        <div className="rounded-3xl border border-white/[0.08] bg-[#121215] p-8 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 text-2xl">
+            ⚡
+          </div>
+          <h1 className="mt-4 text-lg font-extrabold text-white">
+            Selesai dalam {formatClock(match.me.timeSec ?? 0)}!
+          </h1>
+          <p className="mt-1.5 text-xs text-[#9A9AA6]">
+            Skormu <strong className="font-mono text-[#00D2FF]">{match.me.score}/50</strong> ·
+            Menunggu <strong className="text-white">{match.opponent?.name ?? "Lawan"}</strong> (
+            {match.opponent?.answeredCount ?? 0}/{match.questions.length})
+          </p>
+          <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/[0.08]">
             <div
               className="h-full rounded-full bg-gradient-to-r from-purple-400 to-[#00D2FF] transition-all duration-500"
               style={{
@@ -874,15 +900,15 @@ export function ArenaWorkspace({
               }}
             />
           </div>
-          <p className="mt-2 font-mono text-xs text-[#8C8C9A]">
-            Sisa waktu pertandingan: {formatClock(match.remainingSeconds)}
+          <p className="mt-2 font-mono text-[11px] text-[#7E7E8C]">
+            Sisa waktu: {formatClock(match.remainingSeconds)}
           </p>
         </div>
       </div>
     );
   }
 
-  // ======================= VIEW E: RESULT & HEAD-TO-HEAD REVIEW =======================
+  // ======================= VIEW E: PLAYFUL CELEBRATORY RESULT =======================
   if (match && (match.status === "finished" || (match.status === "open" && match.me.finished))) {
     const isFinished = match.status === "finished";
     const myNewRating = match.me.ratingBefore + match.me.ratingDelta;
@@ -894,276 +920,260 @@ export function ArenaWorkspace({
     const challengeLink = buildInviteLink(match.roomCode);
     const shareResultText = isFinished
       ? [
-          `⚔️ Hasil Arena By-1 SKD CPNS Ranked di TembusASN:`,
+          `⚔️ Arena By-1 SKD Ranked — TembusASN`,
           match.outcome === "win"
-            ? `🏆 MENANG atas ${match.opponent?.name}! (${match.me.score} vs ${match.opponent?.score}) · +${match.me.ratingDelta} RP`
+            ? `🏆 Menang atas ${match.opponent?.name}! (${match.me.score} vs ${match.opponent?.score}) · +${match.me.ratingDelta} RP`
             : match.outcome === "draw"
-              ? `🤝 SERI lawan ${match.opponent?.name}! (${match.me.score} vs ${match.opponent?.score})`
-              : `🔥 Duel sengit lawan ${match.opponent?.name} (${match.me.score} vs ${match.opponent?.score}) — siap balas!`,
-          `Rank sekarang: ${myTier.icon} ${myTier.name} (${myNewRating} RP)`,
-          ``,
-          `Berani By-1 SKD CPNS lawan orang asli? Gratis tanpa batas di ${baseUrl}/dashboard/arena${
-            referralCode ? `?ref=${referralCode}` : ""
-          }`,
+              ? `🤝 Seri lawan ${match.opponent?.name} (${match.me.score} vs ${match.opponent?.score})`
+              : `🔥 Duel sengit lawan ${match.opponent?.name} (${match.me.score} vs ${match.opponent?.score})`,
+          `Tier: ${myTier.icon} ${myTier.name} (${myNewRating} RP)`,
+          `Berani By-1 lawan aku? ${baseUrl}/dashboard/arena${referralCode ? `?ref=${referralCode}` : ""}`,
         ].join("\n")
-      : [
-          `⚔️ Aku baru pasang Tantangan By-1 SKD CPNS (${ARENA_MODES[match.mode].label}) di TembusASN!`,
-          `Berani kalahkan skorku dan rebut Rank Point ELO? Masuk langsung pakai link ini:`,
-          challengeLink,
-        ].join("\n");
+      : `⚔️ Tantang skorku di Arena By-1 SKD (${ARENA_MODES[match.mode].shortLabel})! Masuk langsung: ${challengeLink}`;
 
     const waResultHref = `https://wa.me/?text=${encodeURIComponent(shareResultText)}`;
     const threadsResultHref = `https://www.threads.net/intent/post?text=${encodeURIComponent(shareResultText)}`;
 
     return (
-      <div className="mx-auto max-w-4xl space-y-6">
-        {/* Dramatic Match Result Header */}
-        <section
-          className={`relative overflow-hidden rounded-3xl border p-6 text-center sm:p-8 ${
-            !isFinished
-              ? "border-[#00D2FF]/40 bg-gradient-to-b from-[#0E1A2B] to-[#121216]"
-              : match.outcome === "win"
-                ? "border-emerald-400/50 bg-gradient-to-b from-[#0D211A] via-[#121418] to-[#111115]"
-                : match.outcome === "loss"
-                  ? "border-rose-500/40 bg-gradient-to-b from-[#221118] via-[#131216] to-[#111115]"
-                  : "border-[#00D2FF]/40 bg-gradient-to-b from-[#111928] to-[#121216]"
-          }`}
+      <div className="mx-auto max-w-3xl space-y-6">
+        <motion.section
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="rounded-3xl border border-white/[0.08] bg-[#121215] p-6 text-center sm:p-8"
         >
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="rounded-full border border-white/[0.12] bg-white/[0.05] px-3 py-1 text-[11px] font-bold text-[#D4D4E0]">
-              {ARENA_MODES[match.mode].label} •{" "}
-              {match.questionPool === "vip" ? "Pool VIP 674/2026" : "Pool Reguler"}
-            </span>
-            {isFinished && (
+          <motion.div
+            initial={{ scale: 0.6, rotate: -10 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ type: "spring", stiffness: 260, damping: 16 }}
+            className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0B0B0E] text-3xl shadow-inner"
+          >
+            {!isFinished ? "⚔️" : match.outcome === "win" ? "🏆" : match.outcome === "draw" ? "🤝" : "🔥"}
+          </motion.div>
+
+          <h1 className="mt-4 text-2xl font-black tracking-tight text-white sm:text-3xl">
+            {!isFinished
+              ? "Tantangan Terbuka Tayang!"
+              : match.outcome === "win"
+                ? "Kamu Menang!"
+                : match.outcome === "draw"
+                  ? "Skor Seri!"
+                  : "Kalah Tipis — Rematch Yuk!"}
+          </h1>
+
+          {isFinished ? (
+            <div className="mt-2.5 flex items-center justify-center gap-2">
               <span
                 className={`rounded-full px-3 py-1 font-mono text-xs font-extrabold ${
                   match.me.ratingDelta > 0
-                    ? "border border-emerald-400/45 bg-emerald-500/20 text-emerald-300"
+                    ? "bg-emerald-500/20 text-emerald-300"
                     : match.me.ratingDelta < 0
-                      ? "border border-rose-400/45 bg-rose-500/20 text-rose-300"
-                      : "border border-white/15 bg-white/10 text-white"
+                      ? "bg-rose-500/20 text-rose-300"
+                      : "bg-white/10 text-white"
                 }`}
               >
                 {match.me.ratingDelta >= 0 ? `+${match.me.ratingDelta}` : match.me.ratingDelta} RP
               </span>
-            )}
-          </div>
+              <span className={`rounded-full border px-3 py-1 text-xs font-bold ${myTier.badgeClass}`}>
+                {myTier.icon} {myTier.name} · {myNewRating} RP
+              </span>
+            </div>
+          ) : (
+            <p className="mt-1.5 text-xs text-[#9A9AA6]">
+              Skormu {match.me.score}/50 sudah tayang. Bagikan ke teman biar makin cepat diadu!
+            </p>
+          )}
 
-          <h1 className="mt-4 text-2xl font-black tracking-tight text-white sm:text-4xl">
-            {!isFinished
-              ? "Tantangan Terbukamu Sudah Tayang! ⚔️"
-              : match.outcome === "win"
-                ? "KEMENANGAN! 🏆"
-                : match.outcome === "draw"
-                  ? "PERTANDINGAN SERI! 🤝"
-                  : "KALAH TIPIS — SIAP BALAS! 🔥"}
-          </h1>
-
-          <p className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-[#A8B0C2] sm:text-sm">
-            {!isFinished
-              ? `Skormu (${match.me.score}/50 dalam ${formatClock(match.me.timeSec ?? 0)}) sudah masuk Papan Tantangan Terbuka. Begitu ada pejuang asli menerima tantanganmu, Rank Point ELO kalian berdua otomatis dihitung!`
-              : `Rank terbarumu: ${myTier.icon} ${myTier.name} (${myNewRating} RP)`}
-          </p>
-
-          {/* Head-to-Head Scoreboard */}
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-[#00D2FF]/35 bg-[#0B0E16] p-5 text-left">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase text-[#7DE2FF]">Kamu</span>
-                <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${myTier.badgeClass}`}>
-                  {myTier.icon} {myNewRating} RP
-                </span>
-              </div>
-              <div className="mt-1 text-base font-bold text-white">{match.me.name}</div>
-              <div className="mt-3 flex items-baseline justify-between">
-                <span className="font-mono text-4xl font-black text-white">
+          {/* Clean Compact VS Scoreboard */}
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-[#0B0B0E] p-4 text-left">
+              <span className="text-[10px] font-bold uppercase text-[#7DE2FF]">Kamu</span>
+              <p className="mt-0.5 truncate text-sm font-bold text-white">{match.me.name}</p>
+              <div className="mt-2 flex items-baseline justify-between">
+                <span className="font-mono text-3xl font-black text-white">
                   {match.me.score}
-                  <span className="text-sm font-medium text-[#7A7A8C]">/50</span>
+                  <span className="text-xs font-medium text-[#7A7A8C]">/50</span>
                 </span>
-                <span className="font-mono text-xs text-[#9A9AA6]">
-                  ⏱ {formatClock(match.me.timeSec ?? 0)}
+                <span className="font-mono text-[11px] text-[#8C8C9A]">
+                  {formatClock(match.me.timeSec ?? 0)}
                 </span>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/[0.1] bg-[#0B0C11] p-5 text-left">
+            <div className="rounded-2xl bg-[#0B0B0E] p-4 text-left">
               {match.opponent ? (
                 <>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase text-purple-300">Lawan</span>
-                    {oppTier && (
-                      <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${oppTier.badgeClass}`}>
-                        {oppTier.icon}{" "}
-                        {match.opponent.ratingBefore + match.opponent.ratingDelta} RP
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-1 text-base font-bold text-white">{match.opponent.name}</div>
-                  <div className="mt-3 flex items-baseline justify-between">
-                    <span className="font-mono text-4xl font-black text-purple-200">
+                  <span className="text-[10px] font-bold uppercase text-purple-300">Lawan</span>
+                  <p className="mt-0.5 truncate text-sm font-bold text-white">
+                    {match.opponent.name}
+                  </p>
+                  <div className="mt-2 flex items-baseline justify-between">
+                    <span className="font-mono text-3xl font-black text-purple-200">
                       {match.opponent.score ?? "—"}
-                      <span className="text-sm font-medium text-[#7A7A8C]">/50</span>
+                      <span className="text-xs font-medium text-[#7A7A8C]">/50</span>
                     </span>
-                    <span className="font-mono text-xs text-[#9A9AA6]">
-                      ⏱ {formatClock(match.opponent.timeSec ?? 0)}
+                    <span className="font-mono text-[11px] text-[#8C8C9A]">
+                      {oppTier?.icon} {formatClock(match.opponent.timeSec ?? 0)}
                     </span>
                   </div>
                 </>
               ) : (
                 <div className="flex h-full flex-col justify-between">
                   <div>
-                    <span className="text-[11px] font-bold uppercase text-amber-300">
-                      Menunggu Penantang Orang Asli
-                    </span>
-                    <p className="mt-1.5 text-xs text-[#A4A8B8]">
-                      Kode Room: <strong className="font-mono text-white">{match.roomCode}</strong>
-                      . Bagikan langsung ke temanmu agar duel cepat selesai!
+                    <span className="text-[10px] font-bold uppercase text-amber-300">Menunggu</span>
+                    <p className="mt-0.5 font-mono text-base font-black text-white">
+                      {match.roomCode}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => void handleCopy("open-link", challengeLink)}
-                    className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#00D2FF]/40 bg-[#00D2FF]/15 px-3 py-2 text-xs font-bold text-[#7DE2FF]"
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#7DE2FF]"
                   >
                     <Copy className="h-3.5 w-3.5" />
-                    {copiedKey === "open-link" ? "Link Tantangan Tersalin!" : "Salin Link Tantangan"}
+                    {copiedKey === "open-link" ? "Tersalin ✓" : "Salin Link"}
                   </button>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Action Row */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-            <button
+          {/* Playful Action Row */}
+          <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+            <motion.button
+              whileTap={{ scale: 0.97 }}
               type="button"
               onClick={exitToLobby}
-              className="btn-glow inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-5 py-3 text-xs font-bold text-[#06090F] hover:brightness-110"
+              className="inline-flex items-center gap-2 rounded-full border-b-[3px] border-[#0284C7] bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-6 py-2.5 text-xs font-extrabold text-[#06090F]"
             >
-              <Swords className="h-4 w-4" />
-              Cari Lawan Baru / Lobby Arena
-            </button>
+              <Swords className="h-3.5 w-3.5" />
+              Main Lagi
+            </motion.button>
             <a
               href={threadsResultHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-purple-400/35 bg-purple-500/15 px-4 py-3 text-xs font-bold text-purple-200 hover:bg-purple-500/25"
+              className="inline-flex items-center gap-1.5 rounded-full bg-purple-500/20 px-4 py-2.5 text-xs font-bold text-purple-200 hover:bg-purple-500/30"
             >
               <AtSign className="h-3.5 w-3.5" />
-              Share ke Threads
+              Threads
             </a>
             <a
               href={waResultHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-4 py-3 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25"
+              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-4 py-2.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/30"
             >
               <MessageCircle className="h-3.5 w-3.5" />
-              Share ke WA
+              WhatsApp
             </a>
           </div>
-        </section>
+        </motion.section>
 
-        {/* Locked Explanations Upgrade Banner for Free Accounts */}
+        {/* Minimalist Locked CTA */}
         {!isPremium && match.lockedExplanationsCount > 0 && (
-          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-amber-400/35 bg-gradient-to-r from-amber-500/[0.1] via-[#131218] to-[#0E1624] p-5 sm:flex-row sm:items-center">
-            <div>
-              <p className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-200">
+          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-400/30 bg-[#121215] p-4 sm:flex-row sm:items-center sm:px-5">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300">
                 <Crown className="h-4 w-4" />
-                Buka Pembahasan 5 Lapis ({match.lockedExplanationsCount} Soal Terkunci) &amp; Pool
-                Arena VIP 674/2026
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#B8BCCB]">
-                Arena By-1 tetap 100% gratis dimainkan tanpa batas! Upgrade mulai{" "}
-                <strong className="text-white">
-                  {formatRupiah(siteConfig.plans.yearly.price)}/tahun
-                </strong>{" "}
-                atau{" "}
-                <strong className="text-[#7DE2FF]">
-                  {formatRupiah(siteConfig.plans.lifetime.price)} selamanya
-                </strong>{" "}
-                untuk membedah seluruh pembahasan pasca-duel dan bertarung di 33 Paket VIP terbaru.
-              </p>
+              </span>
+              <div className="text-xs">
+                <p className="font-bold text-white">
+                  Buka {match.lockedExplanationsCount} Pembahasan 5 Lapis &amp; Pool VIP 674/2026
+                </p>
+                <p className="text-[#9A9AA6]">
+                  Mulai {formatRupiah(siteConfig.plans.yearly.price)}/tahun atau{" "}
+                  {formatRupiah(siteConfig.plans.lifetime.price)} selamanya.
+                </p>
+              </div>
             </div>
             <Link
               href="/pricing"
-              className="btn-glow inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-4 py-2.5 text-xs font-bold text-[#06090F]"
+              className="inline-flex shrink-0 items-center justify-center gap-1 rounded-full bg-[#00D2FF] px-4 py-2 text-xs font-extrabold text-[#06090F]"
             >
-              Buka Semua Pembahasan
+              Buka VIP
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         )}
 
-        {/* Per-Question Head-to-Head Breakdown */}
-        <section className="space-y-4">
-          <h2 className="text-base font-bold text-white">
-            Rincian Adu Skor Per Soal ({match.questions.length} Soal)
-          </h2>
-
+        {/* Collapsible Minimalist Per-Question Breakdown */}
+        <section className="space-y-2.5">
+          <h2 className="px-1 text-sm font-bold text-white">Rincian 10 Soal</h2>
           {match.questions.map((item) => {
             const myPts = item.myPoints ?? 0;
             const oppPts = item.opponentPoints;
+            const isOpen = expandedReviewId === item.id;
             return (
               <div
                 key={item.id}
-                className="space-y-3 rounded-2xl border border-white/[0.08] bg-[#121216] p-4 sm:p-5"
+                className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121215]"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-md border border-[#00D2FF]/35 bg-[#00D2FF]/12 px-2 py-0.5 font-mono text-[11px] font-bold text-[#7DE2FF]">
-                      #{item.order} • {item.subtest}
-                    </span>
-                    <span className="text-xs font-semibold text-white">{item.topic}</span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setExpandedReviewId(isOpen ? null : item.id)}
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-white/[0.02]"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
                     <span
-                      className={`rounded-full px-2.5 py-0.5 font-bold ${
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold ${
                         myPts === 5
-                          ? "bg-emerald-500/15 text-emerald-300"
-                          : "bg-rose-500/15 text-rose-300"
+                          ? "bg-emerald-500/20 text-emerald-300"
+                          : "bg-rose-500/20 text-rose-300"
                       }`}
                     >
-                      Kamu: {item.mySelectedKey ?? "—"} (+{myPts})
+                      {item.order}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-white">
+                        {item.subtest} · {item.topic}
+                      </p>
+                      <p className="truncate text-[11px] text-[#8C8C9A]">{item.question_text}</p>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2 font-mono text-[11px]">
+                    <span className={myPts === 5 ? "font-bold text-emerald-300" : "font-bold text-rose-300"}>
+                      +{myPts}
                     </span>
                     {isFinished && oppPts !== undefined && (
-                      <span className="rounded-full bg-purple-500/15 px-2.5 py-0.5 font-bold text-purple-200">
-                        Lawan: {item.opponentSelectedKey ?? "—"} (+{oppPts})
-                      </span>
+                      <span className="text-[#8C8C9A]">vs +{oppPts}</span>
+                    )}
+                    <ChevronDown
+                      className={`h-4 w-4 text-[#8C8C9A] transition-transform ${
+                        isOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </div>
+                </button>
+
+                {isOpen && (
+                  <div className="space-y-3 border-t border-white/[0.07] px-4 py-4">
+                    <p className="whitespace-pre-line text-xs leading-relaxed text-[#E4E4EE]">
+                      {item.question_text}
+                    </p>
+                    {item.explanationLocked ? (
+                      <div className="flex items-center justify-between gap-2 rounded-xl bg-[#0B0B0E] px-3.5 py-2.5 text-xs text-[#9A9AA6]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Lock className="h-3.5 w-3.5 text-amber-300" />
+                          Pembahasan khusus Akses Penuh
+                        </span>
+                        <Link href="/pricing" className="font-bold text-[#7DE2FF]">
+                          Buka →
+                        </Link>
+                      </div>
+                    ) : (
+                      item.answer_key &&
+                      item.explanation && (
+                        <RichExplanationCard
+                          subtest={item.subtest}
+                          orderNumber={item.order}
+                          bestKey={item.bestKey ?? "A"}
+                          answerKey={item.answer_key}
+                          explanation={item.explanation}
+                          onZoomImage={(p) => setZoomImage(p)}
+                        />
+                      )
                     )}
                   </div>
-                </div>
-
-                <p className="whitespace-pre-line text-xs leading-relaxed text-[#E2E4EE] sm:text-sm">
-                  {item.question_text}
-                </p>
-
-                {item.explanationLocked ? (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-[#0B0C11] px-3.5 py-2.5 text-xs text-[#9A9AA6]">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Lock className="h-3.5 w-3.5 text-amber-300" />
-                      Pembahasan 5 lapis &amp; Cara Cepat khusus Akun Akses Penuh.
-                    </span>
-                    <Link
-                      href="/pricing"
-                      className="font-bold text-[#7DE2FF] hover:text-white"
-                    >
-                      Buka Pembahasan →
-                    </Link>
-                  </div>
-                ) : (
-                  item.answer_key &&
-                  item.explanation && (
-                    <RichExplanationCard
-                      subtest={item.subtest}
-                      orderNumber={item.order}
-                      bestKey={item.bestKey ?? "A"}
-                      answerKey={item.answer_key}
-                      explanation={item.explanation}
-                      onZoomImage={(p) => setZoomImage(p)}
-                    />
-                  )
                 )}
               </div>
             );
@@ -1173,7 +1183,7 @@ export function ArenaWorkspace({
     );
   }
 
-  // ======================= VIEW A: ARENA LOBBY =======================
+  // ======================= VIEW A: PLAYFUL MINIMALIST LOBBY =======================
   const myTier = getRankTier(lobby.myRating.rating);
   const tierPct = getTierProgressPercent(lobby.myRating.rating);
   const winRate =
@@ -1182,557 +1192,519 @@ export function ArenaWorkspace({
       : 0;
 
   return (
-    <div className="space-y-6">
-      {/* Top Hero: Player Rank Badge + Global Position */}
-      <section className="relative overflow-hidden rounded-3xl border border-[#00D2FF]/30 bg-gradient-to-br from-[#0F172B] via-[#121219] to-[#1A112A] p-6 sm:p-7">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -right-20 h-60 w-60 rounded-full bg-[#00D2FF]/15 blur-3xl"
-        />
-
-        <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/40 bg-purple-500/15 px-3 py-1 text-xs font-bold text-purple-200">
-                <Swords className="h-3.5 w-3.5" />
-                ARENA BY-1 SKD RANKED • 100% LAWAN ORANG ASLI
-              </span>
-              {lobby.onlineWaitingCount > 0 && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-                  {lobby.onlineWaitingCount} Pejuang Sedang Antre Live!
+    <div className="mx-auto max-w-3xl space-y-6 pb-8">
+      {/* 1. Minimalist Playful Rank Capsule Header */}
+      <section className="rounded-3xl border border-white/[0.08] bg-[#121215] p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <motion.div
+              whileHover={{ rotate: [0, -8, 8, 0] }}
+              transition={{ duration: 0.4 }}
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#0B0B0E] text-3xl shadow-inner"
+            >
+              {myTier.icon}
+            </motion.div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
+                  Arena By-1
+                </h1>
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${myTier.badgeClass}`}
+                >
+                  {myTier.name}
                 </span>
-              )}
+                {lobby.myRankPosition && (
+                  <span className="font-mono text-[11px] font-bold text-[#8C8C9A]">
+                    #{lobby.myRankPosition}
+                  </span>
+                )}
+              </div>
+              <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-[#9A9AA6]">
+                <span>
+                  <strong className="text-emerald-300">{lobby.myRating.wins}M</strong> ·{" "}
+                  <strong className="text-rose-300">{lobby.myRating.losses}K</strong> ({winRate}%)
+                </span>
+                {lobby.myRating.winStreak >= 2 && (
+                  <span className="inline-flex items-center gap-0.5 font-bold text-orange-300">
+                    <Flame className="h-3.5 w-3.5" />×{lobby.myRating.winStreak}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowTiers((v) => !v)}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#7DE2FF] hover:underline"
+                >
+                  <Info className="h-3 w-3" />
+                  6 Tier
+                </button>
+              </div>
             </div>
+          </div>
 
-            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-              Adu Cepat &amp; Tepat 1-vs-1, Rebut Rank{" "}
-              <span className="bg-gradient-to-r from-[#00D2FF] to-emerald-300 bg-clip-text text-transparent">
-                Garuda ASN
+          <div className="text-right">
+            <div className="flex items-baseline justify-end gap-1">
+              <span className="font-mono text-3xl font-black tracking-tight text-white">
+                {lobby.myRating.rating}
               </span>
-            </h1>
-            <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-[#A4A8B8] sm:text-sm">
-              Main gratis tanpa batas! Tantang pejuang CPNS asli secara live, buat Room Kode 1-vs-1
-              bareng teman WA/Threads, atau terima Tantangan Terbuka untuk mendaki 6 Tier Rank ELO.
+              <span className="font-mono text-xs font-bold text-[#00D2FF]">RP</span>
+            </div>
+            <p className="text-[11px] text-[#8C8C9A]">
+              {myTier.nextRating
+                ? `+${myTier.nextRating - lobby.myRating.rating} RP naik tier`
+                : "Puncak Garuda ASN"}
             </p>
           </div>
-
-          {/* Player Rank Card */}
-          <div className="w-full rounded-2xl border border-white/[0.12] bg-[#0A0C12]/90 p-4 sm:p-5 lg:w-[360px] lg:shrink-0">
-            <div className="flex items-center justify-between gap-2">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-extrabold ${myTier.badgeClass}`}
-              >
-                <span>{myTier.icon}</span>
-                Tier {myTier.name}
-              </span>
-              <span className="font-mono text-xs font-bold text-[#9A9AA6]">
-                {lobby.myRankPosition ? `Peringkat #${lobby.myRankPosition}` : "Belum Ranked"}
-              </span>
-            </div>
-
-            <div className="mt-3 flex items-baseline justify-between">
-              <div>
-                <span className="font-mono text-3xl font-black text-white">
-                  {lobby.myRating.rating}
-                </span>
-                <span className="ml-1 text-xs font-bold text-[#00D2FF]">RP</span>
-              </div>
-              {lobby.myRating.winStreak >= 2 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/15 px-2.5 py-0.5 text-[11px] font-bold text-orange-300">
-                  <Flame className="h-3.5 w-3.5" />
-                  Streak ×{lobby.myRating.winStreak}
-                </span>
-              )}
-            </div>
-
-            <div className="mt-2.5">
-              <div className="flex justify-between text-[10px] text-[#8C8C9A]">
-                <span>Progres Tier</span>
-                <span>
-                  {myTier.nextRating
-                    ? `${myTier.nextRating - lobby.myRating.rating} RP lagi naik tier`
-                    : "Tier Tertinggi Tercapai!"}
-                </span>
-              </div>
-              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
-                <div
-                  className={`h-full rounded-full ${myTier.barClass}`}
-                  style={{ width: `${tierPct}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="mt-3 grid grid-cols-3 gap-2 border-t border-white/[0.07] pt-3 text-center font-mono text-xs">
-              <div>
-                <div className="text-[10px] text-[#8C8C9A]">Menang</div>
-                <div className="font-bold text-emerald-300">{lobby.myRating.wins}</div>
-              </div>
-              <div>
-                <div className="text-[10px] text-[#8C8C9A]">Kalah</div>
-                <div className="font-bold text-rose-300">{lobby.myRating.losses}</div>
-              </div>
-              <div>
-                <div className="text-[10px] text-[#8C8C9A]">Win Rate</div>
-                <div className="font-bold text-white">{winRate}%</div>
-              </div>
-            </div>
-          </div>
         </div>
+
+        {/* Sleek Thin XP Progress Bar */}
+        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: `${tierPct}%` }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className={`h-full rounded-full ${myTier.barClass}`}
+          />
+        </div>
+
+        {/* Optional Collapsible 6-Tier Ladder (hidden by default for minimal cleanliness!) */}
+        <AnimatePresence>
+          {showTiers && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              className="overflow-hidden"
+            >
+              <div className="mt-4 flex flex-wrap gap-1.5 border-t border-white/[0.07] pt-3.5">
+                {ARENA_TIERS.map((t) => (
+                  <span
+                    key={t.id}
+                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${t.badgeClass}`}
+                  >
+                    {t.icon} {t.name} ({t.minRating}+)
+                  </span>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
 
-      {/* Resume Active Match Banner */}
+      {/* Resume Active Match Pill */}
       {lobby.activeMatch && (
-        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-emerald-400/40 bg-emerald-500/[0.09] p-4 sm:flex-row sm:items-center">
-          <div className="text-xs text-emerald-100">
-            <strong>Kamu masih punya pertandingan aktif!</strong> Room{" "}
-            <span className="font-mono font-bold text-white">{lobby.activeMatch.roomCode}</span> (
-            {ARENA_MODES[lobby.activeMatch.mode].label}).
-          </div>
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 px-4 py-3">
+          <span className="text-xs font-semibold text-emerald-200">
+            ⚡ Ada duel aktif di room{" "}
+            <strong className="font-mono text-white">{lobby.activeMatch.roomCode}</strong>
+          </span>
           <button
             type="button"
             onClick={() => void loadMatch(lobby.activeMatch!.id, true)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-[#05180E] hover:bg-emerald-400"
+            className="shrink-0 rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-extrabold text-[#05180E]"
           >
-            Lanjutkan Duel Sekarang
-            <ArrowRight className="h-3.5 w-3.5" />
+            Lanjutkan →
           </button>
         </div>
       )}
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>{error}</span>
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-rose-500/35 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+          <span className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            {error}
+          </span>
+          <button type="button" onClick={() => setError(null)}>
+            <X className="h-3.5 w-3.5" />
+          </button>
         </div>
       )}
 
-      {/* Match Launchpad */}
-      <section className="rounded-2xl border border-white/[0.09] bg-[#121216] p-5 sm:p-6">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left: Mode & Pool Selection */}
-          <div className="space-y-4 lg:col-span-7">
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-[#9A9AA6]">
-                1. Pilih Mode Pertandingan
-              </label>
-              <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-                {(Object.values(ARENA_MODES) as Array<(typeof ARENA_MODES)[ArenaMode]>).map((m) => {
-                  const active = selectedMode === m.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setSelectedMode(m.id)}
-                      className={`rounded-xl border p-3 text-left transition-all ${
-                        active
-                          ? "border-[#00D2FF] bg-[#00D2FF]/12 text-white"
-                          : "border-white/[0.08] bg-[#0B0C11] text-[#C8C8D4] hover:border-white/[0.2]"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-xs font-bold">{m.shortLabel}</span>
-                        <span className="font-mono text-[10px] text-[#7DE2FF]">
-                          {Math.round(m.durationSeconds / 60)}m • 10 soal
-                        </span>
-                      </div>
-                      <p className="mt-1 line-clamp-1 text-[10px] text-[#8C8C9A]">
-                        {m.description}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-[#9A9AA6]">
-                2. Pilih Pool Bank Soal
-              </label>
-              <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedPool("regular")}
-                  className={`rounded-xl border p-3 text-left transition-all ${
-                    selectedPool === "regular"
-                      ? "border-emerald-400/60 bg-emerald-500/12 text-white"
-                      : "border-white/[0.08] bg-[#0B0C11] text-[#C8C8D4]"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold">Pool Reguler (3.300 Soal)</span>
-                    <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-                      Gratis ∞
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[10px] text-[#8C8C9A]">
-                    Bebas main tanpa batas untuk semua akun.
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!isPremium) {
-                      setError(
-                        "Pool Eksklusif VIP (3.630 soal 674/2026) khusus Akun Akses Penuh. Kamu tetap bisa main gratis tanpa batas di Pool Reguler!"
-                      );
-                      return;
-                    }
-                    setError(null);
-                    setSelectedPool("vip");
-                  }}
-                  className={`rounded-xl border p-3 text-left transition-all ${
-                    selectedPool === "vip"
-                      ? "border-amber-400/60 bg-amber-500/12 text-white"
-                      : "border-white/[0.08] bg-[#0B0C11] text-[#C8C8D4]"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-200">
-                      {isPremium ? <Crown className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
-                      Pool VIP 674/2026
-                    </span>
-                    <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200">
-                      {isPremium ? "Aktif" : "VIP"}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[10px] text-[#8C8C9A]">
-                    33 Paket Ultra HOTS: Induktif, 3-Data P-Q-R, Matriks 3×3 &amp; TKP AI.
-                  </p>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Play Buttons & Join Code */}
-          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#0B0C11] p-4 sm:p-5 lg:col-span-5">
-            <div className="space-y-3">
-              <button
-                type="button"
-                disabled={busyAction !== null}
-                onClick={() => void handleStartMatchmaking()}
-                className="btn-glow inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-5 py-3.5 text-sm font-extrabold text-[#06090F] transition-all hover:brightness-110 disabled:opacity-60"
-              >
-                {busyAction === "matchmake" ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Swords className="h-4 w-4" />
-                )}
-                Cari Lawan Online (Ranked)
-              </button>
-
-              <button
-                type="button"
-                disabled={busyAction !== null}
-                onClick={() => void handleCreatePrivateRoom()}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-purple-400/40 bg-purple-500/15 px-5 py-3 text-xs font-bold text-purple-100 hover:bg-purple-500/25 disabled:opacity-60"
-              >
-                {busyAction === "room" ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Users className="h-3.5 w-3.5" />
-                )}
-                Buat Room Kode By-1 (Ajak Teman)
-              </button>
-            </div>
-
-            <div className="border-t border-white/[0.08] pt-4">
-              <p className="text-[11px] font-semibold text-[#9A9AA6]">
-                Punya Kode Room dari Teman?
-              </p>
-              <div className="mt-2 flex gap-2">
-                <input
-                  type="text"
-                  maxLength={8}
-                  value={joinCodeInput}
-                  onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
-                  placeholder="Misal: A7K9M2"
-                  className="w-full rounded-xl border border-white/[0.1] bg-[#121216] px-3 py-2 font-mono text-xs uppercase text-white placeholder:font-sans placeholder:normal-case placeholder:text-[#666676] focus:border-[#00D2FF]/60 focus:outline-none"
-                />
-                <button
-                  type="button"
-                  disabled={busyAction !== null || joinCodeInput.trim().length < 4}
-                  onClick={() => void handleJoinRoom({ roomCode: joinCodeInput })}
-                  className="shrink-0 rounded-xl border border-[#00D2FF]/45 bg-[#00D2FF]/15 px-4 py-2 text-xs font-bold text-[#7DE2FF] hover:bg-[#00D2FF]/25 disabled:opacity-45"
-                >
-                  {busyAction === "join" ? "..." : "Gabung"}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Tier Ladder Mini Legend */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/[0.07] bg-[#121216]/70 px-4 py-3 text-[11px] text-[#9A9AA6]">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold text-white">6 Tier Rank:</span>
-          {ARENA_TIERS.map((t) => (
-            <span
-              key={t.id}
-              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${t.badgeClass}`}
-            >
-              {t.icon} {t.name} ({t.minRating}+)
-            </span>
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={() => void refreshLobby()}
-          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#7DE2FF] hover:text-white"
-        >
-          <RefreshCw className="h-3 w-3" />
-          Segarkan
-        </button>
-      </div>
-
-      {/* 3-Tab Arena Hub */}
-      <section className="rounded-2xl border border-white/[0.09] bg-[#121216] p-5 sm:p-6">
-        <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] pb-4">
-          {[
-            {
-              id: "open" as const,
-              label: `Papan Tantangan Terbuka (${lobby.openChallenges.length})`,
-              icon: Swords,
-            },
-            {
-              id: "leaderboard" as const,
-              label: `Klasemen Rank (${lobby.leaderboard.length})`,
-              icon: Trophy,
-            },
-            {
-              id: "history" as const,
-              label: `Riwayat Duelku (${lobby.myRecentMatches.length})`,
-              icon: Clock,
-            },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = lobbyTab === tab.id;
+      {/* 2. Clean Playful Game Launchpad */}
+      <section className="rounded-3xl border border-white/[0.08] bg-[#121215] p-5 sm:p-6">
+        {/* Mode Chips */}
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {(Object.values(ARENA_MODES) as Array<(typeof ARENA_MODES)[ArenaMode]>).map((m) => {
+            const active = selectedMode === m.id;
+            const meta = MODE_META[m.id];
             return (
-              <button
-                key={tab.id}
+              <motion.button
+                key={m.id}
+                whileTap={{ scale: 0.96 }}
                 type="button"
-                onClick={() => setLobbyTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                onClick={() => setSelectedMode(m.id)}
+                className={`flex flex-col items-center rounded-2xl border px-3 py-3.5 text-center transition-all ${
                   active
-                    ? "border border-[#00D2FF]/45 bg-[#00D2FF]/15 text-[#7DE2FF]"
-                    : "border border-white/[0.08] bg-[#0B0C11] text-[#9A9AA6] hover:text-white"
+                    ? `${meta.accentBorder} ${meta.accentBg} text-white`
+                    : "border-white/[0.06] bg-[#0B0B0E] text-[#A4A4B4] hover:border-white/[0.15] hover:text-white"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
-                {tab.label}
-              </button>
+                <span className="text-xl">{meta.emoji}</span>
+                <span className="mt-1.5 text-xs font-extrabold">{m.shortLabel}</span>
+                <span className="mt-0.5 font-mono text-[10px] text-[#8C8C9A]">
+                  10 soal · {Math.round(m.durationSeconds / 60)}m
+                </span>
+              </motion.button>
             );
           })}
         </div>
 
-        {/* TAB 1: OPEN CHALLENGES */}
+        {/* Clean Segmented Pool Toggle */}
+        <div className="mt-4 flex rounded-2xl bg-[#0B0B0E] p-1">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedPool("regular");
+              setError(null);
+            }}
+            className={`flex-1 rounded-xl py-2 text-xs font-bold transition-all ${
+              selectedPool === "regular"
+                ? "bg-[#18181D] text-emerald-300 shadow-sm"
+                : "text-[#8C8C9A] hover:text-white"
+            }`}
+          >
+            Reguler · Gratis ∞
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (!isPremium) {
+                setError(
+                  "Pool VIP 674/2026 khusus Akun Akses Penuh — kamu tetap bisa main gratis tanpa batas di Pool Reguler!"
+                );
+                return;
+              }
+              setSelectedPool("vip");
+              setError(null);
+            }}
+            className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition-all ${
+              selectedPool === "vip"
+                ? "bg-[#18181D] text-amber-300 shadow-sm"
+                : "text-[#8C8C9A] hover:text-amber-200"
+            }`}
+          >
+            {isPremium ? <Crown className="h-3.5 w-3.5" /> : <Lock className="h-3 w-3" />}
+            VIP 674/2026
+          </button>
+        </div>
+
+        {/* Main Tactile Play Button */}
+        <motion.button
+          whileHover={{ y: -1 }}
+          whileTap={{ scale: 0.98 }}
+          type="button"
+          disabled={busyAction !== null}
+          onClick={() => void handleStartMatchmaking()}
+          className="btn-glow mt-4 inline-flex w-full items-center justify-center gap-2.5 rounded-2xl border-b-[4px] border-[#0284C7] bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-6 py-4 text-sm font-black text-[#06090F] transition-all hover:brightness-110 active:translate-y-[2px] disabled:opacity-60"
+        >
+          {busyAction === "matchmake" ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Swords className="h-4 w-4" />
+          )}
+          <span>Cari Lawan Online</span>
+          {lobby.onlineWaitingCount > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/20 px-2 py-0.5 text-[10px] font-extrabold">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" />
+              {lobby.onlineWaitingCount} antre
+            </span>
+          )}
+        </motion.button>
+
+        {/* Secondary Compact Row: Create Room + Join Code */}
+        <div className="mt-3 flex flex-col gap-2.5 sm:flex-row">
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            type="button"
+            disabled={busyAction !== null}
+            onClick={() => void handleCreatePrivateRoom()}
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-white/[0.08] bg-[#0B0B0E] px-4 py-3 text-xs font-bold text-white transition-colors hover:border-purple-400/45 hover:text-purple-200 disabled:opacity-60"
+          >
+            {busyAction === "room" ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Users className="h-3.5 w-3.5 text-purple-300" />
+            )}
+            Buat Room Teman
+          </motion.button>
+
+          <div className="flex flex-1 items-center rounded-2xl border border-white/[0.08] bg-[#0B0B0E] p-1 pl-3.5 focus-within:border-[#00D2FF]/55">
+            <input
+              type="text"
+              maxLength={8}
+              value={joinCodeInput}
+              onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
+              placeholder="Kode room..."
+              className="w-full bg-transparent font-mono text-xs uppercase text-white placeholder:font-sans placeholder:normal-case placeholder:text-[#666676] focus:outline-none"
+            />
+            <button
+              type="button"
+              disabled={busyAction !== null || joinCodeInput.trim().length < 4}
+              onClick={() => void handleJoinRoom({ roomCode: joinCodeInput })}
+              className="shrink-0 rounded-xl bg-white/[0.08] px-3.5 py-2 text-xs font-bold text-[#7DE2FF] transition-colors hover:bg-[#00D2FF] hover:text-[#06090F] disabled:opacity-35"
+            >
+              {busyAction === "join" ? "..." : "Masuk"}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Minimalist 3-Tab Arena Feed */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="inline-flex rounded-2xl border border-white/[0.07] bg-[#121215] p-1">
+            {[
+              { id: "open" as const, label: "Tantangan", count: lobby.openChallenges.length },
+              { id: "leaderboard" as const, label: "Klasemen", count: lobby.leaderboard.length },
+              { id: "history" as const, label: "Riwayat", count: lobby.myRecentMatches.length },
+            ].map((tab) => {
+              const active = lobbyTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setLobbyTab(tab.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                    active
+                      ? "bg-[#00D2FF] text-[#06090F]"
+                      : "text-[#9A9AA6] hover:text-white"
+                  }`}
+                >
+                  {tab.label}
+                  <span
+                    className={`font-mono text-[10px] ${
+                      active ? "opacity-75" : "text-[#6E6E7C]"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void refreshLobby()}
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-[#121215] text-[#9A9AA6] transition-colors hover:text-white"
+            title="Segarkan"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        {/* TAB: OPEN CHALLENGES */}
         {lobbyTab === "open" && (
-          <div className="mt-4 space-y-3">
+          <div className="space-y-2.5">
             {lobby.openChallenges.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-white/[0.12] bg-[#0B0C11] p-7 text-center">
-                <p className="text-sm font-bold text-white">
-                  Belum ada Tantangan Terbuka dari pejuang lain saat ini
-                </p>
-                <p className="mt-1 text-xs text-[#9A9AA6]">
-                  Klik <strong>Cari Lawan Online</strong> (lalu pilih <em>Main Sekarang &amp; Buka
-                  Tantangan Terbuka</em>) atau buat <strong>Room Kode By-1</strong> buat ajak teman!
+              <div className="rounded-3xl border border-dashed border-white/[0.1] bg-[#121215]/70 px-6 py-10 text-center">
+                <div className="text-2xl">⚔️</div>
+                <p className="mt-2 text-sm font-bold text-white">Belum ada tantangan terbuka</p>
+                <p className="mt-1 text-xs text-[#8C8C9A]">
+                  Tekan <strong>Cari Lawan Online</strong> atau <strong>Buat Room Teman</strong>{" "}
+                  untuk mulai duel pertama!
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                {lobby.openChallenges.map((ch) => {
-                  const tier = getRankTier(ch.challengerRating);
-                  const isVipLocked = ch.questionPool === "vip" && !isPremium;
-                  return (
-                    <div
-                      key={ch.id}
-                      className="flex flex-col justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#0B0C11] p-4 sm:flex-row sm:items-center"
-                    >
+              lobby.openChallenges.map((ch) => {
+                const tier = getRankTier(ch.challengerRating);
+                const isVipLocked = ch.questionPool === "vip" && !isPremium;
+                return (
+                  <div
+                    key={ch.id}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#121215] px-4 py-3.5 transition-colors hover:border-white/[0.16]"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-purple-500/30 to-[#00D2FF]/30 text-xs font-black text-white">
+                        {getInitials(ch.challengerName)}
+                      </div>
                       <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${tier.badgeClass}`}
-                          >
-                            {tier.icon} {ch.challengerRating} RP
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate text-sm font-bold text-white">
+                            {ch.challengerName}
                           </span>
-                          <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[10px] font-bold text-[#7DE2FF]">
-                            {ARENA_MODES[ch.mode].shortLabel}
+                          <span className="text-xs">{tier.icon}</span>
+                          <span className="font-mono text-[11px] font-bold text-[#9A9AA6]">
+                            {ch.challengerRating}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#8C8C9A]">
+                          <span>
+                            {MODE_META[ch.mode].emoji} {ARENA_MODES[ch.mode].shortLabel}
                           </span>
                           {ch.questionPool === "vip" && (
-                            <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200">
-                              VIP 674/2026
+                            <span className="rounded-full bg-amber-500/15 px-1.5 py-0.2 text-[10px] font-bold text-amber-300">
+                              VIP
                             </span>
                           )}
                         </div>
-                        <p className="mt-2 truncate text-sm font-bold text-white">
-                          {ch.challengerName}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-[#8C8C9A]">
-                          10 soal ({Math.round(ch.durationSeconds / 60)} menit) •{" "}
-                          {formatTimeAgo(ch.createdAt)}
-                        </p>
                       </div>
-
-                      {isVipLocked ? (
-                        <Link
-                          href="/pricing"
-                          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-500/15 px-3.5 py-2 text-xs font-bold text-amber-200"
-                        >
-                          <Lock className="h-3.5 w-3.5" />
-                          Buka VIP
-                        </Link>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={busyAction !== null}
-                          onClick={() => void handleJoinRoom({ matchId: ch.id })}
-                          className="btn-glow inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-4 py-2.5 text-xs font-bold text-[#06090F] hover:brightness-110 disabled:opacity-60"
-                        >
-                          {busyAction === `accept-${ch.id}` ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          ) : (
-                            <Swords className="h-3.5 w-3.5" />
-                          )}
-                          Lawan!
-                        </button>
-                      )}
                     </div>
-                  );
-                })}
-              </div>
+
+                    {isVipLocked ? (
+                      <Link
+                        href="/pricing"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-500/15 px-3.5 py-2 text-xs font-bold text-amber-200"
+                      >
+                        <Lock className="h-3 w-3" />
+                        VIP
+                      </Link>
+                    ) : (
+                      <motion.button
+                        whileTap={{ scale: 0.94 }}
+                        type="button"
+                        disabled={busyAction !== null}
+                        onClick={() => void handleJoinRoom({ matchId: ch.id })}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#00D2FF] px-4 py-2 text-xs font-extrabold text-[#06090F] transition-all hover:brightness-110 disabled:opacity-60"
+                      >
+                        {busyAction === `accept-${ch.id}` ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          "Lawan ⚔️"
+                        )}
+                      </motion.button>
+                    )}
+                  </div>
+                );
+              })
             )}
           </div>
         )}
 
-        {/* TAB 2: LEADERBOARD */}
+        {/* TAB: LEADERBOARD */}
         {lobbyTab === "leaderboard" && (
-          <div className="mt-4">
+          <div className="space-y-2">
             {lobby.leaderboard.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-white/[0.12] bg-[#0B0C11] p-7 text-center text-xs text-[#9A9AA6]">
-                Belum ada pertandingan selesai. Jadilah peringkat #1 pertama di Arena By-1 Ranked!
+              <div className="rounded-3xl border border-dashed border-white/[0.1] bg-[#121215]/70 px-6 py-10 text-center">
+                <div className="text-2xl">🏆</div>
+                <p className="mt-2 text-sm font-bold text-white">Klasemen masih kosong</p>
+                <p className="mt-1 text-xs text-[#8C8C9A]">
+                  Menangkan 1 duel untuk jadi peringkat #1 pertama!
+                </p>
               </div>
             ) : (
-              <div className="space-y-2">
-                {lobby.leaderboard.map((row, idx) => {
-                  const tier = getRankTier(row.rating);
-                  const isMe = row.userId === userId;
-                  return (
-                    <div
-                      key={row.userId}
-                      className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 ${
-                        isMe
-                          ? "border-[#00D2FF]/45 bg-[#00D2FF]/[0.08]"
-                          : "border-white/[0.07] bg-[#0B0C11]"
-                      }`}
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className="w-7 text-center font-mono text-xs font-black text-[#9A9AA6]">
-                          {idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="truncate text-xs font-bold text-white sm:text-sm">
-                              {row.displayName}
-                            </span>
-                            {isMe && (
-                              <span className="rounded bg-[#00D2FF]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#7DE2FF]">
-                                KAMU
-                              </span>
-                            )}
-                            {row.winStreak >= 3 && (
-                              <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-orange-300">
-                                <Flame className="h-3 w-3" />×{row.winStreak}
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-[11px] text-[#8C8C9A]">
-                            {tier.icon} {tier.name} • {row.wins}M / {row.losses}K / {row.draws}S
-                          </p>
-                        </div>
+              lobby.leaderboard.map((row, idx) => {
+                const tier = getRankTier(row.rating);
+                const isMe = row.userId === userId;
+                return (
+                  <div
+                    key={row.userId}
+                    className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${
+                      isMe
+                        ? "border-[#00D2FF]/45 bg-[#00D2FF]/[0.07]"
+                        : "border-white/[0.07] bg-[#121215]"
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="w-6 text-center font-mono text-xs font-black text-[#8C8C9A]">
+                        {idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : idx + 1}
+                      </span>
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0B0B0E] text-xs font-black text-white">
+                        {getInitials(row.displayName)}
                       </div>
-
-                      <div className="shrink-0 text-right font-mono">
-                        <span className="text-base font-black text-white">{row.rating}</span>
-                        <span className="ml-1 text-[10px] font-bold text-[#00D2FF]">RP</span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate text-xs font-bold text-white sm:text-sm">
+                            {row.displayName}
+                          </span>
+                          {row.winStreak >= 3 && (
+                            <span className="text-[10px] font-bold text-orange-300">
+                              🔥{row.winStreak}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-[#8C8C9A]">
+                          {tier.icon} {tier.name} · {row.wins}M {row.losses}K
+                        </p>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
+                    <div className="shrink-0 font-mono text-sm font-black text-white">
+                      {row.rating} <span className="text-[10px] font-bold text-[#00D2FF]">RP</span>
+                    </div>
+                  </div>
+                );
+              })
             )}
           </div>
         )}
 
-        {/* TAB 3: MY RECENT MATCHES */}
+        {/* TAB: HISTORY */}
         {lobbyTab === "history" && (
-          <div className="mt-4 space-y-2.5">
+          <div className="space-y-2">
             {lobby.myRecentMatches.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-white/[0.12] bg-[#0B0C11] p-7 text-center text-xs text-[#9A9AA6]">
-                Kamu belum memiliki riwayat duel. Ayo mulai pertandingan Ranked pertamamu!
+              <div className="rounded-3xl border border-dashed border-white/[0.1] bg-[#121215]/70 px-6 py-10 text-center">
+                <div className="text-2xl">🎯</div>
+                <p className="mt-2 text-sm font-bold text-white">Belum ada riwayat duel</p>
+                <p className="mt-1 text-xs text-[#8C8C9A]">
+                  Ayo main 1 match cepat — cuma 5–7 menit!
+                </p>
               </div>
             ) : (
               lobby.myRecentMatches.map((item) => (
-                <div
+                <button
                   key={item.id}
-                  className="flex flex-col justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#0B0C11] p-4 sm:flex-row sm:items-center"
+                  type="button"
+                  onClick={() => void loadMatch(item.id, true)}
+                  className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#121215] px-4 py-3.5 text-left transition-colors hover:border-white/[0.18]"
                 >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span
+                      className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                        item.result === "win"
+                          ? "bg-emerald-400"
+                          : item.result === "loss"
+                            ? "bg-rose-400"
+                            : item.result === "draw"
+                              ? "bg-[#00D2FF]"
+                              : "bg-amber-400"
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-bold text-white sm:text-sm">
+                        {item.opponentName
+                          ? `vs ${item.opponentName}`
+                          : `Tantangan Terbuka (${item.roomCode})`}
+                      </p>
+                      <p className="text-[11px] text-[#8C8C9A]">
+                        {MODE_META[item.mode].emoji} {ARENA_MODES[item.mode].shortLabel} ·{" "}
+                        {item.opponentName
+                          ? `${item.myScore} – ${item.opponentScore ?? "?"}`
+                          : `Skor ${item.myScore}/50`}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {item.result !== "pending" ? (
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${
-                          item.result === "win"
-                            ? "bg-emerald-500/20 text-emerald-300"
-                            : item.result === "loss"
-                              ? "bg-rose-500/20 text-rose-300"
-                              : item.result === "draw"
-                                ? "bg-[#00D2FF]/20 text-[#7DE2FF]"
-                                : "bg-amber-500/20 text-amber-200"
+                        className={`font-mono text-xs font-extrabold ${
+                          item.ratingDelta > 0
+                            ? "text-emerald-300"
+                            : item.ratingDelta < 0
+                              ? "text-rose-300"
+                              : "text-[#9A9AA6]"
                         }`}
                       >
-                        {item.result === "win"
-                          ? `Menang (+${item.ratingDelta} RP)`
-                          : item.result === "loss"
-                            ? `Kalah (${item.ratingDelta} RP)`
-                            : item.result === "draw"
-                              ? "Seri"
-                              : "Menunggu Penantang"}
+                        {item.ratingDelta >= 0 ? `+${item.ratingDelta}` : item.ratingDelta} RP
                       </span>
-                      <span className="font-mono text-[11px] text-[#9A9AA6]">
-                        {ARENA_MODES[item.mode].shortLabel} • Room {item.roomCode}
+                    ) : (
+                      <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-200">
+                        Menunggu
                       </span>
-                    </div>
-                    <p className="mt-1.5 text-xs font-semibold text-white">
-                      {item.opponentName
-                        ? `Kamu (${item.myScore}) vs ${item.opponentName} (${item.opponentScore ?? "—"})`
-                        : `Skor Tantanganmu: ${item.myScore}/50 • Tayang di Papan Terbuka`}
-                    </p>
+                    )}
+                    <ArrowRight className="h-3.5 w-3.5 text-[#787886]" />
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => void loadMatch(item.id, true)}
-                    className="inline-flex shrink-0 items-center justify-center gap-1 rounded-xl border border-white/[0.12] bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-white hover:border-[#00D2FF]/45 hover:text-[#7DE2FF]"
-                  >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    Lihat Rincian
-                  </button>
-                </div>
+                </button>
               ))
             )}
           </div>
         )}
       </section>
 
-      {/* Anti-Cheat & Info Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-[11px] text-[#8C8C9A]">
-        <span className="inline-flex items-center gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-          Penilaian 100% dihitung server &amp; 100% lawan pejuang asli (tanpa bot palsu).
-        </span>
-        <span>Skor seri ditentukan oleh waktu pengerjaan tercepat.</span>
-      </div>
+      {/* Tiny Minimal Footer Note */}
+      <p className="text-center text-[11px] text-[#727280]">
+        <Trophy className="mr-1 inline h-3 w-3 text-[#00D2FF]" />
+        100% lawan pejuang asli · Skor seri ditentukan waktu tercepat.
+      </p>
     </div>
   );
 }

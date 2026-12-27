@@ -140,33 +140,39 @@ export default async function DashboardOverviewPage() {
           </div>
         </div>
 
-        {/* Arena By-1 SKD Ranked Card */}
-        <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-purple-500/40 bg-gradient-to-br from-[#191229] via-[#121218] to-[#0E1826] p-5 shadow-[0_0_45px_-18px_rgba(168,85,247,0.45)] sm:p-6">
+        {/* Arena By-1 SKD Ranked Card — Playful & Minimalist */}
+        <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/[0.08] bg-[#121215] p-5 transition-colors hover:border-purple-400/40 sm:p-6">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/45 bg-purple-500/20 px-2.5 py-0.5 text-[11px] font-bold text-purple-200">
-                <Swords className="h-3 w-3" />
-                BARU • Arena By-1 Ranked
-              </span>
-              <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-                Gratis ∞ • Lawan Orang Asli
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-purple-500/15 text-xl">
+                  ⚔️
+                </span>
+                <div>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-purple-300">
+                    ARENA BY-1 RANKED
+                  </span>
+                  <h2 className="text-base font-extrabold text-white">
+                    Duel 1-vs-1 Lawan Orang Asli
+                  </h2>
+                </div>
+              </div>
+              <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold text-emerald-300">
+                Gratis ∞
               </span>
             </div>
-            <h2 className="mt-2.5 text-base font-bold text-white">
-              Duel 1-vs-1 Live + Kejar Rank Garuda ASN!
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#B4B0C8]">
-              Adu 10 soal (SKD Mix / TWK / TIU / TKP) melawan pejuang asli secara real-time, bikin
-              Room Kode bareng teman, atau terima Tantangan Terbuka untuk rebut Rank Point (RP).
+            <p className="mt-3 text-xs leading-relaxed text-[#9A9AA6]">
+              Adu 10 soal cepat (SKD Mix / TWK / TIU / TKP), buat Room Teman, &amp; kejar Rank{" "}
+              <strong className="text-white">🦅 Garuda ASN</strong>.
             </p>
           </div>
           <div className="mt-4">
             <Link
               href="/dashboard/arena"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-purple-400/50 bg-purple-500/25 px-4 py-2.5 text-xs font-bold text-white transition-all hover:bg-purple-500/35"
+              className="inline-flex items-center justify-center gap-2 rounded-full border-b-[3px] border-purple-700 bg-gradient-to-r from-purple-500 to-indigo-500 px-5 py-2.5 text-xs font-extrabold text-white transition-all hover:brightness-110 active:translate-y-[1px]"
             >
-              <Swords className="h-3.5 w-3.5 text-purple-200" />
-              Masuk Arena By-1 Ranked
+              <Swords className="h-3.5 w-3.5" />
+              Main By-1 Sekarang
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>

@@ -69,7 +69,7 @@ export function SidebarShell({
       label: "Arena By-1",
       href: "/dashboard/arena",
       icon: Swords,
-      badge: "Ranked",
+      badge: "⚔️",
     },
     {
       label: "Katalog Tryout",
