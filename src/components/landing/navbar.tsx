@@ -9,10 +9,10 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 const navLinks = [
   { label: "Simulasi", href: "/#simulasi" },
   { label: "Formasi", href: "/formasi" },
+  { label: "Prediktor", href: "/prediktor" },
   { label: "Program", href: "/#program" },
   { label: "Referral", href: "/#referral" },
   { label: "Panduan", href: "/belajar" },
-  { label: "FAQ", href: "/#faq" },
 ];
 
 export function Navbar() {

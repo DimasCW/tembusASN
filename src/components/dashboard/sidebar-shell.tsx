@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Swords,
   Zap,
+  Award,
   BookX,
   Bookmark,
   Building2,
@@ -25,6 +26,7 @@ import {
   Gift,
   Gauge,
   Grid3x3,
+  Heart,
   Layers,
   CalendarCheck2,
   MessageCircle,
@@ -72,6 +74,18 @@ export function SidebarShell({
       badge: "⚔️",
     },
     {
+      label: "Mode Survival",
+      href: "/dashboard/survival",
+      icon: Heart,
+      badge: "❤️",
+    },
+    {
+      label: "Tryout Akbar",
+      href: "/dashboard/akbar",
+      icon: Award,
+      badge: "Event",
+    },
+    {
       label: "Katalog Tryout",
       href: "/dashboard/packages",
       icon: Library,
@@ -89,6 +103,13 @@ export function SidebarShell({
   ];
 
   const juaraNav = [
+    {
+      label: "Prediktor SKB",
+      href: "/dashboard/prediktor",
+      icon: Sparkles,
+      badge: "Wrapped",
+      isProBadge: false,
+    },
     {
       label: "Gym Hitung TIU",
       href: "/dashboard/tiu-gym",
@@ -114,7 +135,7 @@ export function SidebarShell({
       label: "Flashcard Sakti",
       href: "/dashboard/flashcards",
       icon: Layers,
-      badge: "48",
+      badge: "48+🎧",
       isProBadge: false,
     },
     {

@@ -40,6 +40,7 @@ import {
   type ArenaMode,
   type ArenaPool,
 } from "@/lib/arena/rank-system";
+import { getCurrentArenaSeason } from "@/lib/arena/season-config";
 import type { OptionKey } from "@/lib/types/database";
 import { RichExplanationCard } from "@/components/exam/rich-explanation-card";
 
@@ -1190,9 +1191,27 @@ export function ArenaWorkspace({
     lobby.myRating.matchesPlayed > 0
       ? Math.round((lobby.myRating.wins / lobby.myRating.matchesPlayed) * 100)
       : 0;
+  const season = getCurrentArenaSeason();
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 pb-8">
+      {/* Season Banner Minimalis + Hadiah Top 3 */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-400/25 bg-gradient-to-r from-amber-500/[0.08] via-[#121215] to-purple-500/[0.08] px-4 py-2.5 text-xs">
+        <div className="flex items-center gap-2">
+          <span className="rounded-full bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] font-extrabold text-amber-200">
+            🏆 S{season.seasonNumber}
+          </span>
+          <span className="font-bold text-white">{season.title}</span>
+          <span className="hidden text-[#9A9AA6] sm:inline">
+            · Top 3 berhadiah Akses VIP Gratis!
+          </span>
+        </div>
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#0B0B0E] px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-200">
+          <Clock className="h-3 w-3" />
+          {season.daysLeft} hari lagi
+        </span>
+      </div>
+
       {/* 1. Minimalist Playful Rank Capsule Header */}
       <section className="rounded-3xl border border-white/[0.08] bg-[#121215] p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -1573,7 +1592,25 @@ export function ArenaWorkspace({
 
         {/* TAB: LEADERBOARD */}
         {lobbyTab === "leaderboard" && (
-          <div className="space-y-2">
+          <div className="space-y-3">
+            {/* Hadiah Top 3 Season */}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {season.prizes.map((p) => (
+                <div
+                  key={p.rank}
+                  className="flex items-center gap-2.5 rounded-2xl border border-amber-400/20 bg-[#121215] px-3.5 py-2.5"
+                >
+                  <span className="text-xl">{p.medal}</span>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-extrabold uppercase text-amber-200">
+                      Juara #{p.rank} · {p.badge}
+                    </p>
+                    <p className="truncate text-[11px] font-semibold text-white">{p.reward}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
             {lobby.leaderboard.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-white/[0.1] bg-[#121215]/70 px-6 py-10 text-center">
                 <div className="text-2xl">🏆</div>

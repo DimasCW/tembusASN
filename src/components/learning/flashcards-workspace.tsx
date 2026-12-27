@@ -6,12 +6,14 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Headphones,
   Layers,
   RotateCw,
   Shuffle,
   Zap,
 } from "lucide-react";
 import { FocusAudioToggle } from "@/components/learning/focus-audio-toggle";
+import { AudioFlashcardPlayer } from "@/components/learning/audio-flashcard-player";
 import { FLASHCARDS_BANK, type FlashcardItem } from "@/lib/learning/flashcards-data";
 import { recordDailyPracticeIncrement } from "@/lib/learning/notes-client";
 import type { SubtestType } from "@/lib/types/database";
@@ -36,13 +38,14 @@ function loadClientKnown(serverIds: string[]): string[] {
 }
 
 export function FlashcardsWorkspace({
+  isPremium,
   initialKnownIds,
 }: FlashcardsWorkspaceProps) {
   const [knownIds, setKnownIds] = useState<string[]>(() =>
     loadClientKnown(initialKnownIds)
   );
   const [subtestFilter, setSubtestFilter] = useState<"ALL" | SubtestType>("ALL");
-  const [viewMode, setViewMode] = useState<"flip" | "cheatsheet">("flip");
+  const [viewMode, setViewMode] = useState<"flip" | "audio" | "cheatsheet">("flip");
   const [onlyUnlearned, setOnlyUnlearned] = useState(false);
   const [shuffledOrder, setShuffledOrder] = useState<string[] | null>(null);
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -141,7 +144,19 @@ export function FlashcardsWorkspace({
               }`}
             >
               <Layers className="h-3.5 w-3.5" />
-              Mode Flashcard
+              Kartu
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("audio")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition-colors ${
+                viewMode === "audio"
+                  ? "bg-[#00D2FF] text-[#06090F]"
+                  : "text-[#9A9AA6] hover:text-white"
+              }`}
+            >
+              <Headphones className="h-3.5 w-3.5" />
+              Mode Audio
             </button>
             <button
               type="button"
@@ -153,7 +168,7 @@ export function FlashcardsWorkspace({
               }`}
             >
               <BookOpen className="h-3.5 w-3.5" />
-              Cheat Sheet 1 Halaman
+              Cheat Sheet
             </button>
           </div>
         </div>
@@ -230,8 +245,10 @@ export function FlashcardsWorkspace({
         </div>
       </div>
 
-      {/* MODE 1: INTERACTIVE FLIP CARD */}
-      {viewMode === "flip" ? (
+      {/* MODE AUDIO ACTIVE RECALL */}
+      {viewMode === "audio" ? (
+        <AudioFlashcardPlayer deck={visibleDeck} isPremium={isPremium} />
+      ) : viewMode === "flip" ? (
         activeCard ? (
           <div className="mx-auto max-w-2xl space-y-4">
             <div className="flex items-center justify-between text-xs text-[#8C8C9A]">
