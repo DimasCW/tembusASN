@@ -36,19 +36,19 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="border-t border-[#E7E4DC] bg-[#F4F2EC]/60 py-20 sm:py-24 dark:border-white/[0.08] dark:bg-[#151513]"
+      className="border-t border-slate-200 bg-slate-50 py-20 sm:py-24 dark:border-white/[0.08] dark:bg-[#10141D]"
     >
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <div>
-          <p className="text-xs font-semibold tracking-wide text-[#0F766E] dark:text-[#2DD4BF]">
-            Pertanyaan yang sering masuk
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1D4ED8] dark:text-[#60A5FA]">
+            07 / PERTANYAAN UMUM
           </p>
-          <h2 className="mt-3 text-3xl font-bold tracking-[-0.025em] text-[#18181B] sm:text-4xl dark:text-[#F4F3EE]">
+          <h2 className="mt-3 text-3xl font-bold tracking-[-0.025em] text-[#0F172A] sm:text-4xl dark:text-white">
             Masih ada yang bikin ragu sebelum coba?
           </h2>
         </div>
 
-        <div className="mt-8 divide-y divide-[#E4E0D5] overflow-hidden rounded-2xl border border-[#E2DFD5] bg-white dark:divide-white/[0.08] dark:border-white/[0.1] dark:bg-[#191917]">
+        <div className="mt-8 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-white/[0.08] dark:border-white/[0.1] dark:bg-[#131822]">
           {faqs.map((item, idx) => {
             const isOpen = openIdx === idx;
             return (
@@ -56,20 +56,20 @@ export function FaqSection() {
                 <button
                   type="button"
                   onClick={() => setOpenIdx(isOpen ? null : idx)}
-                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#FAF9F5] dark:hover:bg-white/[0.02]"
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.02]"
                   aria-expanded={isOpen}
                 >
-                  <span className="text-sm font-semibold text-[#18181B] sm:text-[15px] dark:text-[#F4F3EE]">
+                  <span className="text-sm font-semibold text-slate-950 sm:text-[15px] dark:text-slate-100">
                     {item.q}
                   </span>
                   <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-[#71717A] transition-transform duration-200 dark:text-[#9E9C94] ${
-                      isOpen ? "rotate-180 text-[#0F766E] dark:text-[#2DD4BF]" : ""
+                    className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 dark:text-slate-400 ${
+                      isOpen ? "rotate-180 text-[#1D4ED8] dark:text-[#60A5FA]" : ""
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <div className="px-5 pb-4 text-xs leading-relaxed text-[#52525B] sm:text-sm dark:text-[#A8A69E]">
+                  <div className="px-5 pb-4 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
                     {item.a}
                   </div>
                 )}

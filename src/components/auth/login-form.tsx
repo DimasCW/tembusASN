@@ -235,12 +235,12 @@ export function LoginForm({
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-[#E4E0D5] bg-white p-6 shadow-[0_14px_38px_-24px_rgba(24,24,27,0.14)] sm:p-8 dark:border-white/[0.1] dark:bg-[#191917] dark:shadow-none">
+    <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_14px_38px_-24px_rgba(15,23,42,0.14)] sm:p-8 dark:border-white/[0.1] dark:bg-[#131822] dark:shadow-none">
       <div className="text-center">
-        <h1 className="text-2xl font-bold tracking-tight text-[#18181B] dark:text-[#F4F3EE]">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
           {mode === "login" ? `Masuk ke ${siteConfig.name}` : "Buat akun gratis"}
         </h1>
-        <p className="mt-1.5 text-xs leading-relaxed text-[#52525B] dark:text-[#A8A69E]">
+        <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
           {mode === "login"
             ? "Lanjutkan latihan CAT SKD dan pantau riwayat nilaimu."
             : "Biar progres, Bank Salah, dan 30 paket gratis langsung tersimpan rapi."}
@@ -248,11 +248,11 @@ export function LoginForm({
       </div>
 
       {isInAppBrowser && (
-        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#F3D399] bg-[#FFFBEB] px-3.5 py-3 text-xs leading-relaxed text-[#78350F] dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200">
-          <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309] dark:text-amber-300" />
+        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-[#FEFCE8] px-3.5 py-3 text-xs leading-relaxed text-amber-950 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200">
+          <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
           <span>
             Kamu buka dari browser aplikasi (Threads / IG / TikTok).{" "}
-            <strong className="text-[#18181B] dark:text-white">
+            <strong className="text-slate-950 dark:text-white">
               Daftar &amp; masuk pakai Email di bawah langsung bisa tanpa verifikasi.
             </strong>{" "}
             Kalau mau pakai Google, ketuk menu <strong>⋮ / ⋯ → Buka di Chrome / Safari</strong>.
@@ -265,7 +265,7 @@ export function LoginForm({
           className={`mt-5 flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
             message.type === "error"
               ? "border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-500/35 dark:bg-rose-500/10 dark:text-rose-200"
-              : "border-[#CCFBF1] bg-[#F0FDFA] text-[#115E59] dark:border-[#2DD4BF]/35 dark:bg-[#0F766E]/15 dark:text-[#CCFBF1]"
+              : "border-[#BFDBFE] bg-[#EFF6FF] text-[#1E40AF] dark:border-[#3B82F6]/35 dark:bg-[#1D4ED8]/15 dark:text-[#BFDBFE]"
           }`}
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -273,12 +273,11 @@ export function LoginForm({
         </div>
       )}
 
-      {/* Google One-Click Login */}
       <button
         type="button"
         onClick={handleGoogleLogin}
         disabled={loading}
-        className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#DDD9CE] bg-[#FAF9F5] px-4 py-3 text-sm font-semibold text-[#18181B] transition-colors hover:bg-[#F3F1EA] disabled:opacity-60 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
+        className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100 disabled:opacity-60 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
       >
         <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
           <path
@@ -302,17 +301,17 @@ export function LoginForm({
       </button>
 
       <div className="my-5 flex items-center gap-3">
-        <div className="h-px flex-1 bg-[#EAE7DF] dark:bg-white/[0.08]" />
-        <span className="text-[11px] uppercase tracking-wider text-[#71717A] dark:text-[#8E8C84]">
+        <div className="h-px flex-1 bg-slate-200 dark:bg-white/[0.08]" />
+        <span className="text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500">
           atau email
         </span>
-        <div className="h-px flex-1 bg-[#EAE7DF] dark:bg-white/[0.08]" />
+        <div className="h-px flex-1 bg-slate-200 dark:bg-white/[0.08]" />
       </div>
 
       <form onSubmit={handleEmailSubmit} className="space-y-3.5">
         {mode === "register" && (
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#3F3F46] dark:text-[#D4D3CC]">
+            <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
               Nama lengkap
             </label>
             <input
@@ -321,34 +320,34 @@ export function LoginForm({
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Contoh: Budi Santoso"
-              className="w-full rounded-xl border border-[#DDD9CE] bg-[#FAF9F5] px-3.5 py-2.5 text-sm text-[#18181B] placeholder-[#A1A1AA] outline-none transition-colors focus:border-[#0F766E] dark:border-white/[0.12] dark:bg-[#131311] dark:text-white dark:focus:border-[#2DD4BF]"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-950 placeholder-slate-400 outline-none transition-colors focus:border-[#1D4ED8] dark:border-white/[0.12] dark:bg-[#0E131B] dark:text-white dark:focus:border-[#60A5FA]"
             />
           </div>
         )}
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-[#3F3F46] dark:text-[#D4D3CC]">
+          <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
             Email
           </label>
           <div className="relative">
-            <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#71717A]" />
+            <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@email.com"
-              className="w-full rounded-xl border border-[#DDD9CE] bg-[#FAF9F5] py-2.5 pr-3.5 pl-10 text-sm text-[#18181B] placeholder-[#A1A1AA] outline-none transition-colors focus:border-[#0F766E] dark:border-white/[0.12] dark:bg-[#131311] dark:text-white dark:focus:border-[#2DD4BF]"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-3.5 pl-10 text-sm text-slate-950 placeholder-slate-400 outline-none transition-colors focus:border-[#1D4ED8] dark:border-white/[0.12] dark:bg-[#0E131B] dark:text-white dark:focus:border-[#60A5FA]"
             />
           </div>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-[#3F3F46] dark:text-[#D4D3CC]">
+          <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
             Kata sandi
           </label>
           <div className="relative">
-            <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#71717A]" />
+            <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="password"
               required
@@ -356,7 +355,7 @@ export function LoginForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimal 6 karakter"
-              className="w-full rounded-xl border border-[#DDD9CE] bg-[#FAF9F5] py-2.5 pr-3.5 pl-10 text-sm text-[#18181B] placeholder-[#A1A1AA] outline-none transition-colors focus:border-[#0F766E] dark:border-white/[0.12] dark:bg-[#131311] dark:text-white dark:focus:border-[#2DD4BF]"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-3.5 pl-10 text-sm text-slate-950 placeholder-slate-400 outline-none transition-colors focus:border-[#1D4ED8] dark:border-white/[0.12] dark:bg-[#0E131B] dark:text-white dark:focus:border-[#60A5FA]"
             />
           </div>
         </div>
@@ -364,7 +363,7 @@ export function LoginForm({
         <button
           type="submit"
           disabled={loading}
-          className="btn-glow mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] disabled:opacity-60"
+          className="btn-glow mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF] disabled:opacity-60"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -377,7 +376,7 @@ export function LoginForm({
         </button>
       </form>
 
-      <div className="mt-5 text-center text-xs text-[#52525B] dark:text-[#A8A69E]">
+      <div className="mt-5 text-center text-xs text-slate-600 dark:text-slate-400">
         {mode === "login" ? (
           <>
             Belum punya akun?{" "}
@@ -387,7 +386,7 @@ export function LoginForm({
                 setMode("register");
                 setMessage(null);
               }}
-              className="font-semibold text-[#0F766E] hover:underline dark:text-[#2DD4BF]"
+              className="font-semibold text-[#1D4ED8] hover:underline dark:text-[#60A5FA]"
             >
               Daftar gratis
             </button>
@@ -401,7 +400,7 @@ export function LoginForm({
                 setMode("login");
                 setMessage(null);
               }}
-              className="font-semibold text-[#0F766E] hover:underline dark:text-[#2DD4BF]"
+              className="font-semibold text-[#1D4ED8] hover:underline dark:text-[#60A5FA]"
             >
               Masuk di sini
             </button>
@@ -409,8 +408,8 @@ export function LoginForm({
         )}
       </div>
 
-      <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-[#EAE7DF] pt-4 text-[11px] text-[#71717A] dark:border-white/[0.08] dark:text-[#8E8C84]">
-        <ShieldCheck className="h-3.5 w-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+      <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-slate-200 pt-4 text-[11px] text-slate-500 dark:border-white/[0.08] dark:text-slate-400">
+        <ShieldCheck className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#60A5FA]" />
         <span>
           {supabaseReady
             ? "Akun gratis langsung bisa kerjakan 30 paket tryout."

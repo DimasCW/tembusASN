@@ -26,13 +26,16 @@ const testimonials = [
 
 export function TestimonialsSection() {
   return (
-    <section id="testimoni" className="border-t border-[#E7E4DC] py-20 sm:py-24 dark:border-white/[0.08]">
+    <section
+      id="testimoni"
+      className="border-t border-slate-200 py-20 sm:py-24 dark:border-white/[0.08]"
+    >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold tracking-wide text-[#0F766E] dark:text-[#2DD4BF]">
-            Cerita dari pengguna
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1D4ED8] dark:text-[#60A5FA]">
+            06 / CERITA PENGGUNA
           </p>
-          <h2 className="mt-3 text-3xl font-bold tracking-[-0.025em] text-[#18181B] sm:text-4xl dark:text-[#F4F3EE]">
+          <h2 className="mt-3 text-3xl font-bold tracking-[-0.025em] text-[#0F172A] sm:text-4xl dark:text-white">
             Bukan janji pasti lulus, tapi teman latihan yang bikin progresmu kelihatan.
           </h2>
         </div>
@@ -43,19 +46,19 @@ export function TestimonialsSection() {
               key={item.name}
               className="glass-card flex flex-col justify-between rounded-2xl p-6"
             >
-              <blockquote className="text-sm leading-relaxed text-[#3F3F46] dark:text-[#D4D3CC]">
+              <blockquote className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                 &ldquo;{item.quote}&rdquo;
               </blockquote>
 
-              <figcaption className="mt-6 flex items-center gap-3 border-t border-[#EAE7DF] pt-4 dark:border-white/[0.08]">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F0FDFA] text-xs font-bold text-[#0F766E] dark:bg-[#0F766E]/20 dark:text-[#2DD4BF]">
+              <figcaption className="mt-6 flex items-center gap-3 border-t border-slate-200 pt-4 dark:border-white/[0.08]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-xs font-bold text-[#1D4ED8] dark:bg-[#1D4ED8]/25 dark:text-[#93C5FD]">
                   {item.initials}
                 </div>
                 <div>
-                  <div className="text-sm font-semibold text-[#18181B] dark:text-white">
+                  <div className="text-sm font-semibold text-slate-950 dark:text-white">
                     {item.name}
                   </div>
-                  <div className="text-xs text-[#71717A] dark:text-[#9E9C94]">{item.role}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">{item.role}</div>
                 </div>
               </figcaption>
             </figure>

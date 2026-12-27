@@ -9,8 +9,8 @@ interface BrandLogoProps {
 
 /**
  * Logo resmi TembusASN — konsep "3 Pilar SKD":
- * Tiga batang (TWK, TIU, TKP) yang melampaui garis Passing Grade
- * dalam warna editorial Forest Emerald & Warm Paper.
+ * Tiga batang (TWK, TIU, TKP) yang melampaui garis Passing Grade (kuning stabilo)
+ * di atas emblem Biru Tinta klasik (#1D4ED8).
  */
 export function BrandLogo({
   href = "/",
@@ -25,7 +25,7 @@ export function BrandLogo({
     >
       <span
         data-preserve-dark="true"
-        className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-[#0D655E] bg-[#0F766E] transition-transform duration-200 group-hover:-translate-y-0.5"
+        className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-[#1E40AF] bg-[#1D4ED8] transition-transform duration-200 group-hover:-translate-y-0.5"
       >
         <svg
           width="19"
@@ -34,31 +34,31 @@ export function BrandLogo({
           fill="none"
           aria-hidden="true"
         >
-          {/* Garis Ambang Batas (Passing Grade) */}
+          {/* Garis Ambang Batas (Passing Grade — aksen stabilo kuning tipis) */}
           <line
             x1="5"
             y1="23.6"
             x2="35"
             y2="23.6"
-            stroke="#99F6E4"
-            strokeWidth="1.4"
+            stroke="#FDE047"
+            strokeWidth="1.6"
             strokeLinecap="round"
-            opacity="0.6"
+            opacity="0.9"
           />
           {/* Zona dasar di bawah Passing Grade */}
-          <rect x="7.4" y="25.6" width="6.2" height="6.6" rx="1.6" fill="#FAF9F5" opacity="0.34" />
-          <rect x="16.9" y="25.6" width="6.2" height="6.6" rx="1.6" fill="#FAF9F5" opacity="0.44" />
-          <rect x="26.4" y="25.6" width="6.2" height="6.6" rx="1.6" fill="#FAF9F5" opacity="0.55" />
+          <rect x="7.4" y="25.8" width="6.2" height="6.4" rx="1.5" fill="#FFFFFF" opacity="0.34" />
+          <rect x="16.9" y="25.8" width="6.2" height="6.4" rx="1.5" fill="#FFFFFF" opacity="0.45" />
+          <rect x="26.4" y="25.8" width="6.2" height="6.4" rx="1.5" fill="#FFFFFF" opacity="0.56" />
           {/* 3 Pilar SKD (TWK, TIU, TKP) melampaui Passing Grade */}
-          <rect x="7.4" y="16.2" width="6.2" height="5.6" rx="1.6" fill="#FAF9F5" opacity="0.86" />
-          <rect x="16.9" y="12" width="6.2" height="9.8" rx="1.6" fill="#FAF9F5" opacity="0.94" />
-          <rect x="26.4" y="7.6" width="6.2" height="14.2" rx="1.6" fill="#FFFFFF" />
+          <rect x="7.4" y="16.2" width="6.2" height="5.4" rx="1.5" fill="#FFFFFF" opacity="0.88" />
+          <rect x="16.9" y="12" width="6.2" height="9.6" rx="1.5" fill="#FFFFFF" opacity="0.94" />
+          <rect x="26.4" y="7.6" width="6.2" height="14" rx="1.5" fill="#FFFFFF" />
         </svg>
       </span>
       {showWordmark && (
         <span className="text-[17px] font-bold tracking-tight">
-          <span className="text-[#18181B] dark:text-[#F4F3EE]">Tembus</span>
-          <span className="text-[#0F766E] dark:text-[#2DD4BF]">ASN</span>
+          <span className="text-[#0F172A] dark:text-[#F8FAFC]">Tembus</span>
+          <span className="text-[#1D4ED8] dark:text-[#60A5FA]">ASN</span>
         </span>
       )}
     </Link>

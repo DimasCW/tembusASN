@@ -73,7 +73,7 @@ const sampleTabs: SampleTab[] = [
     number: 61,
     topic: "Rotasi Bertingkat + Orbit",
     question:
-      "Kelopak hijau berputar searah jarum jam dengan sudut makin besar (+45°, +90°, lalu +135°), isinya bergantian penuh dan kosong, sedangkan titik jingga berputar berlawanan jarum jam (-90°). Pola ke-4 (?) adalah...",
+      "Kelopak biru berputar searah jarum jam dengan sudut makin besar (+45°, +90°, lalu +135°), isinya bergantian penuh dan kosong, sedangkan titik jingga berputar berlawanan jarum jam (-90°). Pola ke-4 (?) adalah...",
     options: [
       { key: "A", text: "Gambar A", figuralVariant: { deg: 225, filled: false, pearlDeg: 90 } },
       { key: "B", text: "Gambar B", figuralVariant: { deg: 270, filled: false, pearlDeg: 90 } },
@@ -195,21 +195,21 @@ function MiniOrganicPetal({
         cy="0"
         r="26"
         fill="none"
-        stroke="#A1A1AA"
+        stroke="#94A3B8"
         strokeWidth="1.3"
         strokeDasharray="3 3"
       />
       <g transform={`rotate(${deg})`}>
         <path
           d="M 0,-21 C 11,-10 13,4 0,15 C -13,4 -11,-10 0,-21 Z"
-          fill={filled ? "#0F766E" : "rgba(15,118,110,0.12)"}
-          stroke="#0F766E"
+          fill={filled ? "#1D4ED8" : "rgba(29,78,216,0.12)"}
+          stroke="#1D4ED8"
           strokeWidth="2"
           strokeLinejoin="round"
         />
-        <circle cx="0" cy="-14" r="2" fill="#FAF9F5" />
+        <circle cx="0" cy="-14" r="2" fill="#FFFFFF" />
       </g>
-      <circle cx={px} cy={py} r="4.8" fill="#D97706" stroke="#FAF9F5" strokeWidth="1.2" />
+      <circle cx={px} cy={py} r="4.8" fill="#D97706" stroke="#FFFFFF" strokeWidth="1.2" />
     </svg>
   );
 }
@@ -223,26 +223,36 @@ export function HeroSection() {
   const isRight = selectedKey === current.correctKey;
 
   return (
-    <section className="pt-12 pb-16 sm:pt-16 sm:pb-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Editorial Left-Aligned Header — Instant Render, Zero Neon Blobs */}
-        <div className="max-w-3xl">
-          <p className="text-xs font-semibold tracking-wide text-[#0F766E] dark:text-[#2DD4BF]">
-            Simulasi CAT SKD CPNS 2026 &amp; 2027 · Mengacu KepmenPANRB 674/2026
-          </p>
+    <section className="relative pt-12 pb-16 sm:pt-16 sm:pb-24">
+      {/* Subtle Swiss Notebook Grid on Upper Hero Only */}
+      <div
+        aria-hidden="true"
+        className="bg-grid-subtle pointer-events-none absolute inset-x-0 top-0 -z-10 h-[440px] [mask-image:linear-gradient(to_bottom,#000_55%,transparent_100%)]"
+      />
 
-          <h1 className="mt-4 text-4xl font-bold tracking-[-0.03em] text-[#18181B] sm:text-5xl sm:leading-[1.1] lg:text-[56px] dark:text-[#F4F3EE]">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        {/* Swiss Editorial Header */}
+        <div className="max-w-3xl">
+          <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1D4ED8] dark:text-[#60A5FA]">
+            <span>01 / SIMULASI CAT SKD</span>
+            <span className="text-slate-300 dark:text-slate-700">—</span>
+            <span className="text-slate-600 dark:text-slate-400">
+              CPNS 2026 &amp; 2027 · KepmenPANRB 674/2026
+            </span>
+          </div>
+
+          <h1 className="mt-4 text-4xl font-bold tracking-[-0.03em] text-[#0F172A] sm:text-5xl sm:leading-[1.1] lg:text-[56px] dark:text-[#F8FAFC]">
             Belajar SKD CPNS nggak harus ribet atau mahal, yang penting{" "}
-            <span className="font-serif text-[1.12em] font-normal italic text-[#0F766E] dark:text-[#2DD4BF]">
+            <mark className="note-highlight font-serif text-[1.1em] font-normal italic">
               terukur
-            </span>{" "}
+            </mark>{" "}
             setiap hari.
           </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#52525B] sm:text-[17px] dark:text-[#A8A69E]">
-            Banyak pejuang CPNS sebenarnya sudah belajar lama, tapi tetap keteteran pas lihat
-            waktu 100 menit jalan di layar CAT. Di sini kamu bisa langsung latihan di{" "}
-            <span className="font-medium text-[#18181B] dark:text-[#F4F3EE]">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-[17px] dark:text-slate-400">
+            Banyak pejuang CPNS sebenarnya sudah belajar lama, tapi tetap keteteran pas lihat waktu
+            100 menit jalan di layar CAT. Di sini kamu bisa langsung latihan di{" "}
+            <span className="font-semibold text-slate-900 dark:text-white">
               30 paket soal gratis (3.300 soal)
             </span>{" "}
             dengan tampilan bersih seperti ujian asli, plus pembahasan yang enak dibaca dari nol.
@@ -251,21 +261,21 @@ export function HeroSection() {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link
               href="/login?mode=register"
-              className="btn-glow inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] dark:hover:bg-[#14B8A6] dark:hover:text-[#091311]"
+              className="btn-glow inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
             >
               Mulai Latihan Gratis
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="#simulasi"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#DDD9CE] bg-white px-6 py-3.5 text-sm font-medium text-[#18181B] transition-colors hover:bg-[#F3F1EA] dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-[#F4F3EE] dark:hover:bg-white/[0.08]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-medium text-slate-900 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-slate-100 dark:hover:bg-white/[0.08]"
             >
-              <PlayCircle className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+              <PlayCircle className="h-4 w-4 text-[#1D4ED8] dark:text-[#60A5FA]" />
               Coba 1 soal dulu di bawah
             </Link>
           </div>
 
-          <p className="mt-4 text-xs text-[#71717A] dark:text-[#8E8C84]">
+          <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
             Daftar cukup pakai Google atau Email. Langsung dapat 30 paket tryout reguler, Arena
             By-1, Bank Salah, dan pembahasan penuh gratis di Paket #01.
           </p>
@@ -273,18 +283,18 @@ export function HeroSection() {
 
         {/* Interactive Exam Sheet Preview */}
         <div id="simulasi" className="mt-12">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#52525B] dark:text-[#A8A69E]">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
             <span>
               Biar nggak cuma lihat tulisan, coba langsung klik salah satu jawaban di bawah:
             </span>
-            <span className="font-mono text-[11px] text-[#71717A] dark:text-[#8E8C84]">
-              Contoh tampilan ruang CAT · Paket #01
+            <span className="font-mono text-[11px] text-slate-500 dark:text-slate-500">
+              CONTOH RUANG CAT · PAKET #01
             </span>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-[#E2DFD5] bg-white shadow-[0_14px_40px_-24px_rgba(24,24,27,0.16)] dark:border-white/[0.1] dark:bg-[#191917] dark:shadow-none">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_14px_40px_-24px_rgba(15,23,42,0.16)] dark:border-white/[0.1] dark:bg-[#131822] dark:shadow-none">
             {/* Top Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE7DF] bg-[#F5F3EC] px-4 py-3 sm:px-6 dark:border-white/[0.08] dark:bg-[#141412]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 sm:px-6 dark:border-white/[0.08] dark:bg-[#10141D]">
               <div className="flex flex-wrap items-center gap-1.5">
                 {sampleTabs.map((tab, idx) => (
                   <button
@@ -293,8 +303,8 @@ export function HeroSection() {
                     onClick={() => setActiveTabIdx(idx)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                       activeTabIdx === idx
-                        ? "bg-white text-[#0F766E] shadow-xs ring-1 ring-[#DFDCD2] dark:bg-[#232320] dark:text-[#2DD4BF] dark:ring-white/[0.1]"
-                        : "text-[#52525B] hover:text-[#18181B] dark:text-[#9E9C94] dark:hover:text-white"
+                        ? "bg-white text-[#1D4ED8] shadow-xs ring-1 ring-slate-200 dark:bg-[#1C2433] dark:text-[#60A5FA] dark:ring-white/[0.1]"
+                        : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
                     }`}
                   >
                     {tab.label}
@@ -302,33 +312,33 @@ export function HeroSection() {
                 ))}
               </div>
 
-              <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DFD5] bg-white px-2.5 py-1 font-mono text-xs font-semibold text-[#18181B] dark:border-white/[0.1] dark:bg-[#1E1E1B] dark:text-[#F4F3EE]">
-                <Clock className="h-3.5 w-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+              <div className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs font-semibold text-slate-900 dark:border-white/[0.1] dark:bg-[#181F2C] dark:text-slate-100">
+                <Clock className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#60A5FA]" />
                 01:38:42
               </div>
             </div>
 
             {/* Body */}
-            <div className="grid grid-cols-1 divide-y divide-[#EAE7DF] lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-white/[0.08]">
+            <div className="grid grid-cols-1 divide-y divide-slate-200 lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-white/[0.08]">
               {/* Question Column */}
               <div className="p-5 sm:p-7 lg:col-span-8">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md bg-[#ECFDF5] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#0F766E] dark:bg-[#0F766E]/20 dark:text-[#2DD4BF]">
+                    <span className="rounded-md bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#1D4ED8] dark:bg-[#1D4ED8]/25 dark:text-[#93C5FD]">
                       No. {current.number}
                     </span>
-                    <span className="text-xs font-medium text-[#71717A] dark:text-[#9E9C94]">
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                       {current.topic}
                     </span>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-xs text-[#B45309] dark:text-amber-300">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-300">
                     <Flag className="h-3 w-3" />
                     Tandai ragu-ragu
                   </span>
                 </div>
 
                 {current.id === "FIGURAL" && (
-                  <div className="mb-4 grid grid-cols-4 gap-2 rounded-xl border border-[#EAE7DF] bg-[#FAF9F5] p-3 dark:border-white/[0.08] dark:bg-[#131311]">
+                  <div className="mb-4 grid grid-cols-4 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/[0.08] dark:bg-[#0E131B]">
                     {[
                       { label: "Pola 1", deg: 0, filled: true, pearlDeg: 0 },
                       { label: "Pola 2", deg: 45, filled: false, pearlDeg: 270 },
@@ -336,9 +346,9 @@ export function HeroSection() {
                     ].map((step) => (
                       <div
                         key={step.label}
-                        className="rounded-lg border border-[#E7E4DC] bg-white py-2 text-center dark:border-white/[0.07] dark:bg-[#1B1B19]"
+                        className="rounded-lg border border-slate-200 bg-white py-2 text-center dark:border-white/[0.07] dark:bg-[#161C27]"
                       >
-                        <div className="mb-1 text-[10px] font-semibold text-[#71717A] dark:text-[#9E9C94]">
+                        <div className="mb-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
                           {step.label}
                         </div>
                         <MiniOrganicPetal
@@ -349,18 +359,18 @@ export function HeroSection() {
                         />
                       </div>
                     ))}
-                    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#0F766E]/50 bg-[#F0FDFA] py-2 dark:border-[#2DD4BF]/40 dark:bg-[#0F766E]/10">
-                      <div className="text-[10px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#1D4ED8]/50 bg-[#EFF6FF] py-2 dark:border-[#60A5FA]/40 dark:bg-[#1D4ED8]/15">
+                      <div className="text-[10px] font-semibold text-[#1D4ED8] dark:text-[#93C5FD]">
                         Pola 4
                       </div>
-                      <div className="mt-1 font-mono text-2xl font-bold text-[#0F766E] dark:text-[#2DD4BF]">
+                      <div className="mt-1 font-mono text-2xl font-bold text-[#1D4ED8] dark:text-[#60A5FA]">
                         ?
                       </div>
                     </div>
                   </div>
                 )}
 
-                <p className="whitespace-pre-line text-sm leading-relaxed text-[#18181B] sm:text-[15px] dark:text-[#F4F3EE]">
+                <p className="whitespace-pre-line text-sm leading-relaxed text-slate-900 sm:text-[15px] dark:text-slate-100">
                   {current.question}
                 </p>
 
@@ -381,12 +391,12 @@ export function HeroSection() {
                           className={`flex flex-col items-center rounded-xl border p-2 transition-colors ${
                             isSelected
                               ? opt.key === current.correctKey
-                                ? "border-[#0F766E] bg-[#F0FDFA] ring-1 ring-[#0F766E]/30 dark:border-[#2DD4BF] dark:bg-[#0F766E]/20"
-                                : "border-[#D97706] bg-[#FFFBEB] ring-1 ring-[#D97706]/30 dark:border-amber-400 dark:bg-amber-500/15"
-                              : "border-[#E7E4DC] bg-[#FAF9F5] hover:border-[#CFCAC0] dark:border-white/[0.08] dark:bg-[#141412] dark:hover:border-white/[0.2]"
+                                ? "border-[#15803D] bg-[#F0FDF4] ring-1 ring-[#15803D]/25 dark:border-emerald-400 dark:bg-emerald-500/15"
+                                : "border-[#D97706] bg-[#FFFBEB] ring-1 ring-[#D97706]/25 dark:border-amber-400 dark:bg-amber-500/15"
+                              : "border-slate-200 bg-slate-50 hover:border-slate-300 dark:border-white/[0.08] dark:bg-[#10141D] dark:hover:border-white/[0.2]"
                           }`}
                         >
-                          <span className="mb-1 font-mono text-[11px] font-bold text-[#3F3F46] dark:text-[#D4D3CC]">
+                          <span className="mb-1 font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300">
                             {opt.key}
                           </span>
                           {opt.figuralVariant && (
@@ -418,18 +428,18 @@ export function HeroSection() {
                           className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs transition-colors sm:text-sm ${
                             isSelected
                               ? opt.key === current.correctKey
-                                ? "border-[#0F766E] bg-[#F0FDFA] text-[#18181B] dark:border-[#2DD4BF] dark:bg-[#0F766E]/20 dark:text-white"
-                                : "border-[#D97706] bg-[#FFFBEB] text-[#18181B] dark:border-amber-400 dark:bg-amber-500/15 dark:text-white"
-                              : "border-[#EAE7DF] bg-[#FAF9F5]/60 text-[#3F3F46] hover:border-[#D5D0C4] hover:bg-[#F3F1EA] dark:border-white/[0.08] dark:bg-white/[0.02] dark:text-[#D4D3CC] dark:hover:border-white/[0.16] dark:hover:bg-white/[0.05]"
+                                ? "border-[#15803D] bg-[#F0FDF4] text-slate-950 dark:border-emerald-400 dark:bg-emerald-500/15 dark:text-white"
+                                : "border-[#D97706] bg-[#FFFBEB] text-slate-950 dark:border-amber-400 dark:bg-amber-500/15 dark:text-white"
+                              : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:bg-slate-100/70 dark:border-white/[0.08] dark:bg-white/[0.02] dark:text-slate-300 dark:hover:border-white/[0.16] dark:hover:bg-white/[0.05]"
                           }`}
                         >
                           <span
                             className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
                               isSelected
                                 ? opt.key === current.correctKey
-                                  ? "bg-[#0F766E] text-white"
+                                  ? "bg-[#15803D] text-white"
                                   : "bg-[#D97706] text-white"
-                                : "border border-[#DCD8CD] bg-white text-[#52525B] dark:border-white/[0.14] dark:bg-white/[0.05] dark:text-[#A8A69E]"
+                                : "border border-slate-300 bg-white text-slate-600 dark:border-white/[0.14] dark:bg-white/[0.05] dark:text-slate-300"
                             }`}
                           >
                             {opt.key}
@@ -445,13 +455,13 @@ export function HeroSection() {
                   <div
                     className={`mt-4 flex flex-col justify-between gap-3 rounded-xl border p-3.5 sm:flex-row sm:items-center ${
                       isRight
-                        ? "border-[#0F766E]/25 bg-[#F0FDFA] text-[#134E4A] dark:border-[#2DD4BF]/30 dark:bg-[#0F766E]/15 dark:text-[#CCFBF1]"
-                        : "border-[#D97706]/30 bg-[#FFFBEB] text-[#78350F] dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-100"
+                        ? "border-emerald-200 bg-[#F0FDF4] text-emerald-950 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-100"
+                        : "border-amber-200 bg-[#FFFBEB] text-amber-950 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-100"
                     }`}
                   >
                     <div className="flex items-start gap-2.5 text-xs leading-relaxed">
                       {isRight ? (
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D] dark:text-emerald-400" />
                       ) : (
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706] dark:text-amber-400" />
                       )}
@@ -459,27 +469,27 @@ export function HeroSection() {
                     </div>
                     <Link
                       href="/login?mode=register"
-                      className="inline-flex shrink-0 items-center gap-1 self-start rounded-lg bg-[#0F766E] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#115E59] sm:self-center"
+                      className="inline-flex shrink-0 items-center gap-1 self-start rounded-lg bg-[#1D4ED8] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#1E40AF] sm:self-center"
                     >
                       Coba 110 soal gratis
                       <ArrowRight className="h-3 w-3" />
                     </Link>
                   </div>
                 ) : (
-                  <p className="mt-4 text-xs text-[#71717A] dark:text-[#8E8C84]">
+                  <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
                     Klik salah satu pilihan di atas untuk langsung melihat koreksinya.
                   </p>
                 )}
               </div>
 
               {/* Right Navigation Preview */}
-              <div className="flex flex-col justify-between bg-[#F7F5EF] p-5 sm:p-6 lg:col-span-4 dark:bg-[#141412]">
+              <div className="flex flex-col justify-between bg-slate-50 p-5 sm:p-6 lg:col-span-4 dark:bg-[#10141D]">
                 <div>
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#52525B] dark:text-[#A8A69E]">
+                    <span className="font-semibold text-slate-600 dark:text-slate-400">
                       Nomor Soal (1–110)
                     </span>
-                    <span className="font-medium text-[#0F766E] dark:text-[#2DD4BF]">
+                    <span className="font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
                       84 terjawab
                     </span>
                   </div>
@@ -489,12 +499,12 @@ export function HeroSection() {
                       const num = idx + 19;
                       const style =
                         status === "active"
-                          ? "border-[#0F766E] bg-[#0F766E] text-white"
+                          ? "border-[#1D4ED8] bg-[#1D4ED8] text-white"
                           : status === "answered"
-                            ? "border-[#99F6E4] bg-[#ECFDF5] text-[#0F766E] dark:border-[#0F766E]/40 dark:bg-[#0F766E]/20 dark:text-[#5EEAD4]"
+                            ? "border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8] dark:border-[#2563EB]/40 dark:bg-[#1D4ED8]/25 dark:text-[#93C5FD]"
                             : status === "flagged"
-                              ? "border-[#FCD34D] bg-[#FEF3C7] text-[#B45309] dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300"
-                              : "border-[#E4E0D5] bg-white text-[#71717A] dark:border-white/[0.08] dark:bg-[#1C1C1A] dark:text-[#78766E]";
+                              ? "border-amber-300 bg-[#FEF3C7] text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300"
+                              : "border-slate-200 bg-white text-slate-500 dark:border-white/[0.08] dark:bg-[#181F2C] dark:text-slate-500";
                       return (
                         <div
                           key={num}
@@ -507,12 +517,12 @@ export function HeroSection() {
                   </div>
 
                   {/* Passing Grade Snapshot */}
-                  <div className="mt-5 rounded-xl border border-[#E4E0D5] bg-white p-3.5 dark:border-white/[0.08] dark:bg-[#1A1A18]">
+                  <div className="mt-5 rounded-xl border border-slate-200 bg-white p-3.5 dark:border-white/[0.08] dark:bg-[#161C27]">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[#52525B] dark:text-[#A8A69E]">
+                      <span className="font-medium text-slate-600 dark:text-slate-400">
                         Ringkasan Skor
                       </span>
-                      <span className="rounded-md bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-semibold text-[#0F766E] dark:bg-[#0F766E]/20 dark:text-[#2DD4BF]">
+                      <span className="rounded-md bg-[#F0FDF4] px-2 py-0.5 text-[10px] font-semibold text-[#15803D] dark:bg-emerald-500/15 dark:text-emerald-300">
                         Lulus PG
                       </span>
                     </div>
@@ -523,17 +533,17 @@ export function HeroSection() {
                         { label: "TKP", score: 192, pg: 166, pct: "85%" },
                       ].map((row) => (
                         <div key={row.label}>
-                          <div className="mb-1 flex justify-between text-[#52525B] dark:text-[#A8A69E]">
+                          <div className="mb-1 flex justify-between text-slate-600 dark:text-slate-400">
                             <span>
                               {row.label} (PG {row.pg})
                             </span>
-                            <span className="font-mono font-semibold text-[#18181B] dark:text-white">
+                            <span className="font-mono font-semibold text-slate-900 dark:text-white">
                               {row.score}
                             </span>
                           </div>
-                          <div className="h-1.5 overflow-hidden rounded-full bg-[#ECE9E0] dark:bg-white/[0.08]">
+                          <div className="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.08]">
                             <div
-                              className="h-full rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]"
+                              className="h-full rounded-full bg-[#1D4ED8] dark:bg-[#3B82F6]"
                               style={{ width: row.pct }}
                             />
                           </div>
@@ -543,9 +553,9 @@ export function HeroSection() {
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between rounded-lg border border-[#E4E0D5] bg-white px-3 py-2 text-[11px] text-[#52525B] dark:border-white/[0.08] dark:bg-[#1A1A18] dark:text-[#A8A69E]">
+                <div className="mt-4 flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] text-slate-600 dark:border-white/[0.08] dark:bg-[#161C27] dark:text-slate-400">
                   <span>Jawaban otomatis tersimpan</span>
-                  <span className="font-mono font-semibold text-[#18181B] dark:text-white">
+                  <span className="font-mono font-semibold text-slate-900 dark:text-white">
                     447 / 550
                   </span>
                 </div>

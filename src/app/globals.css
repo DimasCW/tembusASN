@@ -2,13 +2,14 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --color-background: #FAF9F5;
+  --color-background: #FFFFFF;
   --color-surface: #FFFFFF;
-  --color-surface-elevated: #F3F1EA;
-  --color-foreground: #18181B;
-  --color-muted: #52525B;
-  --color-accent: #0F766E;
-  --color-accent-hover: #115E59;
+  --color-surface-elevated: #F8FAFC;
+  --color-foreground: #0F172A;
+  --color-muted: #475569;
+  --color-accent: #1D4ED8;
+  --color-accent-hover: #1E40AF;
+  --color-highlight: #FEF08A;
 
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument-serif), Georgia, serif;
@@ -28,8 +29,8 @@
   }
 
   body {
-    background-color: #FAF9F5;
-    color: #18181B;
+    background-color: #FFFFFF;
+    color: #0F172A;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -37,144 +38,160 @@
   }
 
   ::selection {
-    background-color: rgba(15, 118, 110, 0.16);
+    background-color: #FEF08A;
     color: #0F172A;
   }
 }
 
-/* Subtle paper rule grid (optional, ultra-light) */
+/* Crisp Swiss architectural drafting grid */
 .bg-grid-subtle {
-  background-size: 64px 64px;
+  background-size: 48px 48px;
   background-image:
-    linear-gradient(to right, rgba(24, 24, 27, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(24, 24, 27, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
 }
 
-/* Clean tactile primary button elevation (no neon halo) */
+/* Tactile Cobalt Ink primary elevation (zero neon halo) */
 .btn-glow {
   box-shadow:
-    0 1px 2px rgba(15, 118, 110, 0.18),
-    0 6px 16px -6px rgba(15, 118, 110, 0.32);
+    0 1px 2px rgba(29, 78, 216, 0.18),
+    0 6px 16px -6px rgba(29, 78, 216, 0.34);
 }
 
 .btn-glow:hover {
   box-shadow:
-    0 2px 4px rgba(15, 118, 110, 0.2),
-    0 10px 20px -6px rgba(15, 118, 110, 0.38);
+    0 2px 4px rgba(29, 78, 216, 0.22),
+    0 10px 20px -6px rgba(29, 78, 216, 0.4);
 }
 
-/* Paper card surface */
+/* Swiss crisp paper card */
 .glass-card {
   background-color: #FFFFFF;
-  border: 1px solid #E7E4DC;
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03);
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .glass-card:hover {
-  border-color: #D5D0C4;
-  box-shadow: 0 12px 28px -18px rgba(24, 24, 27, 0.12);
+  border-color: #CBD5E1;
+  box-shadow: 0 12px 28px -18px rgba(15, 23, 42, 0.12);
+}
+
+/* Study-note yellow highlighter mark */
+.note-highlight {
+  background-color: #FEF08A;
+  color: #0F172A;
+  padding: 0 0.2em;
+  border-radius: 0.2rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+html.dark .note-highlight {
+  background-color: rgba(37, 99, 235, 0.28);
+  color: #93C5FD;
 }
 
 /* ============================================================================
-   CALM OBSIDIAN DARK MODE (html.dark)
-   Warm matte charcoal & soft sage teal — zero neon cyan/purple glare
+   SWISS SLATE DARK MODE (html.dark)
+   Cool architectural graphite & clean cobalt ink — zero neon cyan/purple glare
    ============================================================================ */
 html.dark {
   color-scheme: dark;
 }
 
 html.dark body {
-  background-color: #111110;
-  color: #F4F3EE;
+  background-color: #0C0F14;
+  color: #F8FAFC;
 }
 
 html.dark ::selection {
-  background-color: rgba(45, 212, 191, 0.22);
+  background-color: rgba(59, 130, 246, 0.32);
   color: #FFFFFF;
 }
 
 html.dark .bg-grid-subtle {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
 }
 
 html.dark .glass-card {
-  background-color: #191917;
+  background-color: #131822;
   border-color: rgba(255, 255, 255, 0.08);
   box-shadow: none;
 }
 
 html.dark .glass-card:hover {
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.16);
   box-shadow: 0 16px 36px -24px rgba(0, 0, 0, 0.65);
 }
 
 html.dark .btn-glow {
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.35),
-    0 8px 20px -8px rgba(15, 118, 110, 0.45);
+    0 8px 20px -8px rgba(37, 99, 235, 0.5);
 }
 
 html.dark .btn-glow:hover {
   box-shadow:
     0 2px 4px rgba(0, 0, 0, 0.4),
-    0 10px 24px -6px rgba(20, 184, 166, 0.48);
+    0 10px 24px -6px rgba(59, 130, 246, 0.55);
 }
 
-/* Soften legacy dark canvas & cyan accents inside Dark Mode too */
+/* Harmonize legacy dark classes inside Dark Mode */
 html.dark .bg-\[\#0A0A0C\],
 html.dark .bg-\[\#09090B\],
 html.dark .bg-\[\#080C14\] {
-  background-color: #111110;
+  background-color: #0C0F14;
 }
 
 html.dark .bg-\[\#121215\],
 html.dark .bg-\[\#121216\],
 html.dark .bg-\[\#111217\] {
-  background-color: #191917;
+  background-color: #131822;
 }
 
 html.dark .bg-\[\#0D0D10\],
 html.dark .bg-\[\#0B0B0E\] {
-  background-color: #151513;
+  background-color: #10141D;
 }
 
 html.dark .text-\[\#00D2FF\],
 html.dark .text-\[\#7DE2FF\] {
-  color: #2DD4BF;
+  color: #60A5FA;
 }
 
 html.dark .from-\[\#00D2FF\].to-\[\#3B82F6\] {
   background-image: none;
-  background-color: #0F766E;
+  background-color: #2563EB;
   color: #FFFFFF;
 }
 
 html.dark .from-\[\#00D2FF\].to-\[\#3B82F6\]:hover {
-  background-color: #14B8A6;
-  color: #091311;
+  background-color: #3B82F6;
+  color: #FFFFFF;
 }
 
 /* ============================================================================
-   GLOBAL WARM PAPER & INK DEFAULT THEME (html.light)
-   Harmonizes all 64 routes cleanly to Warm Paper (#FAF9F5) + Forest Emerald (#0F766E)
+   GLOBAL SWISS EDITORIAL & COBALT INK LIGHT THEME (html.light — DEFAULT)
+   Harmonizes all 64 routes to Crisp White (#FFFFFF), Slate Paper (#F8FAFC),
+   Ink Black (#0F172A), and Classic Cobalt Ink (#1D4ED8)
    ============================================================================ */
 html.light {
   color-scheme: light;
 }
 
 html.light body {
-  background-color: #FAF9F5;
-  color: #18181B;
+  background-color: #FFFFFF;
+  color: #0F172A;
 }
 
 /* 1. Page & Canvas Backgrounds */
 html.light .bg-\[\#0A0A0C\],
 html.light .bg-\[\#09090B\],
 html.light .bg-\[\#080C14\] {
-  background-color: #FAF9F5;
+  background-color: #F8FAFC;
 }
 
 /* Translucent Sticky Headers & Drawers */
@@ -183,10 +200,10 @@ html.light .bg-\[\#0A0A0C\]\/85,
 html.light .bg-\[\#0A0A0C\]\/95,
 html.light .bg-\[\#0D0D11\]\/90,
 html.light .bg-\[\#121215\]\/95 {
-  background-color: rgba(250, 249, 245, 0.92);
+  background-color: rgba(255, 255, 255, 0.92);
 }
 
-/* 2. Sidebar & Secondary Inset Surfaces -> Warm Parchment Sand */
+/* 2. Sidebar & Secondary Inset Surfaces -> Cool Crisp Paper */
 html.light .bg-\[\#0D0D10\],
 html.light .bg-\[\#0D0E13\],
 html.light .bg-\[\#0E0E11\],
@@ -210,14 +227,14 @@ html.light .bg-\[\#0C1018\],
 html.light .bg-\[\#0E131E\],
 html.light .bg-\[\#090C14\],
 html.light .bg-\[\#090D16\] {
-  background-color: #F3F1EA;
+  background-color: #F1F5F9;
 }
 
 html.light aside.bg-\[\#0D0D10\] {
   background-color: #FFFFFF;
 }
 
-/* 3. Elevated Card Surfaces -> Crisp Warm White Paper */
+/* 3. Elevated Card Surfaces -> Crisp Pure White */
 html.light .bg-\[\#121215\],
 html.light .bg-\[\#121215\]\/70,
 html.light .bg-\[\#121216\],
@@ -237,29 +254,29 @@ html.light .bg-\[\#151A28\],
 html.light .bg-\[\#18181E\],
 html.light .bg-\[\#0F172A\] {
   background-color: #FFFFFF;
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
-/* 4. Legacy Cyan-Blue Primary CTA Gradients -> Solid Editorial Forest Emerald */
+/* 4. Legacy Cyan-Blue Primary CTA Gradients -> Solid Cobalt Ink */
 html.light .from-\[\#00D2FF\].to-\[\#3B82F6\] {
   background-image: none;
-  background-color: #0F766E;
+  background-color: #1D4ED8;
   color: #FFFFFF;
 }
 
 html.light .from-\[\#00D2FF\].to-\[\#3B82F6\]:hover {
-  background-color: #115E59;
+  background-color: #1E40AF;
   color: #FFFFFF;
 }
 
-/* Soft Legacy Card Gradients -> Clean Paper Washes */
+/* Soft Legacy Card Gradients -> Clean Cool Paper Washes */
 html.light .from-\[\#111D1B\],
 html.light .from-\[\#0E1E1B\] {
-  --tw-gradient-from: #F0FDFA;
+  --tw-gradient-from: #F0FDF4;
 }
 
 html.light .from-\[\#171324\] {
-  --tw-gradient-from: #F5F3EE;
+  --tw-gradient-from: #F8FAFC;
 }
 
 html.light .from-\[\#0D131E\],
@@ -273,7 +290,7 @@ html.light .from-\[\#111B27\],
 html.light .from-\[\#121926\],
 html.light .from-\[\#131B26\],
 html.light .from-\[\#151821\] {
-  --tw-gradient-from: #F4F8F7;
+  --tw-gradient-from: #EFF6FF;
 }
 
 html.light .via-\[\#0F1724\],
@@ -298,7 +315,7 @@ html.light .to-\[\#171226\] {
   --tw-gradient-to: #FFFFFF;
 }
 
-/* Legacy Cyan Soft Tints & Borders -> Soft Emerald Tints */
+/* Legacy Cyan Soft Tints & Borders -> Clean Cobalt Ink Tints */
 html.light .bg-\[\#00D2FF\]\/10,
 html.light .bg-\[\#00D2FF\]\/12,
 html.light .bg-\[\#00D2FF\]\/15,
@@ -307,7 +324,7 @@ html.light .bg-\[\#00D2FF\]\/\[0\.035\],
 html.light .bg-\[\#00D2FF\]\/\[0\.05\],
 html.light .bg-\[\#00D2FF\]\/\[0\.06\],
 html.light .bg-\[\#00D2FF\]\/\[0\.07\] {
-  background-color: rgba(15, 118, 110, 0.08);
+  background-color: #EFF6FF;
 }
 
 html.light .border-\[\#00D2FF\]\/20,
@@ -317,40 +334,40 @@ html.light .border-\[\#00D2FF\]\/35,
 html.light .border-\[\#00D2FF\]\/40,
 html.light .border-\[\#00D2FF\]\/45,
 html.light .border-\[\#00D2FF\]\/50 {
-  border-color: rgba(15, 118, 110, 0.25);
+  border-color: #BFDBFE;
 }
 
-/* Preserve explicit dark/solid brand badges */
+/* Preserve solid Cobalt brand emblem */
 html.light [data-preserve-dark="true"] {
-  background-color: #0F766E !important;
-  border-color: #0D655E !important;
+  background-color: #1D4ED8 !important;
+  border-color: #1E40AF !important;
 }
 
-/* 5. Translucent White Backgrounds -> Subtle Warm Stone Washes */
+/* 5. Translucent White Backgrounds -> Subtle Slate Washes */
 html.light .bg-white\/\[0\.015\],
 html.light .bg-white\/\[0\.02\],
 html.light .bg-white\/\[0\.025\],
 html.light .bg-white\/\[0\.03\] {
-  background-color: #F6F4EE;
+  background-color: #F8FAFC;
 }
 
 html.light .bg-white\/\[0\.04\],
 html.light .bg-white\/\[0\.05\],
 html.light .bg-white\/5 {
-  background-color: #F2EFE7;
+  background-color: #F1F5F9;
 }
 
 html.light .bg-white\/\[0\.06\],
 html.light .bg-white\/\[0\.07\],
 html.light .bg-white\/\[0\.08\] {
-  background-color: #EBE7DC;
+  background-color: #E2E8F0;
 }
 
 html.light .bg-white\/\[0\.1\],
 html.light .bg-white\/10,
 html.light .bg-white\/12,
 html.light .bg-white\/15 {
-  background-color: #E4DFD3;
+  background-color: #CBD5E1;
 }
 
 html.light .hover\:bg-white\/\[0\.02\]:hover,
@@ -360,16 +377,16 @@ html.light .hover\:bg-white\/\[0\.05\]:hover,
 html.light .hover\:bg-white\/\[0\.06\]:hover,
 html.light .hover\:bg-white\/\[0\.08\]:hover,
 html.light .hover\:bg-white\/15:hover {
-  background-color: #ECE9DF;
+  background-color: #E2E8F0;
 }
 
-/* 6. Borders & Dividers -> Crisp Warm Paper Hairlines */
+/* 6. Borders & Dividers -> Crisp Swiss Slate Hairlines */
 html.light .border-white\/\[0\.05\],
 html.light .border-white\/\[0\.06\],
 html.light .border-white\/\[0\.07\],
 html.light .border-white\/\[0\.08\],
 html.light .border-white\/\[0\.09\] {
-  border-color: #E7E4DC;
+  border-color: #E2E8F0;
 }
 
 html.light .border-white\/\[0\.1\],
@@ -381,22 +398,22 @@ html.light .border-white\/\[0\.16\],
 html.light .border-white\/\[0\.18\],
 html.light .border-white\/\[0\.2\],
 html.light .border-white\/\[0\.22\] {
-  border-color: #DAD6CA;
+  border-color: #CBD5E1;
 }
 
 html.light .hover\:border-white\/\[0\.14\]:hover,
 html.light .hover\:border-white\/\[0\.16\]:hover,
 html.light .hover\:border-white\/\[0\.2\]:hover,
 html.light .hover\:border-white\/\[0\.22\]:hover {
-  border-color: #C7C2B4;
+  border-color: #94A3B8;
 }
 
 html.light .divide-white\/\[0\.06\] > :not(:last-child),
 html.light .divide-white\/\[0\.08\] > :not(:last-child) {
-  border-color: #E7E4DC;
+  border-color: #E2E8F0;
 }
 
-/* 7. Primary & Body Typography -> Rich Charcoal & Warm Zinc Ink */
+/* 7. Primary & Body Typography -> Sharp Editorial Black & Slate */
 html.light .text-white,
 html.light .text-\[\#F4F4F6\],
 html.light .text-\[\#F2F2F8\],
@@ -406,7 +423,7 @@ html.light .text-\[\#ECECF2\],
 html.light .text-\[\#EAEAF2\],
 html.light .text-\[\#E8E8F0\],
 html.light .text-\[\#FFF8E8\] {
-  color: #18181B;
+  color: #0F172A;
 }
 
 html.light .text-\[\#E4E4EE\],
@@ -440,7 +457,7 @@ html.light .text-\[\#E7DDFC\],
 html.light .text-\[\#E5DFD2\],
 html.light .text-\[\#EAF6FF\],
 html.light .text-\[\#BDEEFF\] {
-  color: #27272A;
+  color: #1E293B;
 }
 
 html.light .text-\[\#C2C2D0\],
@@ -467,7 +484,7 @@ html.light .text-\[\#8E8E9E\],
 html.light .text-\[\#8C8C9A\],
 html.light .text-\[\#8A8A9A\],
 html.light .text-\[\#848494\] {
-  color: #52525B;
+  color: #475569;
 }
 
 html.light .text-\[\#7E8EA6\],
@@ -495,16 +512,16 @@ html.light .text-\[\#60606E\],
 html.light .text-\[\#5E5E6E\],
 html.light .text-\[\#5E5E6C\],
 html.light .text-\[\#5C5C6E\] {
-  color: #71717A;
+  color: #64748B;
 }
 
 html.light .hover\:text-white:hover,
 html.light .hover\:text-\[\#E4E4EC\]:hover,
 html.light .group:hover .group-hover\:text-white {
-  color: #18181B;
+  color: #0F172A;
 }
 
-/* 8. High-Contrast Semantic Accent Colors -> Forest Emerald & Warm Ink */
+/* 8. High-Contrast Semantic Accent Colors -> Classic Cobalt Ink */
 html.light .text-\[\#00D2FF\],
 html.light .text-\[\#7DE2FF\],
 html.light .text-\[\#38BDF8\],
@@ -512,14 +529,14 @@ html.light .text-\[\#7DD3FC\],
 html.light .text-\[\#BAE6FD\],
 html.light .text-\[\#D4F3FF\],
 html.light .hover\:text-\[\#7DE2FF\]:hover {
-  color: #0F766E;
+  color: #1D4ED8;
 }
 
 html.light .text-emerald-300,
 html.light .text-emerald-200,
 html.light .text-emerald-100,
 html.light .text-\[\#A7D3C2\] {
-  color: #0F766E;
+  color: #15803D;
 }
 
 html.light .text-amber-300,
@@ -541,7 +558,7 @@ html.light .text-\[\#B4A7D6\],
 html.light .text-purple-300,
 html.light .text-purple-200,
 html.light .text-purple-100 {
-  color: #0F766E;
+  color: #1D4ED8;
 }
 
 html.light .text-blue-300 {
@@ -553,9 +570,12 @@ html.light .text-orange-300 {
 }
 
 /* 9. Keep text-white crisp white inside solid colored / dark overlay controls */
-html.light .bg-\[\#0F766E\].text-white,
-html.light .bg-\[\#115E59\].text-white,
+html.light .bg-\[\#1D4ED8\].text-white,
+html.light .bg-\[\#1E40AF\].text-white,
+html.light .bg-\[\#2563EB\].text-white,
+html.light .bg-\[\#0F172A\].text-white,
 html.light .bg-\[\#18181B\].text-white,
+html.light .bg-\[\#15803D\].text-white,
 html.light .bg-\[\#B45309\].text-white,
 html.light .bg-\[\#D97706\].text-white,
 html.light .bg-\[\#BE123C\].text-white,
@@ -565,6 +585,7 @@ html.light .bg-teal-700.text-white,
 html.light .bg-teal-600.text-white,
 html.light .bg-sky-600.text-white,
 html.light .bg-blue-600.text-white,
+html.light .bg-blue-700.text-white,
 html.light .bg-emerald-600.text-white,
 html.light .bg-emerald-700.text-white,
 html.light .bg-rose-600.text-white,
@@ -586,10 +607,10 @@ html.light .from-\[\#00D2FF\].to-\[\#3B82F6\].text-\[\#06090F\] {
 /* 10. Form Inputs & Native Dropdowns in Light Mode */
 html.light select option {
   background-color: #FFFFFF;
-  color: #18181B;
+  color: #0F172A;
 }
 
 html.light input::placeholder,
 html.light textarea::placeholder {
-  color: #A1A1AA;
+  color: #94A3B8;
 }

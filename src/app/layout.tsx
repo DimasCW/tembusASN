@@ -162,7 +162,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdSchema) }}
         />
       </head>
-      <body className="min-h-screen bg-[#FAF9F5] text-[#18181B] antialiased transition-colors duration-200 dark:bg-[#111110] dark:text-[#F4F3EE]">
+      <body className="min-h-screen bg-white text-[#0F172A] antialiased transition-colors duration-200 dark:bg-[#0C0F14] dark:text-[#F8FAFC]">
         <Suspense fallback={null}>
           <PageViewTracker />
           <ReferralTracker />

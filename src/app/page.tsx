@@ -42,7 +42,7 @@ const homepageFaqSchema = {
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#FAF9F5] text-[#18181B] dark:bg-[#111110] dark:text-[#F4F3EE]">
+    <div className="min-h-screen bg-white text-[#0F172A] dark:bg-[#0C0F14] dark:text-[#F8FAFC]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homepageFaqSchema) }}

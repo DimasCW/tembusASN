@@ -19,10 +19,10 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "56px 68px",
-          background: "#FAF9F5",
-          color: "#18181B",
+          background: "#FFFFFF",
+          color: "#0F172A",
           fontFamily: "system-ui, sans-serif",
-          border: "16px solid #F3F1EA",
+          borderTop: "10px solid #1D4ED8",
         }}
       >
         {/* Top Row: Brand & Edition */}
@@ -33,7 +33,7 @@ export default function OpenGraphImage() {
                 width: 48,
                 height: 48,
                 borderRadius: 12,
-                background: "#0F766E",
+                background: "#1D4ED8",
                 display: "flex",
                 alignItems: "flex-end",
                 justifyContent: "center",
@@ -46,8 +46,8 @@ export default function OpenGraphImage() {
               <div style={{ width: 8, height: 28, borderRadius: 3, background: "#FFFFFF" }} />
             </div>
             <div style={{ display: "flex", fontSize: 34, fontWeight: 800, letterSpacing: -0.6 }}>
-              <span style={{ color: "#18181B" }}>Tembus</span>
-              <span style={{ color: "#0F766E" }}>ASN</span>
+              <span style={{ color: "#0F172A" }}>Tembus</span>
+              <span style={{ color: "#1D4ED8" }}>ASN</span>
             </div>
           </div>
 
@@ -56,10 +56,10 @@ export default function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               padding: "10px 20px",
-              borderRadius: 999,
-              border: "1px solid rgba(15,118,110,0.25)",
-              background: "#ECFDF5",
-              color: "#0F766E",
+              borderRadius: 8,
+              border: "1px solid #BFDBFE",
+              background: "#EFF6FF",
+              color: "#1D4ED8",
               fontSize: 19,
               fontWeight: 700,
             }}
@@ -69,19 +69,19 @@ export default function OpenGraphImage() {
         </div>
 
         {/* Center Headline */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 960 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 980 }}>
           <div
             style={{
               fontSize: 56,
               fontWeight: 800,
               lineHeight: 1.12,
               letterSpacing: -1.4,
-              color: "#18181B",
+              color: "#0F172A",
             }}
           >
-            Latihan SKD CPNS yang tenang, rapi, dan bisa langsung mulai gratis.
+            Belajar SKD CPNS nggak harus ribet, yang penting terukur tiap hari.
           </div>
-          <div style={{ fontSize: 25, color: "#52525B", lineHeight: 1.45 }}>
+          <div style={{ fontSize: 25, color: "#475569", lineHeight: 1.45 }}>
             30 paket gratis + 33 paket VIP (6.930 soal TWK, TIU Figural, TKP), pembahasan enak
             dibaca dari nol, Arena By-1, dan Bank Salah otomatis.
           </div>
@@ -93,16 +93,25 @@ export default function OpenGraphImage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderTop: "1px solid #E5E1D8",
+            borderTop: "1px solid #E2E8F0",
             paddingTop: 24,
           }}
         >
-          <div style={{ display: "flex", gap: 30, fontSize: 20, color: "#3F3F46", fontWeight: 600 }}>
+          <div style={{ display: "flex", gap: 30, fontSize: 20, color: "#334155", fontWeight: 600 }}>
             <span>110 Soal · 100 Menit</span>
             <span>378 Figural Gambar A–E</span>
             <span>Passing Grade Otomatis</span>
           </div>
-          <div style={{ fontSize: 22, fontWeight: 700, color: "#0F766E" }}>
+          <div
+            style={{
+              fontSize: 21,
+              fontWeight: 800,
+              color: "#0F172A",
+              background: "#FEF08A",
+              padding: "4px 12px",
+              borderRadius: 6,
+            }}
+          >
             tembusasn.my.id
           </div>
         </div>

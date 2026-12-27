@@ -26,7 +26,7 @@ export default async function PricingPage() {
   const session = await getAuthenticatedSession();
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5] text-[#18181B] dark:bg-[#111110] dark:text-[#F4F3EE]">
+    <div className="min-h-screen bg-white text-[#0F172A] dark:bg-[#0C0F14] dark:text-[#F8FAFC]">
       <Navbar />
       <main>
         <PricingSection
@@ -34,13 +34,13 @@ export default async function PricingPage() {
           currentPlan={session?.planType ?? "free"}
         />
 
-        <section className="border-t border-[#E7E4DC] bg-[#F4F2EC]/60 py-16 sm:py-20 dark:border-white/[0.08] dark:bg-[#151513]">
+        <section className="border-t border-slate-200 bg-slate-50 py-16 sm:py-20 dark:border-white/[0.08] dark:bg-[#10141D]">
           <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
             <div className="mb-8">
-              <p className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
-                Pertanyaan seputar pembayaran
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1D4ED8] dark:text-[#60A5FA]">
+                PERTANYAAN PEMBAYARAN
               </p>
-              <h2 className="mt-2 text-2xl font-bold text-[#18181B] sm:text-3xl dark:text-[#F4F3EE]">
+              <h2 className="mt-2 text-2xl font-bold text-[#0F172A] sm:text-3xl dark:text-white">
                 Hal yang sering ditanyakan
               </h2>
             </div>
@@ -49,12 +49,12 @@ export default async function PricingPage() {
               {faqs.map((item) => (
                 <div
                   key={item.q}
-                  className="rounded-2xl border border-[#E4E0D5] bg-white p-5 sm:p-6 dark:border-white/[0.09] dark:bg-[#191917]"
+                  className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-white/[0.09] dark:bg-[#131822]"
                 >
-                  <h3 className="text-sm font-semibold text-[#18181B] sm:text-base dark:text-white">
+                  <h3 className="text-sm font-semibold text-slate-950 sm:text-base dark:text-white">
                     {item.q}
                   </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#52525B] sm:text-sm dark:text-[#A8A69E]">
+                  <p className="mt-2 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
                     {item.a}
                   </p>
                 </div>

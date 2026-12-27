@@ -88,13 +88,13 @@ export function ThemeToggle({ compact = false, className = "" }: ThemeToggleProp
       title={isLight ? "Ganti ke mode malam" : "Ganti ke mode kertas terang"}
       aria-label={isLight ? "Ganti ke mode malam" : "Ganti ke mode kertas terang"}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#E2DFD5] bg-white text-xs font-medium text-[#3F3F46] transition-colors hover:border-[#CFCAC0] hover:bg-[#F3F1EA] hover:text-[#18181B] dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#D4D3CC] dark:hover:border-white/[0.2] dark:hover:text-white",
+        "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-white/[0.2] dark:hover:bg-white/[0.08] dark:hover:text-white",
         compact ? "h-8 w-8 p-0" : "h-8 px-2.5 sm:px-3",
         className
       )}
     >
       {isLight ? (
-        <Moon className="h-3.5 w-3.5 shrink-0 text-[#52525B]" />
+        <Moon className="h-3.5 w-3.5 shrink-0 text-slate-600" />
       ) : (
         <Sun className="h-3.5 w-3.5 shrink-0 text-amber-300" />
       )}

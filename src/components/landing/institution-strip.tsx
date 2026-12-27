@@ -27,31 +27,29 @@ const targetInstitutions = [
 
 export function InstitutionStrip() {
   return (
-    <section className="border-y border-[#E7E4DC] bg-[#F4F2EC]/70 py-10 dark:border-white/[0.08] dark:bg-[#151513]">
+    <section className="border-y border-slate-200 bg-slate-50 py-10 dark:border-white/[0.08] dark:bg-[#10141D]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Clean Editorial Metrics */}
         <div className="grid grid-cols-2 gap-6 pb-8 sm:grid-cols-4 sm:gap-8">
           {realStats.map((stat) => (
-            <div key={stat.label} className="border-l-2 border-[#0F766E]/30 pl-4 dark:border-[#2DD4BF]/35">
-              <div className="font-mono text-2xl font-bold tracking-tight text-[#18181B] sm:text-3xl dark:text-[#F4F3EE]">
+            <div key={stat.label} className="border-l-2 border-[#1D4ED8] pl-4 dark:border-[#3B82F6]">
+              <div className="font-mono text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl dark:text-white">
                 {stat.value}
               </div>
-              <p className="mt-1 text-xs leading-snug text-[#52525B] dark:text-[#A8A69E]">
+              <p className="mt-1 text-xs leading-snug text-slate-600 dark:text-slate-400">
                 {stat.label}
               </p>
             </div>
           ))}
         </div>
 
-        {/* Agency Directory Strip */}
-        <div className="border-t border-[#E5E2D9] pt-6 dark:border-white/[0.08]">
+        <div className="border-t border-slate-200 pt-6 dark:border-white/[0.08]">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-medium text-[#52525B] dark:text-[#A8A69E]">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
               Sudah disiapkan untuk target instansi pusat CPNS 2026–2027 &amp; persiapan Pemda:
             </p>
             <Link
               href="/formasi"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] hover:underline dark:text-[#2DD4BF]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:underline dark:text-[#60A5FA]"
             >
               Lihat detail 24 instansi &amp; kuota
               <ArrowRight className="h-3.5 w-3.5" />
@@ -63,7 +61,7 @@ export function InstitutionStrip() {
               <Link
                 key={name}
                 href="/formasi"
-                className="rounded-lg border border-[#E4E0D5] bg-white px-3 py-1.5 text-xs font-medium text-[#3F3F46] transition-colors hover:border-[#0F766E]/40 hover:text-[#0F766E] dark:border-white/[0.08] dark:bg-[#1B1B19] dark:text-[#D4D3CC] dark:hover:border-[#2DD4BF]/40 dark:hover:text-[#2DD4BF]"
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-[#1D4ED8]/40 hover:text-[#1D4ED8] dark:border-white/[0.08] dark:bg-[#161C27] dark:text-slate-300 dark:hover:border-[#60A5FA]/40 dark:hover:text-[#60A5FA]"
               >
                 {name}
               </Link>

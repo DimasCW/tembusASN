@@ -1,13 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  AlertTriangle,
-  BookOpen,
-  Lightbulb,
-  ListChecks,
-  Play,
-} from "lucide-react";
+import { AlertTriangle, BookOpen, Lightbulb, ListChecks, Play } from "lucide-react";
 
 const showcaseSamples = [
   {
@@ -80,28 +74,28 @@ export function ExplanationShowcase() {
   return (
     <section
       id="pembahasan"
-      className="border-t border-[#E7E4DC] bg-[#F4F2EC]/60 py-20 sm:py-24 dark:border-white/[0.08] dark:bg-[#151513]"
+      className="border-t border-slate-200 bg-slate-50 py-20 sm:py-24 dark:border-white/[0.08] dark:bg-[#10141D]"
     >
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div className="max-w-xl">
-            <p className="text-xs font-semibold tracking-wide text-[#0F766E] dark:text-[#2DD4BF]">
-              Contoh pembahasan di dalam soal
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1D4ED8] dark:text-[#60A5FA]">
+              03 / CONTOH PEMBAHASAN
             </p>
-            <h2 className="mt-3 text-3xl font-bold tracking-[-0.025em] text-[#18181B] sm:text-4xl dark:text-[#F4F3EE]">
+            <h2 className="mt-3 text-3xl font-bold tracking-[-0.025em] text-[#0F172A] sm:text-4xl dark:text-white">
               Soalnya memang menantang, tapi pembahasannya ditulis biar{" "}
-              <span className="font-serif text-[1.12em] font-normal italic text-[#0F766E] dark:text-[#2DD4BF]">
+              <mark className="note-highlight font-serif text-[1.1em] font-normal italic">
                 enak diikuti
-              </span>{" "}
+              </mark>{" "}
               dari nol.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#52525B] dark:text-[#A8A69E]">
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               Nggak sekadar kasih huruf kunci jawaban. Setiap soal diurai pelan supaya kamu tahu
               kenapa satu opsi benar dan kenapa opsi lain menipu.
             </p>
           </div>
 
-          <div className="inline-flex shrink-0 flex-wrap gap-1 rounded-xl border border-[#E2DFD5] bg-white p-1 text-xs dark:border-white/[0.1] dark:bg-[#1A1A18]">
+          <div className="inline-flex shrink-0 flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1 text-xs dark:border-white/[0.1] dark:bg-[#161C27]">
             {showcaseSamples.map((item, idx) => (
               <button
                 key={item.id}
@@ -109,8 +103,8 @@ export function ExplanationShowcase() {
                 onClick={() => setActiveIdx(idx)}
                 className={`rounded-lg px-3 py-2 font-semibold transition-colors ${
                   activeIdx === idx
-                    ? "bg-[#0F766E] text-white"
-                    : "text-[#52525B] hover:text-[#18181B] dark:text-[#A8A69E] dark:hover:text-white"
+                    ? "bg-[#1D4ED8] text-white"
+                    : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
                 {item.label}
@@ -119,63 +113,61 @@ export function ExplanationShowcase() {
           </div>
         </div>
 
-        {/* Clean Paper Notebook Card */}
-        <div className="mt-8 overflow-hidden rounded-2xl border border-[#E2DFD5] bg-white shadow-[0_12px_32px_-24px_rgba(24,24,27,0.14)] dark:border-white/[0.1] dark:bg-[#191917] dark:shadow-none">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE7DF] bg-[#FAF9F5] px-5 py-3.5 dark:border-white/[0.08] dark:bg-[#141412]">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#18181B] dark:text-[#F4F3EE]">
-              <BookOpen className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+        {/* Crisp Study Notebook Card */}
+        <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_12px_32px_-24px_rgba(15,23,42,0.14)] dark:border-white/[0.1] dark:bg-[#131822] dark:shadow-none">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-3.5 dark:border-white/[0.08] dark:bg-[#10141D]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-slate-100">
+              <BookOpen className="h-4 w-4 text-[#1D4ED8] dark:text-[#60A5FA]" />
               <span>{sample.topic}</span>
             </div>
-            <span className="rounded-md bg-[#ECFDF5] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0F766E] dark:bg-[#0F766E]/20 dark:text-[#2DD4BF]">
+            <span className="rounded-md bg-[#F0FDF4] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#15803D] dark:bg-emerald-500/15 dark:text-emerald-300">
               {sample.badge}
             </span>
           </div>
 
           <div className="space-y-4 p-5 sm:p-6">
-            {/* 1. Konsep */}
-            <div className="rounded-xl border border-[#E7E4DC] bg-[#FAF9F5] p-4 dark:border-white/[0.08] dark:bg-[#141412]">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#0F766E] dark:text-[#2DD4BF]">
+            <div className="rounded-xl border border-[#BFDBFE] bg-[#EFF6FF]/70 p-4 dark:border-[#3B82F6]/25 dark:bg-[#1D4ED8]/10">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#1D4ED8] dark:text-[#93C5FD]">
                 <Lightbulb className="h-3.5 w-3.5" />
                 Pahami intinya dulu
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#3F3F46] sm:text-sm dark:text-[#D4D3CC]">
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-800 sm:text-sm dark:text-slate-200">
                 {sample.concept}
               </p>
             </div>
 
-            {/* 2. Mini Visual */}
-            <div className="rounded-xl border border-[#E7E4DC] bg-white p-4 dark:border-white/[0.08] dark:bg-[#161614]">
-              <div className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#9E9C94]">
-                Ilustrasi ringkas
+            <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#10141D]">
+              <div className="mb-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                ILUSTRASI RINGKAS
               </div>
 
               {sample.diagramKind === "xor" && (
                 <div className="grid grid-cols-1 items-center gap-3 text-center sm:grid-cols-7">
-                  <div className="rounded-lg border border-[#EAE7DF] bg-[#FAF9F5] p-3 sm:col-span-2 dark:border-white/[0.08] dark:bg-[#1D1D1A]">
-                    <div className="text-[10px] font-semibold text-[#71717A] dark:text-[#9E9C94]">
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 sm:col-span-2 dark:border-white/[0.08] dark:bg-[#161C27]">
+                    <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
                       KOLOM 1
                     </div>
-                    <div className="mt-1 font-mono text-xs font-bold text-[#18181B] dark:text-white">
+                    <div className="mt-1 font-mono text-xs font-bold text-slate-900 dark:text-white">
                       Kelopak: 1, 2, 4
                     </div>
                   </div>
-                  <div className="font-mono text-lg font-bold text-[#0F766E] dark:text-[#2DD4BF]">
+                  <div className="font-mono text-lg font-bold text-[#1D4ED8] dark:text-[#60A5FA]">
                     ⊕
                   </div>
-                  <div className="rounded-lg border border-[#EAE7DF] bg-[#FAF9F5] p-3 sm:col-span-2 dark:border-white/[0.08] dark:bg-[#1D1D1A]">
-                    <div className="text-[10px] font-semibold text-[#71717A] dark:text-[#9E9C94]">
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 sm:col-span-2 dark:border-white/[0.08] dark:bg-[#161C27]">
+                    <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
                       KOLOM 2
                     </div>
-                    <div className="mt-1 font-mono text-xs font-bold text-[#18181B] dark:text-white">
+                    <div className="mt-1 font-mono text-xs font-bold text-slate-900 dark:text-white">
                       Kelopak: 2, 3, 4
                     </div>
                   </div>
-                  <div className="font-mono text-lg font-bold text-[#71717A]">=</div>
-                  <div className="rounded-lg border border-[#0F766E]/35 bg-[#F0FDFA] p-3 dark:border-[#2DD4BF]/35 dark:bg-[#0F766E]/15">
-                    <div className="text-[10px] font-bold text-[#0F766E] dark:text-[#2DD4BF]">
+                  <div className="font-mono text-lg font-bold text-slate-400">=</div>
+                  <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] p-3 dark:border-[#3B82F6]/35 dark:bg-[#1D4ED8]/20">
+                    <div className="text-[10px] font-bold text-[#1D4ED8] dark:text-[#93C5FD]">
                       HASIL (D)
                     </div>
-                    <div className="mt-1 font-mono text-xs font-bold text-[#18181B] dark:text-white">
+                    <div className="mt-1 font-mono text-xs font-bold text-slate-950 dark:text-white">
                       1 &amp; 3
                     </div>
                     <div className="text-[10px] text-[#BE123C] dark:text-rose-300">
@@ -187,22 +179,22 @@ export function ExplanationShowcase() {
 
               {sample.diagramKind === "logic" && (
                 <div className="grid grid-cols-1 items-center gap-3 text-center sm:grid-cols-5">
-                  <div className="rounded-lg border border-[#EAE7DF] bg-[#FAF9F5] p-3 sm:col-span-2 dark:border-white/[0.08] dark:bg-[#1D1D1A]">
-                    <div className="text-[10px] font-bold text-[#71717A] dark:text-[#9E9C94]">
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 sm:col-span-2 dark:border-white/[0.08] dark:bg-[#161C27]">
+                    <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
                       KALIMAT ASLI
                     </div>
-                    <div className="mt-1 text-xs font-bold text-[#18181B] dark:text-white">
+                    <div className="mt-1 text-xs font-bold text-slate-900 dark:text-white">
                       Jika WBK → Digital &amp; Pengawasan
                     </div>
                   </div>
-                  <div className="font-mono text-xl font-bold text-[#0F766E] dark:text-[#2DD4BF]">
+                  <div className="font-mono text-xl font-bold text-[#1D4ED8] dark:text-[#60A5FA]">
                     ≡
                   </div>
-                  <div className="rounded-lg border border-[#0F766E]/35 bg-[#F0FDFA] p-3 sm:col-span-2 dark:border-[#2DD4BF]/35 dark:bg-[#0F766E]/15">
-                    <div className="text-[10px] font-bold text-[#0F766E] dark:text-[#2DD4BF]">
+                  <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] p-3 sm:col-span-2 dark:border-[#3B82F6]/35 dark:bg-[#1D4ED8]/20">
+                    <div className="text-[10px] font-bold text-[#1D4ED8] dark:text-[#93C5FD]">
                       KESIMPULAN SETARA
                     </div>
-                    <div className="mt-1 text-xs font-bold text-[#18181B] dark:text-white">
+                    <div className="mt-1 text-xs font-bold text-slate-950 dark:text-white">
                       Belum Digital → Pasti Belum WBK
                     </div>
                   </div>
@@ -216,31 +208,31 @@ export function ExplanationShowcase() {
                       k: "B",
                       pt: 5,
                       note: "SOP + Empati",
-                      tone: "border-[#0F766E]/40 bg-[#F0FDFA] text-[#0F766E] dark:border-[#2DD4BF]/40 dark:bg-[#0F766E]/20 dark:text-[#5EEAD4]",
+                      tone: "border-emerald-300 bg-[#F0FDF4] text-[#15803D] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300",
                     },
                     {
                       k: "A",
                       pt: 4,
                       note: "Jebakan 4",
-                      tone: "border-[#D97706]/35 bg-[#FFFBEB] text-[#B45309] dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-300",
+                      tone: "border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8] dark:border-[#3B82F6]/35 dark:bg-[#1D4ED8]/20 dark:text-[#93C5FD]",
                     },
                     {
                       k: "C",
                       pt: 3,
                       note: "Ragu-ragu",
-                      tone: "border-[#E7E4DC] bg-[#FAF9F5] text-[#52525B] dark:border-white/[0.08] dark:bg-[#1D1D1A] dark:text-[#A8A69E]",
+                      tone: "border-slate-200 bg-slate-50 text-slate-600 dark:border-white/[0.08] dark:bg-[#161C27] dark:text-slate-400",
                     },
                     {
                       k: "D",
                       pt: 2,
                       note: "Kaku",
-                      tone: "border-[#E7E4DC] bg-[#FAF9F5] text-[#71717A] dark:border-white/[0.08] dark:bg-[#1D1D1A] dark:text-[#8E8C84]",
+                      tone: "border-slate-200 bg-slate-50 text-slate-500 dark:border-white/[0.08] dark:bg-[#161C27] dark:text-slate-500",
                     },
                     {
                       k: "E",
                       pt: 1,
                       note: "Pasif",
-                      tone: "border-[#E7E4DC] bg-[#FAF9F5] text-[#71717A] dark:border-white/[0.08] dark:bg-[#1D1D1A] dark:text-[#8E8C84]",
+                      tone: "border-slate-200 bg-slate-50 text-slate-500 dark:border-white/[0.08] dark:bg-[#161C27] dark:text-slate-500",
                     },
                   ].map((item) => (
                     <div key={item.k} className={`rounded-lg border p-2 ${item.tone}`}>
@@ -254,20 +246,19 @@ export function ExplanationShowcase() {
               )}
             </div>
 
-            {/* 3. Langkah & Jebakan */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-[#EAE7DF] bg-[#FAF9F5]/70 p-4 dark:border-white/[0.08] dark:bg-[#141412]">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#18181B] dark:text-white">
-                  <ListChecks className="h-3.5 w-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-white/[0.08] dark:bg-[#10141D]">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
+                  <ListChecks className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#60A5FA]" />
                   Urutan ngerjainnya
                 </div>
                 <ol className="mt-2.5 space-y-2">
                   {sample.steps.map((st, i) => (
                     <li
                       key={i}
-                      className="flex items-start gap-2.5 text-xs leading-relaxed text-[#3F3F46] dark:text-[#D4D3CC]"
+                      className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300"
                     >
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#ECFDF5] font-mono text-[10px] font-bold text-[#0F766E] dark:bg-[#0F766E]/20 dark:text-[#2DD4BF]">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] font-mono text-[10px] font-bold text-[#1D4ED8] dark:bg-[#1D4ED8]/25 dark:text-[#93C5FD]">
                         {i + 1}
                       </span>
                       <span>{st}</span>
@@ -276,8 +267,8 @@ export function ExplanationShowcase() {
                 </ol>
               </div>
 
-              <div className="rounded-xl border border-[#F3E5C8] bg-[#FFFDF7] p-4 dark:border-amber-500/20 dark:bg-amber-500/[0.05]">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#B45309] dark:text-amber-300">
+              <div className="rounded-xl border border-amber-200 bg-[#FFFDF2] p-4 dark:border-amber-500/20 dark:bg-amber-500/[0.05]">
+                <div className="flex items-center gap-2 text-xs font-bold text-amber-800 dark:text-amber-300">
                   <AlertTriangle className="h-3.5 w-3.5" />
                   Bagian yang sering bikin ketipu
                 </div>
@@ -285,9 +276,9 @@ export function ExplanationShowcase() {
                   {sample.traps.map((tr, i) => (
                     <li
                       key={i}
-                      className="flex items-start gap-2 text-xs leading-relaxed text-[#52525B] dark:text-[#D4D3CC]"
+                      className="flex items-start gap-2 text-xs leading-relaxed text-slate-700 dark:text-slate-300"
                     >
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D97706]" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
                       <span>{tr}</span>
                     </li>
                   ))}
@@ -295,25 +286,24 @@ export function ExplanationShowcase() {
               </div>
             </div>
 
-            {/* 4. Catatan Cepat & Referensi Video */}
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <div className="rounded-xl border border-[#E7E4DC] bg-[#FAF9F5] p-3.5 text-xs leading-relaxed text-[#3F3F46] dark:border-white/[0.08] dark:bg-[#141412] dark:text-[#D4D3CC]">
-                <strong className="text-[#18181B] dark:text-white">Catatan cepat: </strong>
+              <div className="rounded-xl border border-[#FDE047]/60 bg-[#FEFCE8] p-3.5 text-xs leading-relaxed text-slate-800 dark:border-white/[0.08] dark:bg-[#10141D] dark:text-slate-300">
+                <strong className="text-slate-950 dark:text-white">Catatan stabilo: </strong>
                 {sample.tip}
               </div>
 
-              <div className="flex items-center gap-3 rounded-xl border border-[#E7E4DC] bg-[#FAF9F5] p-3 dark:border-white/[0.08] dark:bg-[#141412]">
+              <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/[0.08] dark:bg-[#10141D]">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#BE123C] text-white">
                   <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#9E9C94]">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Video tambahan di YouTube
                   </div>
-                  <p className="truncate text-xs font-semibold text-[#18181B] dark:text-white">
+                  <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">
                     {sample.videoTitle}
                   </p>
-                  <p className="text-[11px] text-[#71717A] dark:text-[#9E9C94]">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     Channel: {sample.videoChannel}
                   </p>
                 </div>
