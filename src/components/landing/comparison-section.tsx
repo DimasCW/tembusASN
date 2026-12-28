@@ -17,7 +17,7 @@ const comparisonRows: ComparisonRow[] = [
     aspect: "Fokus utama",
     aspectSub: "Pengalaman latihan harian",
     tembusAsn:
-      "Ruang latihan CAT mandiri yang tenang & bebas iklan (63 paket: 30 gratis + 33 VIP sesuai KepmenPANRB 674/2026)",
+      "Ruang latihan CAT mandiri yang tenang & bebas iklan (63 paket: 3 paket gratis + 60 paket Premium sesuai KepmenPANRB 674/2026)",
     alFaiz: "Bimbel intensif (kelas live + modul) plus paket tryout",
     viracun: "Bimbel online (sesi Zoom/YouTube) & paket tryout SKD",
     others: "Aplikasi bimbel besar dengan live class & bank soal",

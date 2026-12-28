@@ -28,11 +28,11 @@ export function FeaturesBento() {
                 <BookOpen className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-lg font-bold text-[#0F172A] dark:text-white">
-                63 paket tryout CAT (30 gratis, 33 VIP terbaru)
+                63 paket tryout CAT (3 gratis, 60 paket Premium)
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                 Mulai dari 3 paket pembuka (330 soal) yang bebas kamu kerjakan gratis. Kalau mau
-                latihan lebih dalam, ada 33 paket VIP baru yang sudah mengikuti kisi-kisi{" "}
+                latihan lebih dalam, ada 60 paket Premium (termasuk 33 paket VIP terbaru) yang sudah mengikuti kisi-kisi{" "}
                 <span className="font-semibold text-slate-900 dark:text-white">
                   KepmenPANRB 674/2026
                 </span>{" "}
