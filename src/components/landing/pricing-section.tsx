@@ -35,12 +35,12 @@ const pricingCards = [
     ctaLabel: "Mulai Akun Gratis",
     highlighted: false,
     features: [
-      { label: "Gratis kerjakan 30 paket tryout reguler (3.300 soal edisi 2026 & 2027)", included: true },
+      { label: "Gratis kerjakan 3 paket tryout pembuka (330 soal edisi 2026 & 2027)", included: true },
       { label: "Kunci & pembahasan penuh gratis di Paket #01 (2026 & 2027)", included: true },
       { label: "Tes Kilat 10 menit, Arena By-1, Mode Survival & Prediktor SKB", included: true },
       { label: "48 Flashcard Audio, Catatan H-3, dan Roadmap 30 Hari", included: true },
       {
-        label: "33 paket VIP (KepmenPANRB 674/2026) & pembahasan lengkap semua 63 paket",
+        label: "60 paket Premium (termasuk 33 paket VIP KepmenPANRB 674/2026) & pembahasan semua 63 paket",
         included: false,
       },
     ],
@@ -50,15 +50,15 @@ const pricingCards = [
     name: siteConfig.plans.yearly.name,
     price: siteConfig.plans.yearly.price,
     originalPrice: 49_000 as number | null,
-    dailyNote: "Sekitar Rp 41 per hari selama setahun" as string | null,
+    dailyNote: "Sekitar Rp 96 per hari selama setahun" as string | null,
     decoyNote: null as string | null,
-    saveBadge: "Hemat 69%" as string | null,
+    saveBadge: "Hemat 29%" as string | null,
     period: siteConfig.plans.yearly.periodLabel,
     description: siteConfig.plans.yearly.description,
     ctaLabel: "Pilih Paket 1 Tahun",
     highlighted: false,
     features: [
-      { label: "Buka semua 63 paket (30 reguler + 33 paket VIP sesuai KepmenPANRB 674/2026)", included: true },
+      { label: "Buka semua 63 paket (3 paket gratis + 60 paket Premium sesuai KepmenPANRB 674/2026)", included: true },
       { label: "Pembahasan lengkap dari nol + 930+ diagram visual & bedah poin TKP 5→1", included: true },
       { label: "Mode Drilling 18 topik, Bank Salah otomatis & Peta Kisi-Kisi penuh", included: true },
       { label: "Gym Hitung TIU tanpa batas, 48 Flashcard Audio & Roadmap 30 Hari", included: true },
@@ -72,8 +72,8 @@ const pricingCards = [
     originalPrice: 99_000 as number | null,
     dailyNote: "Bayar sekali saja, nggak perlu perpanjang lagi" as string | null,
     decoyNote:
-      "Cuma tambah Rp 20.000 dari paket 1 tahun, aktif terus sampai periode CPNS 2027, 2028, dan tambahan soal baru." as string | null,
-    saveBadge: "Paling banyak dipilih" as string | null,
+      "Cuma tambah Rp 14.000 dari paket 1 tahun, aktif terus sampai periode CPNS 2027, 2028, dan tambahan soal baru." as string | null,
+    saveBadge: "Hemat 51% · Paling banyak dipilih" as string | null,
     period: siteConfig.plans.lifetime.periodLabel,
     badge: siteConfig.plans.lifetime.badge,
     description: siteConfig.plans.lifetime.description,
@@ -81,7 +81,7 @@ const pricingCards = [
     highlighted: true,
     features: [
       { label: "Isinya 100% sama dengan paket 1 Tahun (semua 63 paket / 6.930 soal)", included: true },
-      { label: "Termasuk 33 paket VIP terbaru + pembahasan lengkap semua paket", included: true },
+      { label: "Termasuk 60 paket Premium & 33 paket VIP terbaru + pembahasan lengkap semua paket", included: true },
       { label: "Drilling 18 topik, Bank Salah otomatis, Gym TIU & Peta Kisi-Kisi", included: true },
       { label: "Otomatis dapat tambahan paket tryout & pembaruan fitur ke depan", included: true },
       { label: "Aktif selamanya — cukup sekali bayar (Transfer BRI / BNI)", included: true },
@@ -242,9 +242,9 @@ export function PricingSection({
             </mark>
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
-            30 paket reguler (3.300 soal) bebas dikerjakan gratis dan pembahasan Paket #01 sudah
-            terbuka. Paket <strong className="text-slate-950 dark:text-white">Rp 15.000/tahun</strong>{" "}
-            dan <strong className="text-slate-950 dark:text-white">Rp 35.000 selamanya</strong>{" "}
+            3 paket tryout pembuka (330 soal) bebas dikerjakan gratis dan pembahasan Paket #01 sudah
+            terbuka. Paket <strong className="text-slate-950 dark:text-white">Rp 35.000/tahun</strong>{" "}
+            dan <strong className="text-slate-950 dark:text-white">Rp 49.000 selamanya</strong>{" "}
             isinya 100% sama — cuma beda di masa aktifnya.
           </p>
         </div>
@@ -287,7 +287,7 @@ export function PricingSection({
                 type="text"
                 value={refInput}
                 onChange={(e) => setRefInput(e.target.value.toUpperCase())}
-                placeholder="Misal: DIMAS7F2A (potongan Rp 2rb–3rb)"
+                placeholder="Misal: DIMAS7F2A (potongan Rp 5rb–10rb)"
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs uppercase text-slate-950 placeholder:font-sans placeholder:normal-case placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none dark:border-white/[0.12] dark:bg-[#0E131B] dark:text-white dark:focus:border-[#60A5FA]"
               />
               {appliedRef ? (
@@ -492,7 +492,7 @@ export function PricingSection({
           <span>·</span>
           <span>Tidak ada tagihan otomatis bulanan</span>
           <span>·</span>
-          <span>Bisa balik modal lewat program referral (Rp 4rb–10rb/teman)</span>
+          <span>Bisa balik modal lewat program referral (Rp 10rb–15rb/teman)</span>
         </div>
       </div>
     </section>

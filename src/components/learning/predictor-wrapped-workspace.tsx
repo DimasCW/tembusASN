@@ -228,7 +228,7 @@ function buildWrappedCanvas(params: {
   ctx.font = "700 24px system-ui, sans-serif";
   ctx.fillText(
     params.referralCode
-      ? `Kode Diskon Rp 2rb–3rb: ${params.referralCode} • 63 Paket SKD 674/2026`
+      ? `Kode Diskon Rp 5rb–10rb: ${params.referralCode} • 63 Paket SKD 674/2026`
       : "24 Instansi Resmi 2026–2027 • 63 Paket SKD + Arena By-1 Ranked",
     W / 2,
     1794

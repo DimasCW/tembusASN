@@ -326,7 +326,7 @@ export default async function DashboardOverviewPage() {
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {ctx.isPremium
                 ? "Semua alat belajar dan 63 paket soal (termasuk 33 paket VIP) sudah aktif penuh di akunmu."
-                : "Sebagian besar alat belajar bisa langsung dipakai gratis. Kalau mau buka semua 63 paket dan pembahasan lengkapnya, mulai Rp 15rb/tahun."}
+                : "Sebagian besar alat belajar bisa langsung dipakai gratis. Kalau mau buka semua 63 paket dan pembahasan lengkapnya, mulai Rp 35rb/tahun."}
             </p>
           </div>
           <a

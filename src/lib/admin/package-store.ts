@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { revalidateTag, unstable_cache } from "next/cache";
-import { hasFreeExplanationAccess } from "@/lib/config";
+import { hasFreeExplanationAccess, isPackageFreeTier } from "@/lib/config";
 import type { FullQuestion } from "@/lib/types/database";
 import {
   SEED_PACKAGES,
@@ -137,7 +137,7 @@ const fetchCachedPublishedPackagesSupabase = unstable_cache(
         description: row.description ?? "Paket Tryout SKD CPNS.",
         edition_year: row.edition_year ?? 2026,
         category: row.category ?? "SKD Reguler",
-        is_free: row.is_free,
+        is_free: isPackageFreeTier(row.slug, row.is_free),
         is_published: row.is_published,
         duration_minutes: row.duration_minutes,
         total_questions: row.total_questions ?? 0,
@@ -148,7 +148,7 @@ const fetchCachedPublishedPackagesSupabase = unstable_cache(
       }))
       .sort(comparePackagesForDisplay);
   },
-  ["published-packages-summary-v2"],
+  ["published-packages-summary-v3"],
   { revalidate: 60, tags: ["published-packages"] }
 );
 
@@ -213,7 +213,7 @@ export async function listAllManagedPackages(options?: {
         description: row.description ?? "Paket Tryout SKD CPNS.",
         edition_year: row.edition_year ?? 2026,
         category: row.category ?? "SKD Reguler",
-        is_free: row.is_free,
+        is_free: isPackageFreeTier(row.slug, row.is_free),
         is_published: row.is_published,
         duration_minutes: row.duration_minutes,
         total_questions: row.total_questions ?? 0,
@@ -252,7 +252,7 @@ export async function getManagedPackageById(id: string): Promise<ManagedPackage 
       description: row.description ?? "Paket Tryout SKD CPNS.",
       edition_year: row.edition_year ?? 2026,
       category: row.category ?? "SKD Reguler",
-      is_free: row.is_free,
+      is_free: isPackageFreeTier(row.slug, row.is_free),
       is_published: row.is_published,
       duration_minutes: row.duration_minutes,
       total_questions: qs.length || row.total_questions,
@@ -288,7 +288,7 @@ export async function getManagedPackageBySlug(slug: string): Promise<ManagedPack
       description: row.description ?? "Paket Tryout SKD CPNS.",
       edition_year: row.edition_year ?? 2026,
       category: row.category ?? "SKD Reguler",
-      is_free: row.is_free,
+      is_free: isPackageFreeTier(row.slug, row.is_free),
       is_published: row.is_published,
       duration_minutes: row.duration_minutes,
       total_questions: qs.length || row.total_questions,

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAuthenticatedSession } from "@/lib/auth/session";
-import { hasFreeExplanationAccess } from "@/lib/config";
+import { hasFreeExplanationAccess, isPackageFreeTier } from "@/lib/config";
 import { SEED_PACKAGES } from "@/lib/exam/seed-packages";
 import { createServiceRoleClient, isSupabaseServerConfigured } from "@/lib/supabase/server";
 import type { OptionKey, SubtestType } from "@/lib/types/database";
@@ -76,9 +76,10 @@ export async function POST(request: NextRequest) {
 
     const pkgById = new Map<string, { slug: string; is_free: boolean }>();
     for (const p of pkgs ?? []) {
+      const slug = String(p.slug ?? "");
       pkgById.set(p.id as string, {
-        slug: String(p.slug ?? ""),
-        is_free: Boolean(p.is_free),
+        slug,
+        is_free: isPackageFreeTier(slug, Boolean(p.is_free)),
       });
     }
 

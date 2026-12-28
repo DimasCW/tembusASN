@@ -279,7 +279,7 @@ export function PostTryoutUpgradeCard({
             className="inline-flex items-center gap-1 text-[#7DE2FF] hover:underline"
           >
             <Gift className="h-3 w-3" />
-            Punya kode referral teman? Hemat ekstra Rp 2rb–3rb di halaman harga
+            Punya kode referral teman? Hemat ekstra Rp 5rb–10rb di halaman harga
           </Link>
         </div>
       </div>

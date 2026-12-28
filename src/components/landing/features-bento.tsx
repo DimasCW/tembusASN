@@ -31,7 +31,7 @@ export function FeaturesBento() {
                 63 paket tryout CAT (30 gratis, 33 VIP terbaru)
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Mulai dari 30 paket reguler (3.300 soal) yang bebas kamu kerjakan gratis. Kalau mau
+                Mulai dari 3 paket pembuka (330 soal) yang bebas kamu kerjakan gratis. Kalau mau
                 latihan lebih dalam, ada 33 paket VIP baru yang sudah mengikuti kisi-kisi{" "}
                 <span className="font-semibold text-slate-900 dark:text-white">
                   KepmenPANRB 674/2026

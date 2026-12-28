@@ -314,7 +314,7 @@ export function SidebarShell({
                 <Crown className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300" />
                 Lihat Akses Penuh
               </span>
-              <span className="text-[10px] text-slate-500 dark:text-slate-400">Rp 15rb →</span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400">Rp 35rb →</span>
             </Link>
           )}
 

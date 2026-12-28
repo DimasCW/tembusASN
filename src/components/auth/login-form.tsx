@@ -243,7 +243,7 @@ export function LoginForm({
         <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
           {mode === "login"
             ? "Lanjutkan latihan CAT SKD dan pantau riwayat nilaimu."
-            : "Biar progres, Bank Salah, dan 30 paket gratis langsung tersimpan rapi."}
+            : "Biar progres, Bank Salah, dan 3 paket gratis langsung tersimpan rapi."}
         </p>
       </div>
 
@@ -412,7 +412,7 @@ export function LoginForm({
         <ShieldCheck className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#60A5FA]" />
         <span>
           {supabaseReady
-            ? "Akun gratis langsung bisa kerjakan 30 paket tryout."
+            ? "Akun gratis langsung bisa kerjakan 3 paket tryout."
             : "Mode dev lokal aktif — tombol masuk menggunakan sesi simulasi."}
         </span>
       </div>

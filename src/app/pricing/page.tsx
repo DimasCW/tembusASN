@@ -5,16 +5,16 @@ import { getAuthenticatedSession } from "@/lib/auth/session";
 
 const faqs = [
   {
-    q: "Apa bedanya paket Rp 15.000/tahun dan Rp 35.000 selamanya?",
-    a: "Fiturnya 100% sama: terbuka semua 63 paket (30 paket reguler + 33 paket VIP sesuai KepmenPANRB 674/2026), pembahasan lengkap dengan diagram, Mode Drilling 18 topik, Bank Salah otomatis, Gym TIU tanpa batas, dan Peta Kisi-Kisi. Bedanya cuma di durasi: Rp 15.000 aktif 365 hari, sedangkan Rp 35.000 aktif terus tanpa perpanjangan.",
+    q: "Apa bedanya paket Rp 35.000/tahun dan Rp 49.000 selamanya?",
+    a: "Fiturnya 100% sama: terbuka semua 63 paket (3 paket gratis + 60 paket Premium sesuai KepmenPANRB 674/2026), pembahasan lengkap dengan diagram, Mode Drilling 18 topik, Bank Salah otomatis, Gym TIU tanpa batas, dan Peta Kisi-Kisi. Bedanya cuma di durasi: Rp 35.000 aktif 365 hari, sedangkan Rp 49.000 aktif terus tanpa perpanjangan.",
   },
   {
     q: "Kalau belum mau bayar, akun gratis dapat apa saja?",
-    a: "Akun gratis tetap bisa kerjakan 30 paket tryout reguler (3.300 soal edisi 2026 & 2027), main Arena By-1, coba Mode Survival, Prediktor SKB, 48 Flashcard Audio, Catatan H-3, dan Roadmap 30 Hari — plus kunci dan pembahasan lengkap gratis di Paket #01 (2026 & 2027).",
+    a: "Akun gratis tetap bisa kerjakan 3 paket tryout pembuka (330 soal edisi 2026 & 2027), main Arena By-1, coba Mode Survival, Prediktor SKB, 48 Flashcard Audio, Catatan H-3, dan Roadmap 30 Hari — plus kunci dan pembahasan lengkap gratis di Paket #01 (2026 & 2027).",
   },
   {
     q: "Kalau beli paket 1 Tahun dulu, nanti bisa lanjut ke Selamanya?",
-    a: "Bisa. Kapan pun kamu ambil paket Rp 35.000 Selamanya, status akunmu langsung jadi permanen tanpa masa kedaluwarsa.",
+    a: "Bisa. Kapan pun kamu ambil paket Rp 49.000 Selamanya, status akunmu langsung jadi permanen tanpa masa kedaluwarsa.",
   },
   {
     q: "Cara bayarnya lewat apa dan berapa lama aktifnya?",

@@ -53,7 +53,7 @@ const comparisonRows: ComparisonRow[] = [
     aspect: "Mulai gratis & biaya",
     aspectSub: "Tanpa tekanan beli di awal",
     tembusAsn:
-      "30 paket reguler (3.300 soal) langsung gratis dikerjakan + pembahasan penuh di Paket #01. Upgrade mulai Rp 15rb/tahun",
+      "3 paket pembuka (330 soal) langsung gratis dikerjakan + pembahasan penuh di Paket #01. Upgrade mulai Rp 35rb/tahun",
     alFaiz: "Umumnya sistem bundel kelas per musim seleksi",
     viracun: "Umumnya paket bimbel per batch/periode",
     others: "Paket berjenjang (Gratis terbatas / Premium / Platinum)",

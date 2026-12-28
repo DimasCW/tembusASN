@@ -310,8 +310,8 @@ function buildStoryCanvas(
   ctx.font = "700 24px system-ui, -apple-system, sans-serif";
   ctx.fillText(
     resolvedRefCode
-      ? `Pakai Kode Diskon Rp 2rb–3rb: ${resolvedRefCode} • 30 Paket Gratis + 33 VIP`
-      : "Simulasi CAT SKD 674/2026 • 30 Paket Gratis + 33 Paket Eksklusif VIP",
+      ? `Pakai Kode Diskon Rp 5rb–10rb: ${resolvedRefCode} • 3 Paket Gratis + 60 Premium`
+      : "Simulasi CAT SKD 674/2026 • 3 Paket Gratis + 60 Paket Premium",
     W / 2,
     1778
   );
@@ -348,8 +348,8 @@ export function ShareScoreCard(props: ShareScoreCardProps) {
     `TWK: ${props.scoreTwk} | TIU: ${props.scoreTiu} | TKP: ${props.scoreTkp}`,
     props.rank ? `Peringkat: #${props.rank} dari ${props.totalParticipants} peserta` : "",
     ``,
-    `Yuk adu skor SKD 2027 (30 paket gratis + 33 paket VIP 674/2026) di ${shareUrlWithRef}${
-      myRefCode ? ` — pakai kode ${myRefCode} buat diskon Rp 2rb–3rb!` : ""
+    `Yuk adu skor SKD 2027 (3 paket gratis + 60 paket Premium 674/2026) di ${shareUrlWithRef}${
+      myRefCode ? ` — pakai kode ${myRefCode} buat diskon Rp 5rb–10rb!` : ""
     }`,
   ]
     .filter(Boolean)

@@ -82,7 +82,7 @@ export default function OpenGraphImage() {
             Belajar SKD CPNS nggak harus ribet, yang penting terukur tiap hari.
           </div>
           <div style={{ fontSize: 25, color: "#475569", lineHeight: 1.45 }}>
-            30 paket gratis + 33 paket VIP (6.930 soal TWK, TIU Figural, TKP), pembahasan enak
+            3 paket gratis + 60 paket Premium (6.930 soal TWK, TIU Figural, TKP), pembahasan enak
             dibaca dari nol, Arena By-1, dan Bank Salah otomatis.
           </div>
         </div>

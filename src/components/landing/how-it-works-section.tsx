@@ -15,7 +15,7 @@ const steps = [
   },
   {
     step: "02",
-    title: "Uji Nyali 30 Paket Gratis atau Drilling Kilat",
+    title: "Uji Nyali 3 Paket Gratis atau Drilling Kilat",
     description:
       "Kerjakan simulasi 100 menit standar BKN (lengkap Scratchpad coretan, coret opsi, Mode Gelap/Terang) atau latih cepat per topik lewat Mode Drilling & Tantangan HOTS Harian.",
     icon: ClipboardCheck,

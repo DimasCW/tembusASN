@@ -298,7 +298,7 @@ export default async function DuelArenaPage({ searchParams }: DuelPageProps) {
             <p className="relative mt-5 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-300">
               <Sparkles className="h-3.5 w-3.5" />
               Bonus kode referral <span className="font-mono">{sp.ref}</span> aktif otomatis (diskon
-              Rp 2.000–Rp 3.000 jika upgrade nanti!)
+              Rp 5.000–Rp 10.000 jika upgrade nanti!)
             </p>
           )}
         </section>

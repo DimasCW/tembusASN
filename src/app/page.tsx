@@ -18,7 +18,7 @@ const homepageFaqSchema = {
       name: "Apa saja yang bisa langsung dicoba gratis di TembusASN?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Kamu bisa langsung kerjakan 30 paket tryout reguler (3.300 soal TWK, TIU Figural, dan TKP edisi 2026–2027) secara gratis, lengkap dengan Mode Drilling, Bank Salah, 48 Flashcard Audio, Roadmap 30 Hari, Arena By-1, serta pembahasan lengkap gratis di Paket #01. Kalau butuh latihan tambahan, ada 33 paket VIP sesuai KepmenPANRB 674/2026 (total 63 paket / 6.930 soal).",
+        text: "Kamu bisa langsung kerjakan 3 paket tryout pembuka (330 soal TWK, TIU Figural, dan TKP edisi 2026–2027) secara gratis, lengkap dengan Mode Drilling, Bank Salah, 48 Flashcard Audio, Roadmap 30 Hari, Arena By-1, serta pembahasan lengkap gratis di Paket #01. Kalau butuh latihan penuh, ada 60 paket Premium sesuai KepmenPANRB 674/2026 (total 63 paket / 6.930 soal).",
       },
     },
     {
@@ -34,7 +34,7 @@ const homepageFaqSchema = {
       name: "Bagaimana cara kerja program referral TembusASN?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Semua akun, termasuk akun gratis, otomatis punya link referral sendiri. Teman yang upgrade dapat potongan Rp 2.000–Rp 3.000, sedangkan kamu mendapat komisi Rp 4.000–Rp 10.000 yang bisa dicairkan (minimal Rp 25.000) atau ditukar jadi akses penuh gratis.",
+        text: "Semua akun, termasuk akun gratis, otomatis punya link referral sendiri. Teman yang upgrade dapat potongan Rp 5.000–Rp 10.000, sedangkan kamu mendapat komisi Rp 10.000–Rp 15.000 yang bisa dicairkan (minimal Rp 25.000) atau ditukar jadi akses penuh gratis.",
       },
     },
   ],

@@ -144,17 +144,17 @@ export function ReferralWorkspace({
     {
       id: "wa",
       title: "Grup WA / Telegram Pejuang CPNS",
-      text: `Guys, nemu web tryout SKD CPNS keren banget (30 paket / 3.300 soal gratis dikerjakan + 33 paket Eksklusif VIP Ultra HOTS 674/2026, pembahasan 5 lapis gratis di HOTS #01, ada 378 Figural gambar A–E, Mode Drilling & Bank Salah!).\n\nKalau mau buka semua 63 paket (6.930 soal), pakai linkku biar otomatis dapat diskon Rp 2rb–Rp 3rb:\n${data.referralUrl}\n(Kode: ${data.code})`,
+      text: `Guys, nemu web tryout SKD CPNS keren banget (3 paket / 330 soal gratis dikerjakan + 60 paket Premium Ultra HOTS 674/2026, pembahasan 5 lapis gratis di HOTS #01, ada 378 Figural gambar A–E, Mode Drilling & Bank Salah!).\n\nKalau mau buka semua 63 paket (6.930 soal), pakai linkku biar otomatis dapat diskon Rp 5rb–Rp 10rb:\n${data.referralUrl}\n(Kode: ${data.code})`,
     },
     {
       id: "ig",
       title: "IG Story / Status WhatsApp",
-      text: `Latihan CAT SKD CPNS 30 paket gratis + 33 paket Eksklusif VIP (total 6.930 soal 674/2026) + ada Cara Jawab Cepat & Kertas Buram Digital 🔥\nPakai kode ${data.code} buat diskon upgrade 👉 ${data.referralUrl}`,
+      text: `Latihan CAT SKD CPNS 3 paket gratis + 60 paket Premium (total 6.930 soal 674/2026) + ada Cara Jawab Cepat & Kertas Buram Digital 🔥\nPakai kode ${data.code} buat diskon Rp 5rb–10rb 👉 ${data.referralUrl}`,
     },
     {
       id: "tiktok",
       title: "Komentar / Bio TikTok",
-      text: `Aku latihan SKD CPNS di TembusASN (gratis 30 paket soal + 33 paket Eksklusif VIP Ultra HOTS, total 6.930 soal & murah banget). Pakai kode ${data.code} di ${data.referralUrl} biar dapat potongan Rp 2.000–Rp 3.000 ya!`,
+      text: `Aku latihan SKD CPNS di TembusASN (gratis 3 paket pembuka + 60 paket Premium Ultra HOTS, total 6.930 soal). Pakai kode ${data.code} di ${data.referralUrl} biar dapat potongan Rp 5.000–Rp 10.000 ya!`,
     },
   ];
 
@@ -178,8 +178,8 @@ export function ReferralWorkspace({
         </h1>
         <p className="mt-1 text-sm text-[#9A9AA6]">
           Bagikan link unikmu ke teman pejuang CPNS. Temanmu dapat{" "}
-          <strong className="text-emerald-300">diskon langsung Rp 2.000–Rp 3.000</strong>, dan kamu
-          dapat <strong className="text-[#7DE2FF]">komisi Rp 4.000–Rp 10.000</strong> per teman
+          <strong className="text-emerald-300">diskon langsung Rp 5.000–Rp 10.000</strong>, dan kamu
+          dapat <strong className="text-[#7DE2FF]">komisi Rp 10.000–Rp 15.000</strong> per teman
           yang upgrade!
         </p>
       </div>

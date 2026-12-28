@@ -24,7 +24,7 @@ const instrumentSerif = Instrument_Serif({
 const seoTitle =
   "TembusASN — Latihan Try Out CPNS & Simulasi CAT SKD BKN 2026–2027";
 const seoDescription =
-  "Teman latihan Try Out CPNS online berstandar CAT SKD BKN 2026–2027 sesuai KepmenPANRB 674/2026. Mulai gratis di 30 paket soal (3.300 soal) + 33 paket VIP lanjutan, pembahasan enak dibaca, Arena By-1, Drilling, dan Bank Salah.";
+  "Teman latihan Try Out CPNS online berstandar CAT SKD BKN 2026–2027 sesuai KepmenPANRB 674/2026. Mulai gratis di 3 paket soal (330 soal) + 60 paket Premium lanjutan, pembahasan enak dibaca, Arena By-1, Drilling, dan Bank Salah.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),

@@ -121,7 +121,7 @@ export function CheckoutWorkspace({
     ? `${siteConfig.url.replace(/\/+$/, "")}/?ref=${encodeURIComponent(referralCode)}`
     : null;
   const refShareText = referralCode && refUrl
-    ? `Aku baru aktifkan Akses Penuh di TembusASN (63 paket / 6.930 soal SKD CPNS termasuk 33 Paket Eksklusif VIP kisi-kisi baru KepmenPANRB 674/2026 + pembahasan 5 lapis!).\n\nKalau mau ikut latihan gratis dulu atau upgrade lebih hemat Rp 2rb–3rb, pakai link & kodeku ya:\n${refUrl}\nKode Diskon: ${referralCode}`
+    ? `Aku baru aktifkan Akses Penuh di TembusASN (63 paket / 6.930 soal SKD CPNS termasuk 60 Paket Premium kisi-kisi baru KepmenPANRB 674/2026 + pembahasan 5 lapis!).\n\nKalau mau ikut latihan gratis dulu atau upgrade lebih hemat Rp 5rb–10rb, pakai link & kodeku ya:\n${refUrl}\nKode Diskon: ${referralCode}`
     : "";
   const refWaHref = refShareText
     ? `https://wa.me/?text=${encodeURIComponent(refShareText)}`
@@ -203,8 +203,8 @@ export function CheckoutWorkspace({
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-[#A4A8B8]">
               Teman yang daftar lewat linkmu otomatis dapat{" "}
-              <strong className="text-emerald-300">diskon Rp 2.000–Rp 3.000</strong>, sementara
-              kamu menerima <strong className="text-white">komisi Rp 4.000–Rp 10.000/teman</strong>{" "}
+              <strong className="text-emerald-300">diskon Rp 5.000–Rp 10.000</strong>, sementara
+              kamu menerima <strong className="text-white">komisi Rp 10.000–Rp 15.000/teman</strong>{" "}
               yang bisa dicairkan tunai ke DANA/GoPay/ShopeePay/BRI/BNI (min. Rp 25.000).
             </p>
 

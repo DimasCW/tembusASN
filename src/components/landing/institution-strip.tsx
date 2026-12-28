@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 const realStats = [
-  { value: "6.930", label: "Soal SKD lintas edisi (30 paket gratis + 33 paket VIP)" },
+  { value: "6.930", label: "Soal SKD lintas edisi (3 paket gratis + 60 paket Premium)" },
   { value: "378", label: "Soal figural bergambar A–E yang bisa di-zoom di HP" },
   { value: "930+", label: "Diagram ilustrasi bantu paham di pembahasan" },
   { value: "24", label: "Data kuota instansi pusat CPNS 2026–2027" },

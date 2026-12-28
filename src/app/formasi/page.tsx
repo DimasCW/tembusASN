@@ -122,7 +122,7 @@ export default function FormasiPage() {
                 className="btn-glow inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#00D2FF] to-[#3B82F6] px-5 py-2.5 text-xs font-bold text-[#06090F] sm:text-sm"
               >
                 <Target className="h-4 w-4" />
-                Mulai Simulasi CAT 30 Paket Gratis
+                Mulai Simulasi CAT 3 Paket Gratis
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a

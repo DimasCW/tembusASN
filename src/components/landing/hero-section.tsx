@@ -253,7 +253,7 @@ export function HeroSection() {
             Banyak pejuang CPNS sebenarnya sudah belajar lama, tapi tetap keteteran pas lihat waktu
             100 menit jalan di layar CAT. Di sini kamu bisa langsung latihan di{" "}
             <span className="font-semibold text-slate-900 dark:text-white">
-              30 paket soal gratis (3.300 soal)
+              3 paket soal gratis (330 soal)
             </span>{" "}
             dengan tampilan bersih seperti ujian asli, plus pembahasan yang enak dibaca dari nol.
           </p>
@@ -276,7 +276,7 @@ export function HeroSection() {
           </div>
 
           <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
-            Daftar cukup pakai Google atau Email. Langsung dapat 30 paket tryout reguler, Arena
+            Daftar cukup pakai Google atau Email. Langsung dapat 3 paket tryout pembuka, Arena
             By-1, Bank Salah, dan pembahasan penuh gratis di Paket #01.
           </p>
         </div>

@@ -6,7 +6,7 @@ import { ChevronDown } from "lucide-react";
 const faqs = [
   {
     q: "Beneran bisa mulai gratis? Apa saja yang langsung kebuka?",
-    a: "Bisa banget. Setelah daftar, kamu langsung bisa kerjakan 30 paket tryout reguler (3.300 soal edisi 2026 & 2027), main Arena By-1, coba Mode Survival, Mode Drilling, Bank Salah, 48 Flashcard Audio, dan Roadmap 30 Hari. Plus kunci dan pembahasan lengkap gratis di Paket #01 (2026 & 2027). Kalau suatu saat butuh pembahasan semua paket dan 33 paket VIP terbaru (KepmenPANRB 674/2026), baru kamu pertimbangkan upgrade.",
+    a: "Bisa banget. Setelah daftar, kamu langsung bisa kerjakan 3 paket tryout pembuka (330 soal edisi 2026 & 2027), main Arena By-1, coba Mode Survival, Mode Drilling, Bank Salah, 48 Flashcard Audio, dan Roadmap 30 Hari. Plus kunci dan pembahasan lengkap gratis di Paket #01 (2026 & 2027). Kalau butuh akses ke 60 paket lainnya dan pembahasan lengkap semua paket, baru kamu pertimbangkan upgrade.",
   },
   {
     q: "Kenapa yang gratis tetap perlu bikin akun dulu?",
@@ -21,12 +21,12 @@ const faqs = [
     a: "Nyaman. Semua 378 soal figural dan matriks 3×3 pakai gambar vektor tajam jadi nggak buram di layar kecil, ada tombol perbesar gambar, kertas coretan digital, dan pilihan tema terang atau gelap.",
   },
   {
-    q: "Bedanya paket Rp 15.000/tahun sama Rp 35.000 selamanya apa?",
-    a: "Isinya 100% sama persis (terbuka semua 63 paket / 6.930 soal dan seluruh pembahasan). Bedanya cuma di masa aktif: Rp 15.000 untuk 1 tahun, sedangkan Rp 35.000 bayar sekali saja dan aktif terus sampai seleksi CPNS periode berikutnya.",
+    q: "Bedanya paket Rp 35.000/tahun sama Rp 49.000 selamanya apa?",
+    a: "Isinya 100% sama persis (terbuka semua 63 paket / 6.930 soal dan seluruh pembahasan). Bedanya cuma di masa aktif: Rp 35.000 untuk 1 tahun, sedangkan Rp 49.000 bayar sekali saja dan aktif terus sampai seleksi CPNS periode berikutnya.",
   },
   {
     q: "Program referralnya harus jadi akun berbayar dulu nggak?",
-    a: "Nggak perlu. Akun gratis pun langsung dapat kode dan link referral sendiri di dashboard. Teman yang daftar pakai linkmu dapat potongan Rp 2.000–Rp 3.000, kamu dapat komisi Rp 4.000–Rp 10.000 yang bisa dicairkan (min. Rp 25.000) atau ditukar jadi akses penuh gratis.",
+    a: "Nggak perlu. Akun gratis pun langsung dapat kode dan link referral sendiri di dashboard. Teman yang daftar pakai linkmu dapat potongan Rp 5.000–Rp 10.000, kamu dapat komisi Rp 10.000–Rp 15.000 yang bisa dicairkan (min. Rp 25.000) atau ditukar jadi akses penuh gratis.",
   },
 ];
 

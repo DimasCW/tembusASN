@@ -172,8 +172,8 @@ export function RoadmapWorkspace({
       {!isPremium && (
         <div className="flex flex-col justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/[0.09] via-[#121215] to-[#121215] p-4 sm:flex-row sm:items-center">
           <div className="text-xs leading-relaxed text-[#D0E2DC]">
-            <strong className="text-emerald-300">Seluruh Roadmap 30 Hari &amp; 30 Paket Reguler Terbuka Gratis:</strong>{" "}
-            Kamu bisa menjalankan checklist Hari 1–30, mengerjakan 30 paket soal gratis, Drilling,
+            <strong className="text-emerald-300">Seluruh Roadmap 30 Hari &amp; 3 Paket Pembuka Terbuka Gratis:</strong>{" "}
+            Kamu bisa menjalankan checklist Hari 1–30, mengerjakan 3 paket soal gratis, Drilling,
             48 Flashcard, dan Bank Salah (pembahasan gratis di Paket HOTS #01). Aktifkan Premium
             mulai {formatRupiah(siteConfig.plans.yearly.price)}/tahun untuk membuka seluruh 63 paket
             (6.930 soal, termasuk 33 Paket Eksklusif VIP Ultra HOTS)!
