@@ -17,10 +17,10 @@ import {
 } from "lucide-react";
 import { formatRupiah, siteConfig } from "@/lib/config";
 import { inspectQrisPayload } from "@/lib/payment/qris-dynamic";
-import type { StoredTransaction } from "@/lib/payment/transaction-store";
+import type { AdminTransactionItem } from "@/lib/admin/admin-metrics";
 
 interface TransactionsManagerProps {
-  initialTransactions: StoredTransaction[];
+  initialTransactions: AdminTransactionItem[];
   qrisConfig: {
     configured: boolean;
     merchantName: string | null;
@@ -62,7 +62,7 @@ export function TransactionsManager({
   const [testOutput, setTestOutput] = useState<string | null>(null);
 
   const paidRevenue = transactions
-    .filter((t) => t.status === "paid")
+    .filter((t) => t.status === "paid" && !t.excludedFromCashflow)
     .reduce((sum, t) => sum + t.amount, 0);
 
   async function handleCopy(key: string, value: string) {
@@ -253,10 +253,13 @@ export function TransactionsManager({
 
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-right">
           <div className="text-[10px] uppercase tracking-wider text-emerald-200/80">
-            Total Lunas
+            Total Lunas (Bersih)
           </div>
           <div className="font-mono text-lg font-extrabold text-emerald-300">
             {formatRupiah(paidRevenue)}
+          </div>
+          <div className="text-[10px] text-[#8C8C9A]">
+            Kecuali Admin, Dian &amp; Jasmine
           </div>
         </div>
       </div>
@@ -526,7 +529,14 @@ export function TransactionsManager({
                           })}
                         </div>
                       </td>
-                      <td className="px-4 py-4 text-[#D4D4E0]">{tx.userEmail || tx.userId}</td>
+                      <td className="px-4 py-4 text-[#D4D4E0]">
+                        <div>{tx.userEmail || tx.userId}</div>
+                        {tx.excludedFromCashflow && (
+                          <span className="mt-1 inline-flex rounded-md border border-white/[0.1] bg-white/[0.05] px-1.5 py-0.5 text-[10px] font-medium text-[#9A9AA6]">
+                            Non-Cashflow ({tx.userRole === "admin" ? "Admin" : "Internal"})
+                          </span>
+                        )}
+                      </td>
                       <td className="px-4 py-4 text-white">
                         {tx.planPurchased === "lifetime" ? "Selamanya" : "1 Tahun"}
                       </td>

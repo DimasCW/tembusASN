@@ -9,6 +9,12 @@ import {
   isSupabaseServerConfigured,
 } from "@/lib/supabase/server";
 
+export interface AdminTransactionItem extends StoredTransaction {
+  userRole: "user" | "admin";
+  userFullName: string | null;
+  excludedFromCashflow: boolean;
+}
+
 export interface AdminOverviewStats {
   totalPackages: number;
   publishedPackages: number;
@@ -24,6 +30,42 @@ export interface AdminOverviewStats {
   todayLoginEvents: number;
 }
 
+/**
+ * Akun internal/teman dekat yang dikecualikan dari perhitungan omzet/cashflow.
+ * Selain daftar ini, seluruh akun dengan role = 'admin' juga otomatis dikecualikan.
+ */
+const DEFAULT_CASHFLOW_EXCLUDED_EMAILS = new Set([
+  "dianameliam0204@gmail.com",
+  "jasminesdwiyanti@gmail.com",
+]);
+
+const CASHFLOW_EXCLUDED_NAME_RE = /\b(dian\s+(melati|ameliam?)|jasmine(\s+suci)?)\b/i;
+
+function getExcludedCashflowEmails(): Set<string> {
+  const set = new Set(DEFAULT_CASHFLOW_EXCLUDED_EMAILS);
+  const fromEnv = (process.env.CASHFLOW_EXCLUDED_EMAILS ?? "").trim();
+  if (fromEnv) {
+    for (const part of fromEnv.split(",")) {
+      const clean = part.trim().toLowerCase();
+      if (clean) set.add(clean);
+    }
+  }
+  return set;
+}
+
+export function isExcludedFromCashflow(input: {
+  userRole?: string | null;
+  userEmail?: string | null;
+  userFullName?: string | null;
+}): boolean {
+  if (input.userRole === "admin") return true;
+  const email = (input.userEmail ?? "").trim().toLowerCase();
+  if (email && getExcludedCashflowEmails().has(email)) return true;
+  const fullName = (input.userFullName ?? "").trim();
+  if (fullName && CASHFLOW_EXCLUDED_NAME_RE.test(fullName)) return true;
+  return false;
+}
+
 function hasServiceRole(): boolean {
   return Boolean(
     isSupabaseServerConfigured() &&
@@ -32,24 +74,37 @@ function hasServiceRole(): boolean {
   );
 }
 
-export async function listAllAdminTransactions(): Promise<StoredTransaction[]> {
+export async function listAllAdminTransactions(): Promise<AdminTransactionItem[]> {
   if (hasServiceRole()) {
     const supabase = createServiceRoleClient();
     const { data } = await supabase
       .from("transactions")
-      .select("*, profiles(email)")
+      .select("*, profiles(email, full_name, role)")
       .order("created_at", { ascending: false })
-      .limit(100);
+      .limit(200);
 
     if (data) {
       return data.map((row) => {
         const profileRel = Array.isArray(row.profiles)
           ? row.profiles[0]
           : row.profiles;
+        const userEmail = profileRel?.email ?? row.user_id;
+        const userFullName =
+          typeof profileRel?.full_name === "string" ? profileRel.full_name : null;
+        const userRole: "user" | "admin" =
+          profileRel?.role === "admin" ? "admin" : "user";
+
         return {
           id: row.id,
           userId: row.user_id,
-          userEmail: profileRel?.email ?? row.user_id,
+          userEmail,
+          userFullName,
+          userRole,
+          excludedFromCashflow: isExcludedFromCashflow({
+            userRole,
+            userEmail,
+            userFullName,
+          }),
           merchantOrderId: row.merchant_order_id,
           provider: row.provider,
           providerRef: row.provider_ref,
@@ -59,7 +114,7 @@ export async function listAllAdminTransactions(): Promise<StoredTransaction[]> {
           paymentUrl: row.payment_url ?? `/checkout/${row.merchant_order_id}`,
           qrString: row.qr_string,
           expiresAt: new Date(
-            new Date(row.created_at).getTime() + 60 * 60 * 1000
+            new Date(row.created_at).getTime() + 24 * 60 * 60 * 1000
           ).toISOString(),
           paidAt: row.paid_at,
           createdAt: row.created_at,
@@ -74,7 +129,13 @@ export async function listAllAdminTransactions(): Promise<StoredTransaction[]> {
       "utf8"
     );
     const parsed = JSON.parse(raw) as StoredTransaction[];
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((tx) => ({
+      ...tx,
+      userRole: "user" as const,
+      userFullName: null,
+      excludedFromCashflow: isExcludedFromCashflow({ userEmail: tx.userEmail }),
+    }));
   } catch {
     return [];
   }
@@ -110,8 +171,10 @@ export async function getAdminOverviewStats(): Promise<AdminOverviewStats> {
     }
   }
 
-  const paidTxs = transactions.filter((t) => t.status === "paid");
-  const pendingTxs = transactions.filter((t) => t.status === "pending");
+  // Kecualikan akun admin & akun internal/dikecualikan dari perhitungan omzet/cashflow
+  const cashflowTxs = transactions.filter((t) => !t.excludedFromCashflow);
+  const paidTxs = cashflowTxs.filter((t) => t.status === "paid");
+  const pendingTxs = cashflowTxs.filter((t) => t.status === "pending");
 
   return {
     totalPackages: packages.length,
