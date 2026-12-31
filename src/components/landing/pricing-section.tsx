@@ -69,22 +69,22 @@ const pricingCards = [
     id: "lifetime" as const,
     name: siteConfig.plans.lifetime.name,
     price: siteConfig.plans.lifetime.price,
-    originalPrice: 99_000 as number | null,
+    originalPrice: 149_000 as number | null,
     dailyNote: "Bayar sekali saja, nggak perlu perpanjang lagi" as string | null,
     decoyNote:
-      "Cuma tambah Rp 14.000 dari paket 1 tahun, aktif terus sampai periode CPNS 2027, 2028, dan tambahan soal baru." as string | null,
-    saveBadge: "Hemat 51% · Paling banyak dipilih" as string | null,
+      "Lebih hemat dari 2× perpanjangan — aktif selamanya untuk seluruh paket SKD CPNS lintas periode 2027, 2028 & update kisi-kisi SKD." as string | null,
+    saveBadge: "Hemat 54% · Paling banyak dipilih" as string | null,
     period: siteConfig.plans.lifetime.periodLabel,
     badge: siteConfig.plans.lifetime.badge,
     description: siteConfig.plans.lifetime.description,
     ctaLabel: "Ambil Akses Selamanya",
     highlighted: true,
     features: [
-      { label: "Isinya 100% sama dengan paket 1 Tahun (semua 63 paket / 6.930 soal)", included: true },
+      { label: "Isinya 100% sama dengan paket 1 Tahun (semua 63 paket / 6.930 soal SKD)", included: true },
       { label: "Termasuk 60 paket Premium & 33 paket VIP terbaru + pembahasan lengkap semua paket", included: true },
       { label: "Drilling 18 topik, Bank Salah otomatis, Gym TIU & Peta Kisi-Kisi", included: true },
-      { label: "Otomatis dapat tambahan paket tryout & pembaruan fitur ke depan", included: true },
-      { label: "Aktif selamanya — cukup sekali bayar (Transfer BRI / BNI)", included: true },
+      { label: "Otomatis dapat tambahan paket tryout SKD CPNS & update kisi-kisi SKD ke depan", included: true },
+      { label: "Aktif selamanya khusus SKD CPNS — cukup sekali bayar (Transfer BRI / BNI)", included: true },
     ],
   },
 ];
@@ -244,7 +244,7 @@ export function PricingSection({
           <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
             3 paket tryout pembuka (330 soal) bebas dikerjakan gratis dan pembahasan Paket #01 sudah
             terbuka. Paket <strong className="text-slate-950 dark:text-white">Rp 35.000/tahun</strong>{" "}
-            dan <strong className="text-slate-950 dark:text-white">Rp 49.000 selamanya</strong>{" "}
+            dan <strong className="text-slate-950 dark:text-white">Rp 69.000 selamanya</strong>{" "}
             isinya 100% sama — cuma beda di masa aktifnya.
           </p>
         </div>
@@ -287,7 +287,7 @@ export function PricingSection({
                 type="text"
                 value={refInput}
                 onChange={(e) => setRefInput(e.target.value.toUpperCase())}
-                placeholder="Misal: DIMAS7F2A (potongan Rp 5rb–10rb)"
+                placeholder="Misal: DIMAS7F2A (kode referral teman/kreator)"
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs uppercase text-slate-950 placeholder:font-sans placeholder:normal-case placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none dark:border-white/[0.12] dark:bg-[#0E131B] dark:text-white dark:focus:border-[#60A5FA]"
               />
               {appliedRef ? (
@@ -318,9 +318,18 @@ export function PricingSection({
           {appliedRef && (
             <p className="mt-2.5 flex items-center gap-1.5 text-xs font-semibold text-[#15803D] dark:text-emerald-300">
               <Check className="h-3.5 w-3.5" />
-              Kode <span className="font-mono">{appliedRef.code}</span> aktif — potongan{" "}
-              {formatRupiah(appliedRef.yearlyDiscount)} (1 Tahun) atau{" "}
-              {formatRupiah(appliedRef.lifetimeDiscount)} (Selamanya) langsung diterapkan.
+              {appliedRef.yearlyDiscount > 0 || appliedRef.lifetimeDiscount > 0 ? (
+                <>
+                  Kode <span className="font-mono">{appliedRef.code}</span> aktif — potongan{" "}
+                  {formatRupiah(appliedRef.yearlyDiscount)} (1 Tahun) atau{" "}
+                  {formatRupiah(appliedRef.lifetimeDiscount)} (Selamanya) langsung diterapkan.
+                </>
+              ) : (
+                <>
+                  Kode <span className="font-mono">{appliedRef.code}</span> aktif — upgrade kamu
+                  akan otomatis mencatat komisi untuk {appliedRef.referrerName}.
+                </>
+              )}
             </p>
           )}
           {refFeedback && (
@@ -492,7 +501,7 @@ export function PricingSection({
           <span>·</span>
           <span>Tidak ada tagihan otomatis bulanan</span>
           <span>·</span>
-          <span>Bisa balik modal lewat program referral (Rp 10rb–15rb/teman)</span>
+          <span>Bisa balik modal lewat program referral (Rp 15rb–25rb/teman)</span>
         </div>
       </div>
     </section>

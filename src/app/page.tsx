@@ -34,7 +34,7 @@ const homepageFaqSchema = {
       name: "Bagaimana cara kerja program referral TembusASN?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Semua akun, termasuk akun gratis, otomatis punya link referral sendiri. Teman yang upgrade dapat potongan Rp 5.000–Rp 10.000, sedangkan kamu mendapat komisi Rp 10.000–Rp 15.000 yang bisa dicairkan (minimal Rp 25.000) atau ditukar jadi akses penuh gratis.",
+        text: "Semua akun, termasuk akun gratis, otomatis punya link referral sendiri. Setiap teman yang upgrade lewat linkmu, kamu langsung mendapat komisi Rp 15.000 (1 Tahun) atau Rp 25.000 (Selamanya) yang bisa dicairkan (minimal Rp 50.000) atau ditukar jadi akses penuh gratis.",
       },
     },
   ],

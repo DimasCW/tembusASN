@@ -47,12 +47,12 @@ export const siteConfig = {
     lifetime: {
       id: "lifetime" as const,
       name: "Akses Selamanya",
-      price: 49_000,
+      price: 69_000,
       periodLabel: "sekali bayar",
       durationDays: null,
       badge: "Paling Awet",
       description:
-        "Isinya sama persis dengan paket 1 tahun, cuma bayar sekali saja dan aktif terus sampai periode CPNS berikutnya.",
+        "Aktif selamanya untuk seluruh paket SKD CPNS & update kisi-kisi SKD lintas periode — cukup bayar sekali tanpa biaya perpanjangan.",
     },
   },
 
@@ -90,18 +90,18 @@ export const siteConfig = {
     TKP: 195,
   },
 
-  /** Program Referral & Bagi Hasil (Opsi 1: Diskon Teman + Komisi Pengajak) */
+  /** Program Referral & Bagi Hasil (100% Insentif ke Komisi Pengajak) */
   referral: {
     cookieName: "tembusasn_ref",
     cookieMaxAgeDays: 30,
-    minWithdrawAmount: 25_000,
+    minWithdrawAmount: 50_000,
     yearly: {
-      discount: 5_000, // Teman bayar Rp 30.000 (hemat Rp 5.000)
-      commission: 10_000, // Pengajak dapat Rp 10.000
+      discount: 0, // Harga normal Rp 35.000
+      commission: 15_000, // Pengajak dapat Rp 15.000 (43%)
     },
     lifetime: {
-      discount: 10_000, // Teman bayar Rp 39.000 (hemat Rp 10.000)
-      commission: 15_000, // Pengajak dapat Rp 15.000
+      discount: 0, // Harga normal Rp 69.000
+      commission: 25_000, // Pengajak dapat Rp 25.000 (36%)
     },
   },
 

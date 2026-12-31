@@ -8,8 +8,6 @@ const payoutChannels = ["DANA", "GoPay", "ShopeePay", "SeaBank", "BRI", "BNI"];
 
 export function ReferralSection() {
   const { referral, plans } = siteConfig;
-  const yearlyFriendPrice = plans.yearly.price - referral.yearly.discount;
-  const lifetimeFriendPrice = plans.lifetime.price - referral.lifetime.discount;
 
   return (
     <section
@@ -22,16 +20,16 @@ export function ReferralSection() {
             05 / PROGRAM REFERRAL · TERBUKA UNTUK AKUN GRATIS
           </p>
           <h2 className="mt-3 text-3xl font-bold tracking-[-0.025em] text-[#0F172A] sm:text-4xl dark:text-white">
-            Ajak teman belajar bareng — dia lebih{" "}
+            Ajak teman belajar bareng — kamu langsung dapat{" "}
             <mark className="note-highlight font-serif text-[1.1em] font-normal italic">
-              hemat
+              komisi besar
             </mark>
-            , kamu dapat tambahan jajan.
+            .
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
             Nggak harus jadi member berbayar dulu buat ikut. Cukup bagikan link unikmu di grup
-            belajar atau Threads — saldo komisi bisa dicairkan tunai atau langsung ditukar jadi
-            akses penuh gratis.
+            belajar, TikTok, atau Threads — komisi hingga Rp 25.000/teman bisa dicairkan tunai
+            atau langsung ditukar jadi akses penuh gratis.
           </p>
         </div>
 
@@ -40,7 +38,7 @@ export function ReferralSection() {
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-950 dark:text-white">
-                  Rincian potongan &amp; komisi
+                  Rincian komisi per transaksi
                 </span>
                 <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-white/[0.06] dark:text-slate-400">
                   Link berlaku {referral.cookieMaxAgeDays} hari
@@ -54,15 +52,15 @@ export function ReferralSection() {
                       Paket 1 Tahun
                     </span>
                     <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
-                      normal {formatRupiah(plans.yearly.price)}
+                      365 hari
                     </span>
                   </div>
 
                   <div className="mt-4 space-y-2 text-xs">
                     <div className="flex items-center justify-between rounded-lg bg-white px-3 py-2.5 dark:bg-[#161C27]">
-                      <span className="text-slate-600 dark:text-slate-400">Teman bayar</span>
+                      <span className="text-slate-600 dark:text-slate-400">Harga paket</span>
                       <span className="font-mono font-bold text-slate-950 dark:text-white">
-                        {formatRupiah(yearlyFriendPrice)}
+                        {formatRupiah(plans.yearly.price)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2.5 dark:border-[#3B82F6]/30 dark:bg-[#1D4ED8]/20">
@@ -82,15 +80,15 @@ export function ReferralSection() {
                       Paket Selamanya
                     </span>
                     <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
-                      normal {formatRupiah(plans.lifetime.price)}
+                      sekali bayar
                     </span>
                   </div>
 
                   <div className="mt-4 space-y-2 text-xs">
                     <div className="flex items-center justify-between rounded-lg bg-white px-3 py-2.5 dark:bg-[#161C27]">
-                      <span className="text-slate-600 dark:text-slate-400">Teman bayar</span>
+                      <span className="text-slate-600 dark:text-slate-400">Harga paket</span>
                       <span className="font-mono font-bold text-slate-950 dark:text-white">
-                        {formatRupiah(lifetimeFriendPrice)}
+                        {formatRupiah(plans.lifetime.price)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between rounded-lg border border-[#93C5FD] bg-[#DBEAFE]/70 px-3 py-2.5 dark:border-[#3B82F6]/40 dark:bg-[#1D4ED8]/25">
@@ -160,8 +158,8 @@ export function ReferralSection() {
                   Tukar jadi Akses Penuh gratis
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                  Belum mau keluar uang sendiri? Ajak 4 teman saja ({formatRupiah(plans.yearly.price)})
-                  sudah bisa tukar saldo untuk aktifkan paket 1 Tahun gratis.
+                  Belum mau keluar uang sendiri? Ajak 3 teman saja sudah cukup untuk menukar saldo
+                  jadi Akses Penuh gratis (1 Tahun maupun Selamanya).
                 </p>
               </div>
             </div>

@@ -167,7 +167,7 @@ export default async function AdminOverviewPage() {
               Monitoring Transaksi &amp; Aktivasi Manual
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-[#9A9AA6]">
-              Pantau seluruh transaksi paket 1 Tahun (Rp 35rb) dan Selamanya (Rp 49rb), verifikasi
+              Pantau seluruh transaksi paket 1 Tahun (Rp 35rb) dan Selamanya (Rp 69rb), verifikasi
               bukti transfer BRI/BNI peserta, serta aktifkan akses dan komisi referral secara cepat.
             </p>
           </div>
@@ -189,7 +189,7 @@ export default async function AdminOverviewPage() {
               Referral &amp; Pencairan Komisi
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-[#9A9AA6]">
-              Proses pengajuan pencairan saldo referral peserta (minimal Rp 25rb) ke DANA/Bank dan
+              Proses pengajuan pencairan saldo referral peserta (minimal Rp 50rb) ke DANA/Bank dan
               pantau penukaran saldo menjadi paket Premium.
             </p>
           </div>

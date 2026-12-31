@@ -95,7 +95,7 @@ export function AdminReferralsManager({
         </p>
         <h1 className="mt-1 text-2xl font-bold text-white">Manajemen Referral &amp; Pencairan</h1>
         <p className="mt-1 text-sm text-[#9A9AA6]">
-          Proses pengajuan pencairan tunai referral (minimal Rp 25.000) dan pantau penukaran saldo
+          Proses pengajuan pencairan tunai referral (minimal Rp 50.000) dan pantau penukaran saldo
           menjadi paket Premium.
         </p>
       </div>

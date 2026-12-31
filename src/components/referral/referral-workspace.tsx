@@ -144,17 +144,17 @@ export function ReferralWorkspace({
     {
       id: "wa",
       title: "Grup WA / Telegram Pejuang CPNS",
-      text: `Guys, nemu web tryout SKD CPNS keren banget (3 paket / 330 soal gratis dikerjakan + 60 paket Premium Ultra HOTS 674/2026, pembahasan 5 lapis gratis di HOTS #01, ada 378 Figural gambar A–E, Mode Drilling & Bank Salah!).\n\nKalau mau buka semua 63 paket (6.930 soal), pakai linkku biar otomatis dapat diskon Rp 5rb–Rp 10rb:\n${data.referralUrl}\n(Kode: ${data.code})`,
+      text: `Guys, nemu web tryout SKD CPNS keren banget (3 paket / 330 soal gratis dikerjakan + 60 paket Premium Ultra HOTS 674/2026, pembahasan 5 lapis gratis di HOTS #01, ada 378 Figural gambar A–E, Mode Drilling & Bank Salah!).\n\nKalau mau coba gratis dulu atau buka semua 63 paket (6.930 soal), daftar lewat linkku ya:\n${data.referralUrl}\n(Kode Referral: ${data.code})`,
     },
     {
       id: "ig",
       title: "IG Story / Status WhatsApp",
-      text: `Latihan CAT SKD CPNS 3 paket gratis + 60 paket Premium (total 6.930 soal 674/2026) + ada Cara Jawab Cepat & Kertas Buram Digital 🔥\nPakai kode ${data.code} buat diskon Rp 5rb–10rb 👉 ${data.referralUrl}`,
+      text: `Latihan CAT SKD CPNS 3 paket gratis + 60 paket Premium (total 6.930 soal 674/2026) + ada Cara Jawab Cepat & Kertas Buram Digital 🔥\nCoba gratis di sini (kode ${data.code}) 👉 ${data.referralUrl}`,
     },
     {
       id: "tiktok",
       title: "Komentar / Bio TikTok",
-      text: `Aku latihan SKD CPNS di TembusASN (gratis 3 paket pembuka + 60 paket Premium Ultra HOTS, total 6.930 soal). Pakai kode ${data.code} di ${data.referralUrl} biar dapat potongan Rp 5.000–Rp 10.000 ya!`,
+      text: `Aku latihan SKD CPNS di TembusASN (gratis 3 paket pembuka + 60 paket Premium Ultra HOTS, total 6.930 soal). Daftar lewat ${data.referralUrl} (kode ${data.code}) ya!`,
     },
   ];
 
@@ -177,10 +177,9 @@ export function ReferralWorkspace({
           Undang Teman &amp; Dapatkan Komisi
         </h1>
         <p className="mt-1 text-sm text-[#9A9AA6]">
-          Bagikan link unikmu ke teman pejuang CPNS. Temanmu dapat{" "}
-          <strong className="text-emerald-300">diskon langsung Rp 5.000–Rp 10.000</strong>, dan kamu
-          dapat <strong className="text-[#7DE2FF]">komisi Rp 10.000–Rp 15.000</strong> per teman
-          yang upgrade!
+          Bagikan link unikmu ke teman pejuang CPNS. Kamu langsung dapat{" "}
+          <strong className="text-[#7DE2FF]">komisi Rp 15.000–Rp 25.000</strong> per teman yang
+          upgrade (hingga 43% dari harga paket)!
         </p>
       </div>
 
@@ -264,7 +263,7 @@ export function ReferralWorkspace({
           <div className="space-y-3 rounded-2xl border border-white/[0.09] bg-[#0B0D14]/90 p-4 lg:col-span-5">
             <div className="flex items-center gap-1.5 text-xs font-bold text-white">
               <Sparkles className="h-4 w-4 text-[#00D2FF]" />
-              Skema Bagi Hasil (Sama-Sama Untung!)
+              Skema Komisi Spesial (Hingga 43%!)
             </div>
             <div className="space-y-2.5 text-xs">
               <div className="rounded-xl border border-white/[0.07] bg-[#12141E] p-3">
@@ -275,11 +274,8 @@ export function ReferralWorkspace({
                   </span>
                 </div>
                 <p className="mt-1 text-[11px] text-[#9A9AA8]">
-                  Teman hemat {formatRupiah(siteConfig.referral.yearly.discount)} (bayar{" "}
-                  {formatRupiah(
-                    siteConfig.plans.yearly.price - siteConfig.referral.yearly.discount
-                  )}
-                  ) • Komisi masuk otomatis saat lunas.
+                  Harga paket {formatRupiah(siteConfig.plans.yearly.price)} • Komisi 43% langsung
+                  masuk saldo saat pembayaran lunas.
                 </p>
               </div>
               <div className="rounded-xl border border-[#00D2FF]/30 bg-[#0D1826] p-3">
@@ -290,11 +286,8 @@ export function ReferralWorkspace({
                   </span>
                 </div>
                 <p className="mt-1 text-[11px] text-[#B4C4D8]">
-                  Teman hemat {formatRupiah(siteConfig.referral.lifetime.discount)} (bayar{" "}
-                  {formatRupiah(
-                    siteConfig.plans.lifetime.price - siteConfig.referral.lifetime.discount
-                  )}
-                  ) • Ajak 4 teman sudah cuan Rp 40.000!
+                  Harga paket {formatRupiah(siteConfig.plans.lifetime.price)} • Ajak 2 teman saja
+                  sudah cuan Rp 50.000!
                 </p>
               </div>
             </div>
@@ -467,7 +460,7 @@ export function ReferralWorkspace({
               <h2 className="text-base font-bold text-white">Tukar Saldo Jadi Premium</h2>
             </div>
             <p className="mt-1 text-xs leading-relaxed text-[#9A9AA6]">
-              Nggak perlu tunggu Rp 25.000! Saldo komisi bisa langsung ditukar jadi paket Premium
+              Nggak perlu tunggu Rp 50.000! Saldo komisi bisa langsung ditukar jadi paket Premium
               secara instan tanpa transfer.
             </p>
 

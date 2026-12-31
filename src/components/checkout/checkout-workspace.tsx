@@ -121,7 +121,7 @@ export function CheckoutWorkspace({
     ? `${siteConfig.url.replace(/\/+$/, "")}/?ref=${encodeURIComponent(referralCode)}`
     : null;
   const refShareText = referralCode && refUrl
-    ? `Aku baru aktifkan Akses Penuh di TembusASN (63 paket / 6.930 soal SKD CPNS termasuk 60 Paket Premium kisi-kisi baru KepmenPANRB 674/2026 + pembahasan 5 lapis!).\n\nKalau mau ikut latihan gratis dulu atau upgrade lebih hemat Rp 5rb–10rb, pakai link & kodeku ya:\n${refUrl}\nKode Diskon: ${referralCode}`
+    ? `Aku baru aktifkan Akses Penuh di TembusASN (63 paket / 6.930 soal SKD CPNS termasuk 60 Paket Premium kisi-kisi baru KepmenPANRB 674/2026 + pembahasan 5 lapis!).\n\nKalau mau ikut latihan gratis dulu atau upgrade ke Akses Penuh, daftar lewat link & kodeku ya:\n${refUrl}\nKode Referral: ${referralCode}`
     : "";
   const refWaHref = refShareText
     ? `https://wa.me/?text=${encodeURIComponent(refShareText)}`
@@ -199,13 +199,12 @@ export function CheckoutWorkspace({
             </div>
 
             <h2 className="mt-3 text-lg font-bold text-white">
-              Ajak 4 Teman Belajarmu → Langsung Balik Modal!
+              Ajak 2–3 Teman Belajarmu → Langsung Balik Modal!
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-[#A4A8B8]">
-              Teman yang daftar lewat linkmu otomatis dapat{" "}
-              <strong className="text-emerald-300">diskon Rp 5.000–Rp 10.000</strong>, sementara
-              kamu menerima <strong className="text-white">komisi Rp 10.000–Rp 15.000/teman</strong>{" "}
-              yang bisa dicairkan tunai ke DANA/GoPay/ShopeePay/BRI/BNI (min. Rp 25.000).
+              Setiap teman yang upgrade lewat linkmu, kamu langsung menerima{" "}
+              <strong className="text-white">komisi Rp 15.000–Rp 25.000/teman</strong> yang bisa
+              dicairkan tunai ke DANA/GoPay/ShopeePay/BRI/BNI (min. Rp 50.000).
             </p>
 
             <div className="mt-4 flex flex-col gap-2.5 rounded-2xl border border-white/[0.1] bg-[#0B0C11] p-3.5 sm:flex-row sm:items-center sm:justify-between">

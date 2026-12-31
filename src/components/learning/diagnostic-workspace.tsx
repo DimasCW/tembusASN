@@ -693,7 +693,7 @@ export function DiagnosticWorkspace({
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <Sparkles className="h-3.5 w-3.5 text-[#00D2FF]" />
-                  Bebas pakai kode referral teman (diskon Rp 5rb–10rb)
+                  Bisa masukkan kode referral teman/kreator saat upgrade
                 </span>
               </div>
             </div>

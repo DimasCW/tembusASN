@@ -21,12 +21,12 @@ const faqs = [
     a: "Nyaman. Semua 378 soal figural dan matriks 3×3 pakai gambar vektor tajam jadi nggak buram di layar kecil, ada tombol perbesar gambar, kertas coretan digital, dan pilihan tema terang atau gelap.",
   },
   {
-    q: "Bedanya paket Rp 35.000/tahun sama Rp 49.000 selamanya apa?",
-    a: "Isinya 100% sama persis (terbuka semua 63 paket / 6.930 soal dan seluruh pembahasan). Bedanya cuma di masa aktif: Rp 35.000 untuk 1 tahun, sedangkan Rp 49.000 bayar sekali saja dan aktif terus sampai seleksi CPNS periode berikutnya.",
+    q: "Bedanya paket Rp 35.000/tahun sama Rp 69.000 selamanya apa?",
+    a: "Isinya 100% sama persis (terbuka semua 63 paket / 6.930 soal SKD dan seluruh pembahasan). Bedanya cuma di masa aktif: Rp 35.000 untuk 1 tahun, sedangkan Rp 69.000 bayar sekali saja dan aktif terus selamanya untuk seluruh paket & update SKD CPNS lintas periode.",
   },
   {
     q: "Program referralnya harus jadi akun berbayar dulu nggak?",
-    a: "Nggak perlu. Akun gratis pun langsung dapat kode dan link referral sendiri di dashboard. Teman yang daftar pakai linkmu dapat potongan Rp 5.000–Rp 10.000, kamu dapat komisi Rp 10.000–Rp 15.000 yang bisa dicairkan (min. Rp 25.000) atau ditukar jadi akses penuh gratis.",
+    a: "Nggak perlu. Akun gratis pun langsung dapat kode dan link referral sendiri di dashboard. Setiap teman yang upgrade lewat linkmu, kamu langsung dapat komisi Rp 15.000 (1 Tahun) atau Rp 25.000 (Selamanya) yang bisa dicairkan (min. Rp 50.000) atau ditukar jadi akses penuh gratis.",
   },
 ];
 

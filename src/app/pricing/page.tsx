@@ -5,8 +5,8 @@ import { getAuthenticatedSession } from "@/lib/auth/session";
 
 const faqs = [
   {
-    q: "Apa bedanya paket Rp 35.000/tahun dan Rp 49.000 selamanya?",
-    a: "Fiturnya 100% sama: terbuka semua 63 paket (3 paket gratis + 60 paket Premium sesuai KepmenPANRB 674/2026), pembahasan lengkap dengan diagram, Mode Drilling 18 topik, Bank Salah otomatis, Gym TIU tanpa batas, dan Peta Kisi-Kisi. Bedanya cuma di durasi: Rp 35.000 aktif 365 hari, sedangkan Rp 49.000 aktif terus tanpa perpanjangan.",
+    q: "Apa bedanya paket Rp 35.000/tahun dan Rp 69.000 selamanya?",
+    a: "Fiturnya 100% sama: terbuka semua 63 paket (3 paket gratis + 60 paket Premium sesuai KepmenPANRB 674/2026), pembahasan lengkap dengan diagram, Mode Drilling 18 topik, Bank Salah otomatis, Gym TIU tanpa batas, dan Peta Kisi-Kisi. Bedanya cuma di durasi: Rp 35.000 aktif 365 hari, sedangkan Rp 69.000 aktif terus selamanya khusus seluruh paket & update SKD CPNS tanpa perpanjangan.",
   },
   {
     q: "Kalau belum mau bayar, akun gratis dapat apa saja?",
@@ -14,7 +14,7 @@ const faqs = [
   },
   {
     q: "Kalau beli paket 1 Tahun dulu, nanti bisa lanjut ke Selamanya?",
-    a: "Bisa. Kapan pun kamu ambil paket Rp 49.000 Selamanya, status akunmu langsung jadi permanen tanpa masa kedaluwarsa.",
+    a: "Bisa. Kapan pun kamu ambil paket Rp 69.000 Selamanya, status akunmu langsung jadi permanen untuk seluruh paket SKD CPNS tanpa masa kedaluwarsa.",
   },
   {
     q: "Cara bayarnya lewat apa dan berapa lama aktifnya?",

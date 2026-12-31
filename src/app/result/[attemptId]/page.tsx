@@ -371,8 +371,8 @@ export default async function ResultPage({ params }: ResultPageProps) {
               <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-3.5 py-2 text-[11px] text-emerald-200/95">
                 🎁 Kode referralmu{" "}
                 <strong className="font-mono text-white">{myRefCode}</strong> otomatis tertempel di
-                Kartu Skor 9:16 &amp; tautan share — teman dapat diskon Rp 2rb–3rb, kamu dapat
-                komisi Rp 4rb–10rb per teman!
+                Kartu Skor 9:16 &amp; tautan share — kamu langsung dapat komisi Rp 15rb–25rb per
+                teman yang upgrade!
               </div>
             )}
 

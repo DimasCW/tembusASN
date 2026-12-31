@@ -55,7 +55,7 @@ export function TransactionsManager({
           </p>
           <h1 className="mt-1 text-2xl font-bold text-white">Transaksi Pembayaran Masuk</h1>
           <p className="mt-1 text-sm text-[#9A9AA6]">
-            Pantau pembayaran paket 1 Tahun (Rp 35.000) &amp; Selamanya (Rp 49.000) via transfer
+            Pantau pembayaran paket 1 Tahun (Rp 35.000) &amp; Selamanya (Rp 69.000) via transfer
             bank BRI/BNI beserta tombol aktivasi manual.
           </p>
         </div>

@@ -118,7 +118,7 @@ export function PostTryoutUpgradeCard({
             href="/pricing"
             className="text-xs font-semibold text-[#7DE2FF] hover:text-white"
           >
-            Lihat detail lengkap &amp; kode diskon →
+            Lihat detail lengkap paket →
           </Link>
         </div>
 
@@ -164,14 +164,14 @@ export function PostTryoutUpgradeCard({
 
             <div>
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-white">Premium Selamanya</h3>
+                <h3 className="text-sm font-bold text-white">Premium Selamanya (SKD)</h3>
                 <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-                  Hemat 65%
+                  Hemat 54%
                 </span>
               </div>
               <div className="mt-2.5 flex items-baseline gap-2">
                 <span className="text-xs font-semibold text-[#7A7A8C] line-through">
-                  Rp 99.000
+                  Rp 149.000
                 </span>
                 <span className="font-mono text-2xl font-extrabold text-white">
                   {formatRupiah(siteConfig.plans.lifetime.price)}
@@ -179,8 +179,8 @@ export function PostTryoutUpgradeCard({
                 <span className="text-[11px] text-[#8C8C9A]">sekali bayar</span>
               </div>
               <p className="mt-2 rounded-lg border border-[#00D2FF]/20 bg-[#00D2FF]/[0.06] px-2.5 py-1.5 text-[11px] text-[#BDEEFF]">
-                Cuma tambah Rp 20rb dari paket 1 tahun → aktif permanen lintas CPNS 2027, 2028 &amp;
-                semua update paket VIP baru!
+                Lebih hemat dari 2× perpanjangan → aktif permanen untuk seluruh paket SKD CPNS
+                lintas periode 2027, 2028 &amp; update kisi-kisi SKD!
               </p>
               <ul className="mt-3 space-y-1.5 text-xs text-[#D4D8E4]">
                 <li className="flex items-center gap-2">
@@ -220,7 +220,7 @@ export function PostTryoutUpgradeCard({
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-bold text-white">Premium 1 Tahun</h3>
                 <span className="rounded-md bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold text-[#B4B4C2]">
-                  Rp 41 / hari
+                  Rp 96 / hari
                 </span>
               </div>
               <div className="mt-2.5 flex items-baseline gap-2">
@@ -279,7 +279,7 @@ export function PostTryoutUpgradeCard({
             className="inline-flex items-center gap-1 text-[#7DE2FF] hover:underline"
           >
             <Gift className="h-3 w-3" />
-            Punya kode referral teman? Hemat ekstra Rp 5rb–10rb di halaman harga
+            Punya kode referral teman/kreator? Masukkan di halaman harga
           </Link>
         </div>
       </div>

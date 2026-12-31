@@ -43,13 +43,13 @@ export function getCurrentArenaSeason(now = new Date()): ArenaSeasonInfo {
       {
         rank: 1,
         medal: "🥇",
-        reward: "Akses Selamanya Gratis (Rp 49rb)",
+        reward: "Akses Selamanya Gratis (Rp 69rb)",
         badge: `Legenda S${seasonNumber}`,
       },
       {
         rank: 2,
         medal: "🥈",
-        reward: "Akses Selamanya Gratis (Rp 49rb)",
+        reward: "Akses Selamanya Gratis (Rp 69rb)",
         badge: `Runner-Up S${seasonNumber}`,
       },
       {

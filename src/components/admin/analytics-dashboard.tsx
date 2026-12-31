@@ -166,7 +166,7 @@ export function AnalyticsDashboard({ initialData }: AnalyticsDashboardProps) {
 
       const label =
         nextPlan === "lifetime"
-          ? "Premium Selamanya (Rp 49rb)"
+          ? "Premium Selamanya (Rp 69rb)"
           : nextPlan === "yearly"
             ? "Premium 1 Tahun (Rp 35rb)"
             : "Gratis (Rp 0)";
@@ -755,7 +755,7 @@ export function AnalyticsDashboard({ initialData }: AnalyticsDashboardProps) {
                                   1 Tahun (Rp 35rb)
                                 </option>
                                 <option value="lifetime" className="bg-[#121215] text-white">
-                                  Selamanya (Rp 49rb)
+                                  Selamanya (Rp 69rb)
                                 </option>
                               </select>
                               {isSaving && (
