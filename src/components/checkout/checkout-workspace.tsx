@@ -150,7 +150,7 @@ export function CheckoutWorkspace({
     : null;
   const refShareText =
     referralCode && refUrl
-      ? `Aku baru aktifkan Akses Penuh di TembusASN (63 paket / 6.930 soal SKD CPNS termasuk 33 paket VIP sesuai KepmenPANRB 674/2026 + pembahasan lengkap dari nol).\n\nKalau mau latihan gratis dulu atau upgrade lebih hemat, daftar lewat link & kodeku ya:\n${refUrl}\nKode Referral: ${referralCode}`
+      ? `Aku baru aktifkan Akses Penuh di TembusASN (63 paket / 6.930 soal SKD CPNS termasuk 60 paket Premium sesuai KepmenPANRB 674/2026 + pembahasan lengkap dari nol).\n\nKalau mau ikut latihan gratis dulu atau upgrade ke Akses Penuh, daftar lewat link & kodeku ya:\n${refUrl}\nKode Referral: ${referralCode}`
       : "";
   const refWaHref = refShareText
     ? `https://wa.me/?text=${encodeURIComponent(refShareText)}`
@@ -177,7 +177,7 @@ export function CheckoutWorkspace({
           <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
             Invoice <span className="font-mono font-semibold text-slate-900 dark:text-white">{orderId}</span>{" "}
             sebesar <strong className="text-slate-950 dark:text-white">{formatRupiah(amount)}</strong>{" "}
-            sudah lunas. Seluruh 63 paket tryout (termasuk 33 paket VIP 674/2026), pembahasan
+            sudah lunas. Seluruh 63 paket tryout (termasuk 60 paket Premium 674/2026), pembahasan
             lengkap, Mode Drilling, dan Bank Salah kini terbuka penuh untuk{" "}
             <strong className="text-slate-950 dark:text-white">{userEmail}</strong>.
           </p>
@@ -228,17 +228,15 @@ export function CheckoutWorkspace({
             </div>
 
             <h2 className="mt-3 text-lg font-bold text-slate-950 dark:text-white">
-              Ajak teman belajar bareng — dia hemat, kamu dapat komisi.
+              Ajak 2–3 teman belajar bareng — langsung balik modal.
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-              Setiap teman yang upgrade lewat linkmu mendapat potongan{" "}
-              {formatRupiah(siteConfig.referral.yearly.discount)}–
-              {formatRupiah(siteConfig.referral.lifetime.discount)}, dan kamu langsung menerima{" "}
+              Setiap teman yang upgrade lewat linkmu, kamu langsung menerima{" "}
               <strong className="text-slate-950 dark:text-white">
                 komisi {formatRupiah(siteConfig.referral.yearly.commission)}–
                 {formatRupiah(siteConfig.referral.lifetime.commission)} per teman
               </strong>{" "}
-              yang bisa dicairkan ke DANA/GoPay/ShopeePay/BRI/BNI (min.{" "}
+              yang bisa dicairkan tunai ke DANA/GoPay/ShopeePay/BRI/BNI (min.{" "}
               {formatRupiah(siteConfig.referral.minWithdrawAmount)}).
             </p>
 
@@ -695,7 +693,7 @@ export function CheckoutWorkspace({
               Yang langsung terbuka setelah lunas:
             </div>
             <ul className="mt-2 list-disc space-y-1 pl-4">
-              <li>Seluruh 63 paket tryout (termasuk 33 paket VIP KepmenPANRB 674/2026)</li>
+              <li>Seluruh 63 paket tryout (termasuk 60 paket Premium KepmenPANRB 674/2026)</li>
               <li>Kunci jawaban &amp; pembahasan lengkap dengan diagram</li>
               <li>Rincian bobot poin 1–5 setiap opsi TKP</li>
               <li>Mode Drilling 18 topik, Gym TIU tanpa batas &amp; Bank Salah penuh</li>

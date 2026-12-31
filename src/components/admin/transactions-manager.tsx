@@ -56,7 +56,7 @@ export function TransactionsManager({
   // MacroDroid Notification Tester state
   const [sampleTitle, setSampleTitle] = useState("Pembayaran QRIS diterima");
   const [sampleText, setSampleText] = useState(
-    "Kamu menerima pembayaran QRIS sebesar Rp15.237"
+    "Kamu menerima pembayaran QRIS sebesar Rp35.237"
   );
   const [testingNotify, setTestingNotify] = useState(false);
   const [testOutput, setTestOutput] = useState<string | null>(null);
