@@ -163,6 +163,9 @@ export interface DailyFinancialPoint {
   date: string;
   label: string;
   grossRevenue: number;
+  affiliateRevenue: number;
+  organicRevenue: number;
+  affiliatePaidCount: number;
   commissionExpense: number;
   expenseAmount: number;
   netCashflow: number;
@@ -177,7 +180,7 @@ export interface DailyFinancialPoint {
   newUsers: number;
 }
 
-export type TrendChartMode = "area" | "cumulative" | "volume";
+export type TrendChartMode = "area" | "cumulative" | "volume" | "affiliate";
 
 interface RevenueTrendChartProps {
   series: DailyFinancialPoint[];
@@ -266,6 +269,8 @@ export function RevenueTrendChart({
         rawMax = Math.max(rawMax, p.grossRevenue, p.netCashflow, p.expenseAmount);
       } else if (mode === "cumulative") {
         rawMax = Math.max(rawMax, p.cumulativeGross, p.cumulativeNet);
+      } else if (mode === "affiliate") {
+        rawMax = Math.max(rawMax, p.affiliateRevenue + p.organicRevenue, p.grossRevenue);
       } else {
         rawMax = Math.max(
           rawMax,
@@ -411,7 +416,7 @@ export function RevenueTrendChart({
         )}
 
         {/* MODE 1 & 2: AREA + LINE */}
-        {mode !== "volume" && (
+        {(mode === "area" || mode === "cumulative") && (
           <>
             {/* Subtle volume bars underneath daily mode */}
             {mode === "area" &&
@@ -588,6 +593,44 @@ export function RevenueTrendChart({
             );
           })}
 
+        {/* MODE 4: AFFILIATOR vs ORGANIK STACKED BARS */}
+        {mode === "affiliate" &&
+          series.map((p, i) => {
+            const cx = padL + (i + 0.5) * chartData.slotW;
+            const bw = chartData.barW;
+            const baseY = padT + plotH;
+            const hAff = (p.affiliateRevenue / chartData.yMax) * plotH;
+            const hOrg = (p.organicRevenue / chartData.yMax) * plotH;
+            const isHov = hoveredIdx === i;
+
+            return (
+              <g key={p.date} opacity={hoveredIdx === null || isHov ? 1 : 0.45}>
+                {/* Bottom: Pemasukan Affiliator (Amber) */}
+                {hAff > 0 && (
+                  <rect
+                    x={cx - bw / 2}
+                    y={baseY - hAff}
+                    width={bw}
+                    height={hAff}
+                    rx={2}
+                    fill="#D97706"
+                  />
+                )}
+                {/* Top: Pemasukan Organik (Cobalt) */}
+                {hOrg > 0 && (
+                  <rect
+                    x={cx - bw / 2}
+                    y={baseY - hAff - hOrg}
+                    width={bw}
+                    height={hOrg}
+                    rx={2}
+                    fill="#1D4ED8"
+                  />
+                )}
+              </g>
+            );
+          })}
+
         {/* X-Axis Labels */}
         {series.map((p, i) => {
           const isEdge = i === 0 || i === series.length - 1;
@@ -663,6 +706,41 @@ export function RevenueTrendChart({
                   <span className="text-slate-500 dark:text-slate-400">Masuk hari ini</span>
                   <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
                     +{formatRupiah(activePoint.grossRevenue)}
+                  </span>
+                </div>
+              </>
+            ) : mode === "affiliate" ? (
+              <>
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                    <span className="h-2 w-2 rounded-full bg-amber-500" />
+                    Dari Affiliator
+                  </span>
+                  <span className="font-mono font-bold text-amber-700 dark:text-amber-400">
+                    {formatRupiah(activePoint.affiliateRevenue)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                    <span className="h-2 w-2 rounded-full bg-[#1D4ED8]" />
+                    Organik / Langsung
+                  </span>
+                  <span className="font-mono font-bold text-[#1D4ED8] dark:text-[#60A5FA]">
+                    {formatRupiah(activePoint.organicRevenue)}
+                  </span>
+                </div>
+                {activePoint.commissionExpense > 0 && (
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-500 dark:text-slate-400">Komisi Affiliator</span>
+                    <span className="font-mono font-medium text-rose-600 dark:text-rose-400">
+                      -{formatRupiah(activePoint.commissionExpense)}
+                    </span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between border-t border-slate-100 pt-1 text-[11px] dark:border-white/[0.06]">
+                  <span className="text-slate-500 dark:text-slate-400">Order Affiliator</span>
+                  <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                    {activePoint.affiliatePaidCount} dari {activePoint.paidCount} trx
                   </span>
                 </div>
               </>

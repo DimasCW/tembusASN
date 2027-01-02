@@ -23,6 +23,21 @@ export interface EnrichedAdminTransaction extends AdminTransactionItem {
   hasReferral: boolean;
   referralCommissionAmount: number;
   referralCommissionStatus: "pending" | "credited" | "cancelled" | null;
+  referrerUserId: string | null;
+  referrerCode: string | null;
+  referrerName: string | null;
+  referrerEmail: string | null;
+}
+
+export interface RegisteredAffiliatorItem {
+  userId: string;
+  code: string;
+  fullName: string;
+  email: string;
+  joinedAt: string;
+  withdrawnCash: number;
+  pendingCashPayout: number;
+  redeemedValue: number;
 }
 
 export interface DailySignupPoint {
@@ -48,7 +63,9 @@ export interface AdminTransactionAnalyticsPayload {
     totalRedeemCount: number;
     totalRedeemValue: number;
     convertedReferralOrders: number;
+    totalRegisteredAffiliators: number;
   };
+  registeredAffiliators: RegisteredAffiliatorItem[];
   visitorsByRange: Record<AnalyticsRangeKey, number>;
   signupsByRange: Record<AnalyticsRangeKey, number>;
   dailySignups: DailySignupPoint[];
@@ -153,7 +170,17 @@ export async function getAdminTransactionAnalytics(): Promise<AdminTransactionAn
 
   const commissionByOrder = new Map<
     string,
-    { amount: number; status: "pending" | "credited" | "cancelled" }
+    {
+      referrerUserId: string;
+      amount: number;
+      status: "pending" | "credited" | "cancelled";
+    }
+  >();
+
+  const affiliatorByUserId = new Map<string, RegisteredAffiliatorItem>();
+  const profileLookup = new Map<
+    string,
+    { email: string; fullName: string; role: string }
   >();
 
   let totalPaidCashPayout = 0;
@@ -199,20 +226,51 @@ export async function getAdminTransactionAnalytics(): Promise<AdminTransactionAn
       try {
         const rows: Array<{
           merchant_order_id: string;
+          referrer_user_id: string;
           commission_amount: number;
           status: string;
         }> = [];
         for (let offset = 0; offset < 5000; offset += 1000) {
           const { data, error } = await supabase
             .from("referral_commissions")
-            .select("merchant_order_id, commission_amount, status")
+            .select("merchant_order_id, referrer_user_id, commission_amount, status")
             .range(offset, offset + 999);
           if (error || !data || data.length === 0) break;
           rows.push(
             ...(data as Array<{
               merchant_order_id: string;
+              referrer_user_id: string;
               commission_amount: number;
               status: string;
+            }>)
+          );
+          if (data.length < 1000) break;
+        }
+        return rows;
+      } catch {
+        return [];
+      }
+    };
+
+    const fetchReferralCodes = async () => {
+      try {
+        const rows: Array<{
+          user_id: string;
+          code: string;
+          created_at: string;
+        }> = [];
+        for (let offset = 0; offset < 5000; offset += 1000) {
+          const { data, error } = await supabase
+            .from("referral_codes")
+            .select("user_id, code, created_at")
+            .order("created_at", { ascending: false })
+            .range(offset, offset + 999);
+          if (error || !data || data.length === 0) break;
+          rows.push(
+            ...(data as Array<{
+              user_id: string;
+              code: string;
+              created_at: string;
             }>)
           );
           if (data.length < 1000) break;
@@ -227,10 +285,11 @@ export async function getAdminTransactionAnalytics(): Promise<AdminTransactionAn
       try {
         const { data, error } = await supabase
           .from("referral_withdrawals")
-          .select("amount, payout_type, status")
+          .select("user_id, amount, payout_type, status")
           .limit(1000);
         if (error || !data) return [];
         return data as Array<{
+          user_id: string;
           amount: number;
           payout_type: string;
           status: string;
@@ -263,14 +322,25 @@ export async function getAdminTransactionAnalytics(): Promise<AdminTransactionAn
       }
     };
 
-    const [profiles, commissions, withdrawals, visits] = await Promise.all([
-      fetchProfiles(),
-      fetchCommissions(),
-      fetchWithdrawals(),
-      fetchVisitors(),
-    ]);
+    const [profiles, commissions, referralCodes, withdrawals, visits] =
+      await Promise.all([
+        fetchProfiles(),
+        fetchCommissions(),
+        fetchReferralCodes(),
+        fetchWithdrawals(),
+        fetchVisitors(),
+      ]);
 
     for (const p of profiles) {
+      profileLookup.set(p.id, {
+        email: p.email ?? "",
+        fullName:
+          (p.full_name ?? "").trim() ||
+          (p.email ?? "").split("@")[0] ||
+          "Affiliator",
+        role: p.role ?? "user",
+      });
+
       const excluded = isExcludedFromCashflow({
         userRole: p.role,
         userEmail: p.email,
@@ -294,12 +364,30 @@ export async function getAdminTransactionAnalytics(): Promise<AdminTransactionAn
       if (dk >= start7d && dk <= todayWibKey) signupsByRange["7d"]++;
     }
 
+    for (const rc of referralCodes) {
+      const prof = profileLookup.get(rc.user_id);
+      const email = prof?.email ?? "";
+      // Kecualikan admin / cdimas dari daftar affiliator
+      if (prof?.role === "admin" || /^cdimas/i.test(email)) continue;
+      affiliatorByUserId.set(rc.user_id, {
+        userId: rc.user_id,
+        code: String(rc.code),
+        fullName: prof?.fullName ?? "Affiliator",
+        email,
+        joinedAt: String(rc.created_at),
+        withdrawnCash: 0,
+        pendingCashPayout: 0,
+        redeemedValue: 0,
+      });
+    }
+
     for (const c of commissions) {
       const st =
         c.status === "credited" || c.status === "cancelled"
           ? c.status
           : "pending";
       commissionByOrder.set(String(c.merchant_order_id), {
+        referrerUserId: String(c.referrer_user_id),
         amount: Number(c.commission_amount ?? 0),
         status: st,
       });
@@ -307,12 +395,19 @@ export async function getAdminTransactionAnalytics(): Promise<AdminTransactionAn
 
     for (const w of withdrawals) {
       const amt = Number(w.amount ?? 0);
+      const aff = affiliatorByUserId.get(String(w.user_id));
       if (w.payout_type === "cash") {
-        if (w.status === "paid") totalPaidCashPayout += amt;
-        else if (w.status === "pending") totalPendingCashPayout += amt;
+        if (w.status === "paid") {
+          totalPaidCashPayout += amt;
+          if (aff) aff.withdrawnCash += amt;
+        } else if (w.status === "pending") {
+          totalPendingCashPayout += amt;
+          if (aff) aff.pendingCashPayout += amt;
+        }
       } else if (w.status === "paid") {
         totalRedeemCount++;
         totalRedeemValue += amt;
+        if (aff) aff.redeemedValue += amt;
       }
     }
 
@@ -355,6 +450,9 @@ export async function getAdminTransactionAnalytics(): Promise<AdminTransactionAn
       }
     }
 
+    const referrerAff = comm ? affiliatorByUserId.get(comm.referrerUserId) : undefined;
+    const referrerProf = comm ? profileLookup.get(comm.referrerUserId) : undefined;
+
     return {
       ...tx,
       channel,
@@ -364,8 +462,16 @@ export async function getAdminTransactionAnalytics(): Promise<AdminTransactionAn
       hasReferral: Boolean(comm),
       referralCommissionAmount: comm?.amount ?? 0,
       referralCommissionStatus: comm?.status ?? null,
+      referrerUserId: comm?.referrerUserId ?? null,
+      referrerCode: referrerAff?.code ?? null,
+      referrerName: referrerAff?.fullName ?? referrerProf?.fullName ?? null,
+      referrerEmail: referrerAff?.email ?? referrerProf?.email ?? null,
     };
   });
+
+  const registeredAffiliators = Array.from(affiliatorByUserId.values()).sort((a, b) =>
+    b.joinedAt.localeCompare(a.joinedAt)
+  );
 
   const dailySignups: DailySignupPoint[] = Array.from(dailySignupMap.entries())
     .map(([date, newRealUsers]) => ({ date, newRealUsers }))
@@ -389,7 +495,9 @@ export async function getAdminTransactionAnalytics(): Promise<AdminTransactionAn
       totalRedeemCount,
       totalRedeemValue,
       convertedReferralOrders,
+      totalRegisteredAffiliators: registeredAffiliators.length,
     },
+    registeredAffiliators,
     visitorsByRange: {
       "7d": visitorSets["7d"].size,
       "14d": visitorSets["14d"].size,

@@ -40,6 +40,7 @@ import type {
   EnrichedAdminTransaction,
 } from "@/lib/admin/transaction-analytics";
 import { ExpensesStudio } from "@/components/admin/expenses-studio";
+import { AffiliatorAnalytics } from "@/components/admin/affiliator-analytics";
 import {
   CashflowWaterfallChart,
   CheckoutHeatmap,
@@ -215,6 +216,7 @@ export function TransactionsManager({
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "paid" | "pending" | "other">("all");
   const [planFilter, setPlanFilter] = useState<"all" | "yearly" | "lifetime">("all");
+  const [sourceFilter, setSourceFilter] = useState<"all" | "affiliate" | "organic">("all");
   const [showInternalInLedger, setShowInternalInLedger] = useState(false);
 
   // Manual Activation & Setup Tools
@@ -362,6 +364,9 @@ export function TransactionsManager({
         date: dk,
         label: formatShortWibLabel(dk),
         grossRevenue: 0,
+        affiliateRevenue: 0,
+        organicRevenue: 0,
+        affiliatePaidCount: 0,
         commissionExpense: 0,
         expenseAmount: 0,
         netCashflow: 0,
@@ -426,6 +431,12 @@ export function TransactionsManager({
       const bucket = dailyMap.get(dk);
       if (!bucket) continue;
       bucket.grossRevenue += tx.amount;
+      if (tx.hasReferral) {
+        bucket.affiliateRevenue += tx.amount;
+        bucket.affiliatePaidCount++;
+      } else {
+        bucket.organicRevenue += tx.amount;
+      }
       const comm =
         tx.referralCommissionStatus === "credited" ? tx.referralCommissionAmount : 0;
       bucket.commissionExpense += comm;
@@ -635,6 +646,8 @@ export function TransactionsManager({
     return {
       todayKey,
       cashflowTxs,
+      paidInRange,
+      createdInRange,
       excludedCount: excludedTxs.length,
       grossRevenue,
       prevGross,
@@ -686,6 +699,8 @@ export function TransactionsManager({
     return analytics.transactions.filter((tx) => {
       if (!showInternalInLedger && tx.excludedFromCashflow) return false;
       if (planFilter !== "all" && tx.planPurchased !== planFilter) return false;
+      if (sourceFilter === "affiliate" && !tx.hasReferral) return false;
+      if (sourceFilter === "organic" && tx.hasReferral) return false;
       if (statusFilter === "paid" && tx.status !== "paid") return false;
       if (statusFilter === "pending" && tx.status !== "pending") return false;
       if (
@@ -700,7 +715,9 @@ export function TransactionsManager({
         tx.merchantOrderId.toLowerCase().includes(q) ||
         tx.userEmail.toLowerCase().includes(q) ||
         (tx.userFullName ?? "").toLowerCase().includes(q) ||
-        (tx.providerRef ?? "").toLowerCase().includes(q)
+        (tx.providerRef ?? "").toLowerCase().includes(q) ||
+        (tx.referrerCode ?? "").toLowerCase().includes(q) ||
+        (tx.referrerName ?? "").toLowerCase().includes(q)
       );
     });
   }, [
@@ -708,6 +725,7 @@ export function TransactionsManager({
     searchQuery,
     statusFilter,
     planFilter,
+    sourceFilter,
     showInternalInLedger,
   ]);
 
@@ -739,6 +757,8 @@ export function TransactionsManager({
       "Cashflow",
       "Paket",
       "Nominal (Rp)",
+      "Sumber",
+      "Affiliator",
       "Komisi Referral (Rp)",
       "Channel",
       "Status",
@@ -755,6 +775,10 @@ export function TransactionsManager({
       tx.excludedFromCashflow ? "Non-Cashflow (Internal)" : "Cashflow Bersih",
       tx.planPurchased === "lifetime" ? "Selamanya" : "1 Tahun",
       String(tx.amount),
+      tx.hasReferral ? "Affiliator" : "Organik",
+      tx.hasReferral
+        ? `${tx.referrerName ?? "Affiliator"}${tx.referrerCode ? ` (${tx.referrerCode})` : ""}`
+        : "-",
       String(tx.referralCommissionStatus === "credited" ? tx.referralCommissionAmount : 0),
       tx.channel === "qris_auto"
         ? "QRIS Otomatis"
@@ -1335,7 +1359,9 @@ export function TransactionsManager({
                   ? "Grafik Arus Kas & Omzet Harian"
                   : trendMode === "cumulative"
                     ? "Kurva Akumulasi Pertumbuhan Omzet"
-                    : "Volume Transaksi & Komposisi Paket Harian"}
+                    : trendMode === "affiliate"
+                      ? "Pemasukan Affiliator vs Organik Harian"
+                      : "Volume Transaksi & Komposisi Paket Harian"}
               </h2>
               <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                 Zona waktu WIB (Asia/Jakarta) · Arahkan kursor ke grafik untuk rincian tanggal.
@@ -1347,6 +1373,7 @@ export function TransactionsManager({
                 [
                   { id: "area", label: "Harian" },
                   { id: "cumulative", label: "Kumulatif" },
+                  { id: "affiliate", label: "Affiliator" },
                   { id: "volume", label: "Volume" },
                 ] as const
               ).map((m) => (
@@ -1368,7 +1395,7 @@ export function TransactionsManager({
 
           {/* Legend Strip */}
           <div className="mt-3 flex flex-wrap items-center gap-4 text-[11px] text-slate-600 dark:text-slate-400">
-            {trendMode !== "volume" ? (
+            {trendMode === "area" || trendMode === "cumulative" ? (
               <>
                 <span className="inline-flex items-center gap-1.5 font-medium">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#1D4ED8]" />
@@ -1377,6 +1404,17 @@ export function TransactionsManager({
                 <span className="inline-flex items-center gap-1.5 font-medium">
                   <span className="h-0.5 w-4 border-t-2 border-dashed border-emerald-600" />
                   Cashflow Bersih (Pasca Komisi)
+                </span>
+              </>
+            ) : trendMode === "affiliate" ? (
+              <>
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  <span className="h-2.5 w-2.5 rounded-sm bg-amber-500" />
+                  Pemasukan dari Affiliator
+                </span>
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  <span className="h-2.5 w-2.5 rounded-sm bg-[#1D4ED8]" />
+                  Pemasukan Organik / Langsung
                 </span>
               </>
             ) : (
@@ -1691,6 +1729,24 @@ export function TransactionsManager({
           }
         />
       </div>
+
+      {/* ====================================================================
+       * 4C. ANALITIK PEMASUKAN & PERFORMA AFFILIATOR
+       * ================================================================== */}
+      <AffiliatorAnalytics
+        rangeLabel={range === "all" ? "Semua Waktu" : range.toUpperCase()}
+        paidInRange={metrics.paidInRange}
+        createdInRange={metrics.createdInRange}
+        allTimeCashflowTxs={metrics.cashflowTxs}
+        registeredAffiliators={analytics.registeredAffiliators ?? []}
+        referralStats={analytics.referralStats}
+        dailySeries={metrics.dailySeries}
+        onFilterLedgerByAffiliator={(code) => {
+          setSourceFilter("affiliate");
+          setSearchQuery(code);
+          ledgerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }}
+      />
 
       {/* ====================================================================
        * 5. BEHAVIORAL HEATMAP + MONTHLY GOAL & LIVE PAID FEED (7 + 5 cols)
@@ -2200,6 +2256,20 @@ export function TransactionsManager({
               <option value="lifetime">Selamanya</option>
             </select>
 
+            {/* Source filter (Affiliator vs Organik) */}
+            <select
+              value={sourceFilter}
+              onChange={(e) =>
+                setSourceFilter(e.target.value as "all" | "affiliate" | "organic")
+              }
+              aria-label="Filter sumber penjualan"
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-[#1D4ED8] dark:border-white/[0.1] dark:bg-[#0C1018] dark:text-slate-200"
+            >
+              <option value="all">Semua Sumber</option>
+              <option value="affiliate">Dari Affiliator</option>
+              <option value="organic">Organik</option>
+            </select>
+
             {/* Toggle Internal rows visibility in table */}
             <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-600 select-none dark:border-white/[0.08] dark:bg-[#0C1018] dark:text-slate-300">
               <input
@@ -2286,8 +2356,12 @@ export function TransactionsManager({
                         </span>
                       </div>
                       {tx.hasReferral && (
-                        <div className="mt-1 text-[10px] font-medium text-amber-700 dark:text-amber-300">
-                          Referral · Komisi {formatRupiah(tx.referralCommissionAmount)}
+                        <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px] font-medium text-amber-700 dark:text-amber-300">
+                          <span className="rounded bg-amber-50 px-1.5 py-0.5 font-mono font-bold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                            Aff: {tx.referrerName || tx.referrerCode || "Referral"}
+                            {tx.referrerCode ? ` (${tx.referrerCode})` : ""}
+                          </span>
+                          <span>· Komisi {formatRupiah(tx.referralCommissionAmount)}</span>
                         </div>
                       )}
                     </td>
