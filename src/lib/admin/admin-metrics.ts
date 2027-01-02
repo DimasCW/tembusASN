@@ -77,26 +77,40 @@ function hasServiceRole(): boolean {
 export async function listAllAdminTransactions(): Promise<AdminTransactionItem[]> {
   if (hasServiceRole()) {
     const supabase = createServiceRoleClient();
-    const { data } = await supabase
-      .from("transactions")
-      .select("*, profiles(email, full_name, role)")
-      .order("created_at", { ascending: false })
-      .limit(200);
+    const allRows: Array<Record<string, unknown>> = [];
 
-    if (data) {
-      return data.map((row) => {
-        const profileRel = Array.isArray(row.profiles)
-          ? row.profiles[0]
-          : row.profiles;
-        const userEmail = profileRel?.email ?? row.user_id;
+    // Paginasi per 1.000 baris agar transaksi > 1.000 tetap terbaca 100% akurat
+    for (let offset = 0; offset < 5000; offset += 1000) {
+      const { data, error } = await supabase
+        .from("transactions")
+        .select("*, profiles(email, full_name, role)")
+        .order("created_at", { ascending: false })
+        .range(offset, offset + 999);
+
+      if (error || !data || data.length === 0) break;
+      allRows.push(...(data as Array<Record<string, unknown>>));
+      if (data.length < 1000) break;
+    }
+
+    if (allRows.length > 0) {
+      return allRows.map((row) => {
+        const rawProfiles = row.profiles as
+          | { email?: string; full_name?: string | null; role?: string }
+          | Array<{ email?: string; full_name?: string | null; role?: string }>
+          | null
+          | undefined;
+        const profileRel = Array.isArray(rawProfiles) ? rawProfiles[0] : rawProfiles;
+        const userId = String(row.user_id ?? "");
+        const userEmail = profileRel?.email ?? userId;
         const userFullName =
           typeof profileRel?.full_name === "string" ? profileRel.full_name : null;
         const userRole: "user" | "admin" =
           profileRel?.role === "admin" ? "admin" : "user";
+        const createdAt = String(row.created_at ?? new Date().toISOString());
 
         return {
-          id: row.id,
-          userId: row.user_id,
+          id: String(row.id),
+          userId,
           userEmail,
           userFullName,
           userRole,
@@ -105,22 +119,27 @@ export async function listAllAdminTransactions(): Promise<AdminTransactionItem[]
             userEmail,
             userFullName,
           }),
-          merchantOrderId: row.merchant_order_id,
-          provider: row.provider,
-          providerRef: row.provider_ref,
-          planPurchased: row.plan_purchased,
-          amount: row.amount,
-          status: row.status,
-          paymentUrl: row.payment_url ?? `/checkout/${row.merchant_order_id}`,
-          qrString: row.qr_string,
+          merchantOrderId: String(row.merchant_order_id),
+          provider: (row.provider === "mayar" ? "mayar" : "mock") as "mock" | "mayar",
+          providerRef: (row.provider_ref as string | null) ?? null,
+          planPurchased: (row.plan_purchased === "lifetime"
+            ? "lifetime"
+            : "yearly") as "yearly" | "lifetime",
+          amount: Number(row.amount ?? 0),
+          status: (row.status as StoredTransaction["status"]) ?? "pending",
+          paymentUrl:
+            (row.payment_url as string | null) ??
+            `/checkout/${String(row.merchant_order_id)}`,
+          qrString: (row.qr_string as string | null) ?? null,
           expiresAt: new Date(
-            new Date(row.created_at).getTime() + 24 * 60 * 60 * 1000
+            new Date(createdAt).getTime() + 24 * 60 * 60 * 1000
           ).toISOString(),
-          paidAt: row.paid_at,
-          createdAt: row.created_at,
+          paidAt: (row.paid_at as string | null) ?? null,
+          createdAt,
         };
       });
     }
+    return [];
   }
 
   try {

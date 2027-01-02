@@ -27,7 +27,7 @@ const adminNav = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard },
   { label: "Traffic & Login", href: "/admin/analytics", icon: Activity },
   { label: "Paket & Bank Soal", href: "/admin/packages", icon: FolderKanban },
-  { label: "Transaksi", href: "/admin/transactions", icon: Receipt },
+  { label: "Analitik & Transaksi", href: "/admin/transactions", icon: Receipt },
   { label: "Referral & Cair", href: "/admin/referrals", icon: Gift },
 ];
 
@@ -159,7 +159,7 @@ export function AdminShell({ adminName, adminEmail, children }: AdminShellProps)
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-7 sm:px-6 lg:px-8">
           {children}
         </main>
       </div>

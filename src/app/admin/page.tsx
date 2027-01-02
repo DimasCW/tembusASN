@@ -164,15 +164,15 @@ export default async function AdminOverviewPage() {
               <Receipt className="h-5 w-5" />
             </div>
             <h2 className="mt-4 text-base font-bold text-white">
-              Monitoring Transaksi &amp; Aktivasi Manual
+              Analitik Keuangan &amp; Transaksi
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-[#9A9AA6]">
-              Pantau seluruh transaksi paket 1 Tahun (Rp 35rb) dan Selamanya (Rp 69rb), verifikasi
-              bukti transfer BRI/BNI peserta, serta aktifkan akses dan komisi referral secara cepat.
+              Dashboard visual omzet harian, arus kas bersih pasca komisi referral, funnel konversi,
+              heatmap jam beli, QRIS otomatis GoPay Merchant, serta aktivasi manual.
             </p>
           </div>
           <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 group-hover:translate-x-0.5 transition-transform">
-            Lihat Daftar Transaksi
+            Buka Dashboard Analitik
             <ArrowRight className="h-3.5 w-3.5" />
           </div>
         </Link>
