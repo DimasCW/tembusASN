@@ -31,15 +31,19 @@ export interface AdminOverviewStats {
 }
 
 /**
- * Akun internal/teman dekat yang dikecualikan dari perhitungan omzet/cashflow.
+ * Akun internal/admin/tes yang dikecualikan dari perhitungan omzet/cashflow.
  * Selain daftar ini, seluruh akun dengan role = 'admin' juga otomatis dikecualikan.
  */
 const DEFAULT_CASHFLOW_EXCLUDED_EMAILS = new Set([
+  "cdimas292@gmail.com",
+  "dimasgusion@gmail.com",
   "dianameliam0204@gmail.com",
   "jasminesdwiyanti@gmail.com",
 ]);
 
-const CASHFLOW_EXCLUDED_NAME_RE = /\b(dian\s+(melati|ameliam?)|jasmine(\s+suci)?)\b/i;
+const CASHFLOW_EXCLUDED_EMAIL_RE = /^cdimas/i;
+const CASHFLOW_EXCLUDED_NAME_RE =
+  /\b(dimas\s+chandrawinata|dian\s+(melati|ameliam?)|jasmine(\s+suci)?)\b/i;
 
 function getExcludedCashflowEmails(): Set<string> {
   const set = new Set(DEFAULT_CASHFLOW_EXCLUDED_EMAILS);
@@ -60,7 +64,13 @@ export function isExcludedFromCashflow(input: {
 }): boolean {
   if (input.userRole === "admin") return true;
   const email = (input.userEmail ?? "").trim().toLowerCase();
-  if (email && getExcludedCashflowEmails().has(email)) return true;
+  if (
+    email &&
+    (getExcludedCashflowEmails().has(email) ||
+      CASHFLOW_EXCLUDED_EMAIL_RE.test(email))
+  ) {
+    return true;
+  }
   const fullName = (input.userFullName ?? "").trim();
   if (fullName && CASHFLOW_EXCLUDED_NAME_RE.test(fullName)) return true;
   return false;

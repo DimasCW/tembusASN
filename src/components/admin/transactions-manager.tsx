@@ -15,8 +15,10 @@ import {
   Gauge,
   Layers,
   Loader2,
+  Plus,
   QrCode,
   RefreshCw,
+  Scale,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -31,11 +33,13 @@ import {
 } from "lucide-react";
 import { formatRupiah, siteConfig } from "@/lib/config";
 import { inspectQrisPayload } from "@/lib/payment/qris-dynamic";
+import { EXPENSE_CATEGORIES } from "@/lib/admin/expenses-types";
 import type {
   AdminTransactionAnalyticsPayload,
   AnalyticsRangeKey,
   EnrichedAdminTransaction,
 } from "@/lib/admin/transaction-analytics";
+import { ExpensesStudio } from "@/components/admin/expenses-studio";
 import {
   CashflowWaterfallChart,
   CheckoutHeatmap,
@@ -188,6 +192,7 @@ export function TransactionsManager({
   const router = useRouter();
   const ledgerRef = useRef<HTMLDivElement | null>(null);
   const setupRef = useRef<HTMLDivElement | null>(null);
+  const expensesRef = useRef<HTMLDivElement | null>(null);
 
   const [analytics, setAnalytics] = useState<AdminTransactionAnalyticsPayload>(initialAnalytics);
   const [refreshing, setRefreshing] = useState(false);
@@ -195,7 +200,7 @@ export function TransactionsManager({
   // Visual Analytics Controls
   const [range, setRange] = useState<AnalyticsRangeKey>("30d");
   const [trendMode, setTrendMode] = useState<TrendChartMode>("area");
-  const [donutTab, setDonutTab] = useState<"plan" | "channel" | "source">("plan");
+  const [donutTab, setDonutTab] = useState<"plan" | "channel" | "source" | "modal">("plan");
 
   // Monthly Target Goal (hydration-safe via useSyncExternalStore)
   const monthlyTarget = useSyncExternalStore(
@@ -206,11 +211,11 @@ export function TransactionsManager({
   const [editingTarget, setEditingTarget] = useState(false);
   const [targetDraft, setTargetDraft] = useState("");
 
-  // Ledger Filters
+  // Ledger Filters (default false agar transaksi internal / cdimas tidak muncul di daftar)
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "paid" | "pending" | "other">("all");
   const [planFilter, setPlanFilter] = useState<"all" | "yearly" | "lifetime">("all");
-  const [showInternalInLedger, setShowInternalInLedger] = useState(true);
+  const [showInternalInLedger, setShowInternalInLedger] = useState(false);
 
   // Manual Activation & Setup Tools
   const [busyOrder, setBusyOrder] = useState<string | null>(null);
@@ -358,6 +363,7 @@ export function TransactionsManager({
         label: formatShortWibLabel(dk),
         grossRevenue: 0,
         commissionExpense: 0,
+        expenseAmount: 0,
         netCashflow: 0,
         cumulativeGross: 0,
         cumulativeNet: 0,
@@ -370,6 +376,50 @@ export function TransactionsManager({
         newUsers: signupByDate.get(dk) ?? 0,
       });
     }
+
+    // Aggregate expenses (all-time & in selected range)
+    const allExpenses = analytics.expenses ?? [];
+    const allTimeTotalExpenses = allExpenses.reduce((s, e) => s + e.amount, 0);
+    const rangeExpenses = allExpenses.filter((e) => {
+      if (range === "all") return true;
+      return e.date >= startDateKey && e.date <= todayKey;
+    });
+    const rangeTotalExpenses = rangeExpenses.reduce((s, e) => s + e.amount, 0);
+
+    for (const exp of rangeExpenses) {
+      const bucket = dailyMap.get(exp.date);
+      if (bucket) {
+        bucket.expenseAmount += exp.amount;
+      }
+    }
+
+    const allTimeAfterComm =
+      allTimeGross - analytics.referralStats.totalCreditedCommissions;
+    const allTimeBottomLineProfit = allTimeAfterComm - allTimeTotalExpenses;
+    const bepProgressPct =
+      allTimeTotalExpenses > 0
+        ? Math.min(
+            100,
+            Math.round((Math.max(0, allTimeAfterComm) / allTimeTotalExpenses) * 1000) / 10
+          )
+        : allTimeGross > 0
+          ? 100
+          : 0;
+    const roiPct =
+      allTimeTotalExpenses > 0
+        ? Math.round((allTimeBottomLineProfit / allTimeTotalExpenses) * 1000) / 10
+        : null;
+
+    const expenseSlices: DonutSlice[] = EXPENSE_CATEGORIES.map((cat) => {
+      const items = allExpenses.filter((e) => e.category === cat.id);
+      return {
+        id: cat.id,
+        label: cat.shortLabel,
+        value: items.reduce((s, e) => s + e.amount, 0),
+        count: items.length,
+        color: cat.color,
+      };
+    }).filter((s) => s.value > 0);
 
     for (const tx of paidInRange) {
       const dk = toWibParts(tx.paidAt ?? tx.createdAt).dateKey;
@@ -583,6 +633,7 @@ export function TransactionsManager({
         : 0;
 
     return {
+      todayKey,
       cashflowTxs,
       excludedCount: excludedTxs.length,
       grossRevenue,
@@ -592,6 +643,11 @@ export function TransactionsManager({
       prevNet,
       netMarginPct,
       allTimeGross,
+      allTimeTotalExpenses,
+      rangeTotalExpenses,
+      allTimeBottomLineProfit,
+      bepProgressPct,
+      roiPct,
       allTimePaidCount: allTimePaid.length,
       allTimePendingCount: allTimePending.length,
       allTimePendingPotential,
@@ -611,6 +667,7 @@ export function TransactionsManager({
       planSlices,
       channelSlices,
       sourceSlices,
+      expenseSlices,
       avgSettlementSec,
       fastestSettlementSec,
       autoConfirmedCount,
@@ -914,12 +971,18 @@ export function TransactionsManager({
     }, 60);
   }
 
+  function jumpToExpensesStudio() {
+    expensesRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   const activeDonutSlices =
     donutTab === "plan"
       ? metrics.planSlices
       : donutTab === "channel"
         ? metrics.channelSlices
-        : metrics.sourceSlices;
+        : donutTab === "source"
+          ? metrics.sourceSlices
+          : metrics.expenseSlices;
 
   const targetProgressPct =
     monthlyTarget > 0
@@ -973,8 +1036,7 @@ export function TransactionsManager({
               </button>
               <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-slate-300">
                 <ShieldCheck className="h-3 w-3 text-[#1D4ED8] dark:text-[#60A5FA]" />
-                Cashflow Bersih · Kecuali Admin, Dian &amp; Jasmine
-                {metrics.excludedCount > 0 ? ` (${metrics.excludedCount} trx internal)` : ""}
+                Cashflow Bersih · Kecuali Admin (cdimas), Dian &amp; Jasmine
               </span>
             </div>
 
@@ -982,7 +1044,7 @@ export function TransactionsManager({
               Pusat Analitik Transaksi
             </h1>
             <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
-              Pantau pertumbuhan omzet, profit bersih pasca komisi referral, funnel konversi,
+              Pantau pertumbuhan omzet, modal &amp; biaya operasional, laba/rugi BEP, funnel konversi,
               hingga jam ramai pembelian secara visual.
             </p>
           </div>
@@ -1005,6 +1067,15 @@ export function TransactionsManager({
                 </button>
               ))}
             </div>
+
+            <button
+              type="button"
+              onClick={jumpToExpensesStudio}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-3 py-2 text-xs font-bold text-[#FFFFFF] shadow-xs transition-colors hover:bg-[#1E40AF]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Catat Modal
+            </button>
 
             <button
               type="button"
@@ -1077,46 +1148,107 @@ export function TransactionsManager({
           </div>
         </div>
 
-        {/* KPI 2: Cashflow Bersih (Net Profit) */}
-        <div className="flex flex-col justify-between rounded-2xl border border-emerald-200/80 bg-white p-4 shadow-xs dark:border-emerald-500/20 dark:bg-[#131822]">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-              Cashflow Bersih
+        {/* KPI 2: Total Modal & Biaya */}
+        <button
+          type="button"
+          onClick={jumpToExpensesStudio}
+          className="group flex flex-col justify-between rounded-2xl border border-rose-200/80 bg-white p-4 text-left shadow-xs transition-all hover:border-rose-400 dark:border-rose-500/20 dark:bg-[#131822] dark:hover:border-rose-400/45"
+        >
+          <div className="flex w-full items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400">
+              Total Modal &amp; Biaya
             </span>
-            <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-              Margin {metrics.netMarginPct}%
+            <Scale className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+          </div>
+
+          <div className="mt-3">
+            <div className="font-mono text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              {formatCompactRupiah(metrics.allTimeTotalExpenses)}
+            </div>
+            <div className="mt-0.5 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+              {formatRupiah(metrics.allTimeTotalExpenses)} · {(analytics.expenses ?? []).length} item
+            </div>
+          </div>
+
+          <div className="mt-3 flex w-full items-center justify-between border-t border-slate-100 pt-2.5 text-[11px] dark:border-white/[0.06]">
+            <span className="font-semibold text-rose-700 group-hover:underline dark:text-rose-300">
+              + Catat / kelola modal
+            </span>
+            <span className="font-mono text-[10px] text-amber-700 dark:text-amber-400">
+              Ref -{formatCompactRupiah(analytics.referralStats.totalCreditedCommissions)}
+            </span>
+          </div>
+        </button>
+
+        {/* KPI 3: Laba / Rugi Bersih (Bottom Line Net Profit & BEP) */}
+        <div
+          className={`flex flex-col justify-between rounded-2xl border bg-white p-4 shadow-xs dark:bg-[#131822] ${
+            metrics.allTimeBottomLineProfit >= 0
+              ? "border-emerald-200/90 dark:border-emerald-500/25"
+              : "border-rose-200/90 dark:border-rose-500/25"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={`text-[11px] font-semibold uppercase tracking-wider ${
+                metrics.allTimeBottomLineProfit >= 0
+                  ? "text-emerald-700 dark:text-emerald-400"
+                  : "text-rose-700 dark:text-rose-400"
+              }`}
+            >
+              {metrics.allTimeBottomLineProfit >= 0 ? "Laba Bersih" : "Belum BEP"}
+            </span>
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${
+                metrics.allTimeBottomLineProfit >= 0
+                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                  : "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300"
+              }`}
+            >
+              <TrendingUp className="h-3 w-3" />
+              {metrics.allTimeTotalExpenses > 0
+                ? metrics.allTimeBottomLineProfit >= 0
+                  ? `ROI +${metrics.roiPct ?? 0}%`
+                  : `BEP ${metrics.bepProgressPct}%`
+                : `Margin ${metrics.netMarginPct}%`}
             </span>
           </div>
 
           <div className="mt-3 flex items-end justify-between gap-2">
             <div className="min-w-0">
-              <div className="font-mono text-2xl font-extrabold tracking-tight text-emerald-700 dark:text-emerald-400">
-                {formatCompactRupiah(metrics.netCashflow)}
+              <div
+                className={`font-mono text-2xl font-extrabold tracking-tight ${
+                  metrics.allTimeBottomLineProfit >= 0
+                    ? "text-emerald-700 dark:text-emerald-400"
+                    : "text-rose-700 dark:text-rose-400"
+                }`}
+              >
+                {metrics.allTimeBottomLineProfit > 0 ? "+" : ""}
+                {formatCompactRupiah(metrics.allTimeBottomLineProfit)}
               </div>
               <div className="mt-0.5 font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                {formatRupiah(metrics.netCashflow)}
+                {metrics.allTimeBottomLineProfit > 0 ? "+" : ""}
+                {formatRupiah(metrics.allTimeBottomLineProfit)}
               </div>
             </div>
             <MiniSparkline
               values={netSparkline}
-              color="#059669"
+              color={metrics.allTimeBottomLineProfit >= 0 ? "#059669" : "#E11D48"}
               gradientId="kpiNetSpark"
             />
           </div>
 
           <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px] dark:border-white/[0.06]">
-            {range !== "all" ? (
-              <DeltaBadge current={metrics.netCashflow} previous={metrics.prevNet} />
-            ) : (
-              <span className="text-slate-500 dark:text-slate-400">Pasca komisi</span>
-            )}
-            <span className="font-mono text-[10px] text-rose-600 dark:text-rose-400">
-              Ref -{formatCompactRupiah(metrics.rangeCommissions)}
+            <span className="text-slate-500 dark:text-slate-400">
+              Omzet − Komisi − Modal
+            </span>
+            <span className="font-mono text-[10px] font-semibold text-slate-700 dark:text-slate-300">
+              AOV {formatCompactRupiah(metrics.aov)}
             </span>
           </div>
         </div>
 
-        {/* KPI 3: Konversi Checkout (Radial Gauge) */}
+        {/* KPI 4: Konversi Checkout (Radial Gauge) */}
         <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/[0.08] dark:bg-[#131822]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -1150,55 +1282,9 @@ export function TransactionsManager({
             />
           </div>
 
-          <div className="mt-2.5 border-t border-slate-100 pt-2 text-[11px] text-slate-500 dark:border-white/[0.06] dark:text-slate-400">
-            {metrics.autoConfirmedCount} lunas otomatis via QRIS GoPay
-          </div>
-        </div>
-
-        {/* KPI 4: Rata-rata Order (AOV) */}
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/[0.08] dark:bg-[#131822]">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Rata-Rata Order (AOV)
-            </span>
-            <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-          </div>
-
-          <div className="mt-3">
-            <div className="font-mono text-2xl font-extrabold text-slate-900 dark:text-white">
-              {formatRupiah(metrics.aov)}
-            </div>
-            <div className="mt-2.5 flex h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.07]">
-              {metrics.paidInRangeCount > 0 ? (
-                <>
-                  <div
-                    className="h-full bg-[#1D4ED8]"
-                    style={{
-                      width: `${(metrics.lifetimePaidCount / metrics.paidInRangeCount) * 100}%`,
-                    }}
-                    title={`Selamanya: ${metrics.lifetimePaidCount}`}
-                  />
-                  <div
-                    className="h-full bg-emerald-500"
-                    style={{
-                      width: `${(metrics.yearlyPaidCount / metrics.paidInRangeCount) * 100}%`,
-                    }}
-                    title={`1 Tahun: ${metrics.yearlyPaidCount}`}
-                  />
-                </>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px] dark:border-white/[0.06]">
-            <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300">
-              <span className="h-2 w-2 rounded-full bg-[#1D4ED8]" />
-              {metrics.lifetimePaidCount} Slm
-            </span>
-            <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              {metrics.yearlyPaidCount} 1Th
-            </span>
+          <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2 text-[11px] text-slate-500 dark:border-white/[0.06] dark:text-slate-400">
+            <span>{metrics.lifetimePaidCount} Slm · {metrics.yearlyPaidCount} 1Th</span>
+            <span>{metrics.autoConfirmedCount} QRIS Auto</span>
           </div>
         </div>
 
@@ -1312,7 +1398,11 @@ export function TransactionsManager({
           </div>
 
           <div className="mt-3">
-            <RevenueTrendChart series={metrics.dailySeries} mode={trendMode} />
+            <RevenueTrendChart
+              series={metrics.dailySeries}
+              mode={trendMode}
+              bepTargetAmount={metrics.allTimeTotalExpenses}
+            />
           </div>
 
           {/* Bottom Visual Highlights */}
@@ -1361,12 +1451,13 @@ export function TransactionsManager({
             </div>
           </div>
 
-          <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1 text-[11px] dark:border-white/[0.08] dark:bg-[#0C1018]">
+          <div className="mt-3 grid grid-cols-4 gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1 text-[11px] dark:border-white/[0.08] dark:bg-[#0C1018]">
             {(
               [
                 { id: "plan", label: "Paket" },
                 { id: "channel", label: "Metode" },
                 { id: "source", label: "Sumber" },
+                { id: "modal", label: "Modal" },
               ] as const
             ).map((t) => (
               <button
@@ -1392,7 +1483,9 @@ export function TransactionsManager({
                   ? "Total Paket"
                   : donutTab === "channel"
                     ? "Total Metode"
-                    : "Total Sumber"
+                    : donutTab === "source"
+                      ? "Total Sumber"
+                      : "Total Modal"
               }
             />
           </div>
@@ -1421,6 +1514,7 @@ export function TransactionsManager({
             <CashflowWaterfallChart
               grossRevenue={metrics.allTimeGross}
               creditedCommissions={analytics.referralStats.totalCreditedCommissions}
+              totalExpenses={metrics.allTimeTotalExpenses}
               paidCashPayout={analytics.referralStats.totalPaidCashPayout}
               pendingCashPayout={analytics.referralStats.totalPendingCashPayout}
               redeemValue={analytics.referralStats.totalRedeemValue}
@@ -1581,6 +1675,21 @@ export function TransactionsManager({
             </div>
           </div>
         </div>
+      </div>
+
+      {/* ====================================================================
+       * 4B. MODAL, BIAYA OPERASIONAL & BREAK-EVEN POINT (BEP) STUDIO
+       * ================================================================== */}
+      <div ref={expensesRef}>
+        <ExpensesStudio
+          expenses={analytics.expenses ?? []}
+          allTimeGrossRevenue={metrics.allTimeGross}
+          allTimeCreditedCommissions={analytics.referralStats.totalCreditedCommissions}
+          todayWibDate={metrics.todayKey}
+          onExpensesChange={(nextExpenses) =>
+            setAnalytics((prev) => ({ ...prev, expenses: nextExpenses }))
+          }
+        />
       </div>
 
       {/* ====================================================================

@@ -4,6 +4,10 @@ import {
   type AdminTransactionItem,
 } from "@/lib/admin/admin-metrics";
 import {
+  listAdminExpenses,
+  type AdminExpenseItem,
+} from "@/lib/admin/expenses-store";
+import {
   createServiceRoleClient,
   isSupabaseServerConfigured,
 } from "@/lib/supabase/server";
@@ -48,6 +52,7 @@ export interface AdminTransactionAnalyticsPayload {
   visitorsByRange: Record<AnalyticsRangeKey, number>;
   signupsByRange: Record<AnalyticsRangeKey, number>;
   dailySignups: DailySignupPoint[];
+  expenses: AdminExpenseItem[];
 }
 
 const WIB_MS = 7 * 60 * 60 * 1000;
@@ -117,7 +122,10 @@ export async function getAdminTransactionAnalytics(): Promise<AdminTransactionAn
   const start30d = rangeStartKey(30);
   const start90d = rangeStartKey(90);
 
-  const transactions = await listAllAdminTransactions();
+  const [transactions, expenses] = await Promise.all([
+    listAllAdminTransactions(),
+    listAdminExpenses(),
+  ]);
 
   // Default containers
   let totalRealUsers = 0;
@@ -391,5 +399,6 @@ export async function getAdminTransactionAnalytics(): Promise<AdminTransactionAn
     },
     signupsByRange,
     dailySignups,
+    expenses,
   };
 }

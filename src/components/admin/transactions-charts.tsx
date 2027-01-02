@@ -164,6 +164,7 @@ export interface DailyFinancialPoint {
   label: string;
   grossRevenue: number;
   commissionExpense: number;
+  expenseAmount: number;
   netCashflow: number;
   cumulativeGross: number;
   cumulativeNet: number;
@@ -181,6 +182,7 @@ export type TrendChartMode = "area" | "cumulative" | "volume";
 interface RevenueTrendChartProps {
   series: DailyFinancialPoint[];
   mode: TrendChartMode;
+  bepTargetAmount?: number;
 }
 
 function buildSmoothPath(coords: Array<{ x: number; y: number }>): string {
@@ -224,7 +226,11 @@ function computeNiceMax(rawMax: number, isCurrency: boolean): number {
   return Math.ceil(nice * mag);
 }
 
-export function RevenueTrendChart({ series, mode }: RevenueTrendChartProps) {
+export function RevenueTrendChart({
+  series,
+  mode,
+  bepTargetAmount = 0,
+}: RevenueTrendChartProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   const W = 760;
@@ -257,7 +263,7 @@ export function RevenueTrendChart({ series, mode }: RevenueTrendChartProps) {
     let rawMax = 0;
     for (const p of series) {
       if (mode === "area") {
-        rawMax = Math.max(rawMax, p.grossRevenue, p.netCashflow);
+        rawMax = Math.max(rawMax, p.grossRevenue, p.netCashflow, p.expenseAmount);
       } else if (mode === "cumulative") {
         rawMax = Math.max(rawMax, p.cumulativeGross, p.cumulativeNet);
       } else {
@@ -266,6 +272,9 @@ export function RevenueTrendChart({ series, mode }: RevenueTrendChartProps) {
           p.yearlyPaidCount + p.lifetimePaidCount + p.pendingCount + p.expiredCount
         );
       }
+    }
+    if (mode === "cumulative" && bepTargetAmount > 0) {
+      rawMax = Math.max(rawMax, bepTargetAmount);
     }
 
     const yMax = computeNiceMax(rawMax, isCurrency);
@@ -307,7 +316,7 @@ export function RevenueTrendChart({ series, mode }: RevenueTrendChartProps) {
       slotW,
       barW,
     };
-  }, [series, mode, isCurrency, plotW, plotH]);
+  }, [series, mode, isCurrency, plotW, plotH, bepTargetAmount]);
 
   const activePoint =
     hoveredIdx !== null && series[hoveredIdx] ? series[hoveredIdx] : null;
@@ -450,6 +459,47 @@ export function RevenueTrendChart({ series, mode }: RevenueTrendChartProps) {
               strokeLinecap="round"
               strokeLinejoin="round"
             />
+
+            {/* Garis BEP (Total Modal) pada Mode Kumulatif */}
+            {mode === "cumulative" && bepTargetAmount > 0 && (
+              <g>
+                {(() => {
+                  const bepY =
+                    padT + plotH - (bepTargetAmount / chartData.yMax) * plotH;
+                  return (
+                    <>
+                      <line
+                        x1={padL}
+                        x2={W - padR}
+                        y1={bepY}
+                        y2={bepY}
+                        stroke="#E11D48"
+                        strokeWidth="1.5"
+                        strokeDasharray="6 4"
+                        strokeOpacity="0.85"
+                      />
+                      <rect
+                        x={W - padR - 142}
+                        y={Math.max(padT + 2, bepY - 18)}
+                        width="140"
+                        height="16"
+                        rx="4"
+                        fill="#E11D48"
+                      />
+                      <text
+                        x={W - padR - 72}
+                        y={Math.max(padT + 13, bepY - 7)}
+                        textAnchor="middle"
+                        fill="#FFFFFF"
+                        className="font-mono text-[9px] font-bold"
+                      >
+                        Garis BEP · {formatCompactRupiah(bepTargetAmount)}
+                      </text>
+                    </>
+                  );
+                })()}
+              </g>
+            )}
 
             {/* Data Points (always show non-zero dots when <= 31 days or on hover) */}
             {series.map((p, i) => {
@@ -639,8 +689,16 @@ export function RevenueTrendChart({ series, mode }: RevenueTrendChartProps) {
                 {activePoint.commissionExpense > 0 && (
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="text-slate-500 dark:text-slate-400">Komisi Referral</span>
-                    <span className="font-mono font-medium text-rose-600 dark:text-rose-400">
+                    <span className="font-mono font-medium text-amber-600 dark:text-amber-400">
                       -{formatRupiah(activePoint.commissionExpense)}
+                    </span>
+                  </div>
+                )}
+                {activePoint.expenseAmount > 0 && (
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-500 dark:text-slate-400">Modal / Biaya</span>
+                    <span className="font-mono font-medium text-rose-600 dark:text-rose-400">
+                      -{formatRupiah(activePoint.expenseAmount)}
                     </span>
                   </div>
                 )}
@@ -833,11 +891,12 @@ export function SegmentedDonutChart({
 }
 
 /* ============================================================================
- * 5. CASHFLOW WATERFALL BRIDGE (Gross -> Referral -> Net Cashflow)
+ * 5. CASHFLOW WATERFALL BRIDGE (Gross -> Referral -> Modal/Biaya -> Laba/Rugi)
  * ========================================================================== */
 interface CashflowWaterfallProps {
   grossRevenue: number;
   creditedCommissions: number;
+  totalExpenses: number;
   paidCashPayout: number;
   pendingCashPayout: number;
   redeemValue: number;
@@ -846,78 +905,117 @@ interface CashflowWaterfallProps {
 export function CashflowWaterfallChart({
   grossRevenue,
   creditedCommissions,
+  totalExpenses,
   paidCashPayout,
   pendingCashPayout,
   redeemValue,
 }: CashflowWaterfallProps) {
-  const netProfit = Math.max(0, grossRevenue - creditedCommissions);
-  const netMarginPct =
-    grossRevenue > 0 ? Math.round((netProfit / grossRevenue) * 1000) / 10 : 100;
+  const afterCommission = grossRevenue - creditedCommissions;
+  const bottomLineProfit = afterCommission - totalExpenses;
+  const isProfitable = bottomLineProfit >= 0;
+
   const commPct =
     grossRevenue > 0
       ? Math.round((creditedCommissions / grossRevenue) * 1000) / 10
       : 0;
-  const cashInHand = Math.max(0, grossRevenue - paidCashPayout);
+  const expPct =
+    grossRevenue > 0
+      ? Math.round((totalExpenses / grossRevenue) * 1000) / 10
+      : totalExpenses > 0
+        ? 100
+        : 0;
+  const profitMarginPct =
+    grossRevenue > 0
+      ? Math.round((bottomLineProfit / grossRevenue) * 1000) / 10
+      : 0;
+
+  const cashInHand = grossRevenue - paidCashPayout - totalExpenses;
   const unwithdrawnLiability = Math.max(
     0,
     creditedCommissions - paidCashPayout - redeemValue
   );
 
-  const maxBase = Math.max(grossRevenue, 1);
+  const maxBase = Math.max(
+    grossRevenue,
+    totalExpenses,
+    Math.abs(bottomLineProfit),
+    1
+  );
 
   const bars = [
     {
-      label: "Omzet Kotor",
+      label: "Omzet",
       amount: grossRevenue,
-      heightPct: grossRevenue > 0 ? 100 : 4,
-      bottomPct: 0,
+      heightPct: grossRevenue > 0 ? Math.max(8, (grossRevenue / maxBase) * 100) : 4,
       color: "#1D4ED8",
-      badge: "100%",
-      sign: "",
+      badge: "Masuk",
+      sign: "+",
     },
     {
-      label: "Komisi Ref",
+      label: "Komisi",
       amount: creditedCommissions,
       heightPct:
         creditedCommissions > 0
-          ? Math.max(6, (creditedCommissions / maxBase) * 100)
-          : 2,
-      bottomPct: Math.max(0, (netProfit / maxBase) * 100),
-      color: "#E11D48",
+          ? Math.max(8, (creditedCommissions / maxBase) * 100)
+          : 3,
+      color: "#D97706",
       badge: `-${commPct}%`,
       sign: "-",
     },
     {
-      label: "Profit Bersih",
-      amount: netProfit,
-      heightPct: netProfit > 0 ? Math.max(8, (netProfit / maxBase) * 100) : 4,
-      bottomPct: 0,
-      color: "#059669",
-      badge: `${netMarginPct}%`,
-      sign: "=",
+      label: "Modal",
+      amount: totalExpenses,
+      heightPct:
+        totalExpenses > 0 ? Math.max(8, (totalExpenses / maxBase) * 100) : 3,
+      color: "#E11D48",
+      badge: grossRevenue > 0 ? `-${expPct}%` : "Keluar",
+      sign: "-",
+    },
+    {
+      label: isProfitable ? "Laba" : "Rugi/BEP",
+      amount: bottomLineProfit,
+      heightPct:
+        Math.abs(bottomLineProfit) > 0
+          ? Math.max(8, (Math.abs(bottomLineProfit) / maxBase) * 100)
+          : 4,
+      color: isProfitable ? "#059669" : "#BE123C",
+      badge: isProfitable
+        ? grossRevenue > 0
+          ? `+${profitMarginPct}%`
+          : "Profit"
+        : "Minus",
+      sign: isProfitable ? "+" : "-",
     },
   ];
 
   return (
     <div className="flex h-full flex-col justify-between space-y-4">
-      {/* Vertical Bridge Chart */}
-      <div className="grid grid-cols-3 gap-3 pt-2">
+      {/* 4-Pillar Vertical Bar Comparison */}
+      <div className="grid grid-cols-4 gap-2 pt-2">
         {bars.map((b) => (
           <div key={b.label} className="flex flex-col items-center">
-            <span className="font-mono text-[11px] font-bold text-slate-900 dark:text-white">
-              {b.sign === "-" && b.amount > 0 ? "-" : ""}
-              {formatCompactRupiah(b.amount)}
+            <span
+              className={`font-mono text-[10px] font-bold ${
+                b.label === "Rugi/BEP"
+                  ? "text-rose-700 dark:text-rose-400"
+                  : b.label === "Laba"
+                    ? "text-emerald-700 dark:text-emerald-400"
+                    : "text-slate-900 dark:text-white"
+              }`}
+            >
+              {b.sign === "-" && b.amount !== 0
+                ? `-${formatCompactRupiah(Math.abs(b.amount))}`
+                : formatCompactRupiah(Math.abs(b.amount))}
             </span>
-            <span className="mt-0.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span className="mt-0.5 font-mono text-[9px] text-slate-500 dark:text-slate-400">
               {b.badge}
             </span>
 
-            <div className="relative mt-2 h-32 w-full max-w-[74px] rounded-lg bg-slate-100/80 dark:bg-white/[0.04]">
+            <div className="relative mt-2 h-32 w-full max-w-[58px] rounded-lg bg-slate-100/80 dark:bg-white/[0.04]">
               <div
-                className="absolute inset-x-1.5 rounded-md transition-all duration-500"
+                className="absolute inset-x-1.5 bottom-0 rounded-t-md transition-all duration-500"
                 style={{
-                  bottom: `${Math.min(92, b.bottomPct)}%`,
-                  height: `${Math.min(100 - b.bottomPct, b.heightPct)}%`,
+                  height: `${Math.min(100, b.heightPct)}%`,
                   backgroundColor: b.color,
                 }}
               />
@@ -930,11 +1028,26 @@ export function CashflowWaterfallChart({
         ))}
       </div>
 
-      {/* Liquidity Strip */}
-      <div className="space-y-2 rounded-xl border border-slate-200/80 bg-slate-50 p-3 text-[11px] dark:border-white/[0.07] dark:bg-white/[0.02]">
+      {/* Clear Accounting Summary Strip */}
+      <div className="space-y-1.5 rounded-xl border border-slate-200/80 bg-slate-50 p-3 text-[11px] dark:border-white/[0.07] dark:bg-white/[0.02]">
         <div className="flex items-center justify-between">
           <span className="text-slate-600 dark:text-slate-400">
-            Kas Riil di Rekening (Gross − WD Cair)
+            Laba / Rugi Bersih (All-Time)
+          </span>
+          <span
+            className={`font-mono font-extrabold ${
+              isProfitable
+                ? "text-emerald-700 dark:text-emerald-400"
+                : "text-rose-700 dark:text-rose-400"
+            }`}
+          >
+            {bottomLineProfit > 0 ? "+" : ""}
+            {formatRupiah(bottomLineProfit)}
+          </span>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-slate-600 dark:text-slate-400">
+            Saldo Kas Riil (Gross − WD − Modal)
           </span>
           <span className="font-mono font-bold text-slate-900 dark:text-white">
             {formatRupiah(cashInHand)}
@@ -942,7 +1055,7 @@ export function CashflowWaterfallChart({
         </div>
         <div className="flex items-center justify-between">
           <span className="text-slate-600 dark:text-slate-400">
-            Saldo Komisi Belum Ditarik (Liabilitas)
+            Liabilitas Komisi Belum Ditarik
           </span>
           <span className="font-mono font-semibold text-amber-700 dark:text-amber-400">
             {formatRupiah(unwithdrawnLiability)}
